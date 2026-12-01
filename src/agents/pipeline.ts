@@ -4,6 +4,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { DanceEvent, EventsResponse } from "../shared/event.js";
+import { withPlaces } from "./places.js";
 import type { ProgressListener } from "./progress.js";
 import {
   eventSchema,
@@ -25,6 +26,12 @@ import { getTimeWindow, type TimeWindow } from "./time-window.js";
 /** Review rounds in total; every round after the first is a follow-up research round. */
 const MAX_REVIEW_ROUNDS = 2;
 
+/**
+ * No follow-up round starts after this time. The first real run took about 70 s for the
+ * follow-up alone, then a review and the Formatter; Vercel stops a function at 300 s.
+ */
+const FOLLOW_UP_DEADLINE_MS = 120_000;
+
 // Tool budgets per call (`max_uses`). The first research round gets the most.
 const FIRST_ROUND_SEARCHES = 5;
 const FIRST_ROUND_FETCHES = 20;
@@ -37,8 +44,8 @@ const MAX_PAGE_TOKENS = 10_000;
 export type PipelineResult = {
   window: TimeWindow;
   events: DanceEvent[];
-  /** Raw text of each step, kept for debugging and for demo mode later. */
-  transcript: { step: string; text: string }[];
+  /** Raw text and usage of each step, kept for tuning and for demo mode later. */
+  transcript: { step: string; text: string; usage: Usage }[];
   usage: Usage;
 };
 
@@ -92,6 +99,7 @@ async function runSteps(
   usage: Usage,
   transcript: PipelineResult["transcript"],
 ): Promise<PipelineResult> {
+  const startedAt = Date.now();
   const window = getTimeWindow(now);
   const timeValues = {
     now: window.now,
@@ -112,8 +120,8 @@ async function runSteps(
       client,
       {
         role: "researcher",
-        system: `${researcherPrompt.system}\n\n${knownSources}`,
-        user: fillTemplate(researcherPrompt.userTemplate, {
+        system: researcherPrompt.system,
+        user: withSources(researcherPrompt.userTemplate, {
           ...timeValues,
           maxSearches,
           maxFetches,
@@ -143,7 +151,7 @@ async function runSteps(
       onProgress,
     );
     addUsage(usage, research.usage);
-    transcript.push({ step: `researcher ${round}`, text: research.text });
+    transcript.push({ step: `researcher ${round}`, ...research });
     emitDiscards(research.text, "researcher", onProgress);
 
     // 2. Reviewer: sees what earlier rounds kept plus the new findings.
@@ -155,8 +163,8 @@ async function runSteps(
       client,
       {
         role: "reviewer",
-        system: `${reviewerPrompt.system}\n\n${knownSources}`,
-        user: fillTemplate(reviewerPrompt.userTemplate, {
+        system: reviewerPrompt.system,
+        user: withSources(reviewerPrompt.userTemplate, {
           ...timeValues,
           round,
           maxRounds: MAX_REVIEW_ROUNDS,
@@ -176,7 +184,7 @@ async function runSteps(
       onProgress,
     );
     addUsage(usage, review.usage);
-    transcript.push({ step: `reviewer ${round}`, text: review.text });
+    transcript.push({ step: `reviewer ${round}`, ...review });
 
     const sections = splitReview(review.text);
     kept = sections.kept;
@@ -184,7 +192,9 @@ async function runSteps(
       onProgress({ type: "discard", role: "reviewer", text: line });
 
     const overCap = tokenCap !== undefined && totalTokens(usage) >= tokenCap;
-    if (!sections.followUp || round === MAX_REVIEW_ROUNDS || overCap) break;
+    const late = Date.now() - startedAt >= FOLLOW_UP_DEADLINE_MS;
+    if (!sections.followUp || round === MAX_REVIEW_ROUNDS || overCap || late)
+      break;
     followUp = sections.followUp;
     onProgress({ type: "follow_up", tasks: followUp });
   }
@@ -208,13 +218,23 @@ async function runSteps(
     onProgress,
   );
   addUsage(usage, formatted.usage);
-  transcript.push({ step: "formatter", text: formatted.text });
+  transcript.push({ step: "formatter", ...formatted });
 
-  const events = (JSON.parse(formatted.text) as EventsResponse).events.map(
-    keepSafeLinks,
-  );
+  const found = (JSON.parse(formatted.text) as EventsResponse).events;
+  const events = withPlaces(found.map(keepSafeLinks), window.startDate);
   onProgress({ type: "done", events: events.length });
   return { window, events, transcript, usage };
+}
+
+/**
+ * The seed list goes in the user message: `web_fetch` refuses URLs that are only in the
+ * system prompt (`url_not_in_prior_context`).
+ */
+function withSources(
+  template: string,
+  values: Parameters<typeof fillTemplate>[1],
+): string {
+  return `${knownSources}\n\n# This run\n\n${fillTemplate(template, values)}`;
 }
 
 export function totalTokens(usage: Usage): number {

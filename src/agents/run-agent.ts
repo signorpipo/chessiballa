@@ -95,10 +95,16 @@ export async function runAgent(
       },
     });
 
-    // Tool inputs arrive as JSON fragments; collect them per block index.
+    // Tool inputs arrive as JSON fragments; collect them per block index. Calls made
+    // from code (dynamic filtering) may have the whole input in the start event.
     const pendingInputs = new Map<
       number,
-      { id: string; name: string; json: string }
+      {
+        id: string;
+        name: string;
+        json: string;
+        input: Record<string, unknown>;
+      }
     >();
     // Remember what each tool call was for, to label its result.
     const callTargets = new Map<string, string>();
@@ -111,6 +117,7 @@ export async function runAgent(
             id: block.id,
             name: block.name,
             json: "",
+            input: block.input,
           });
         } else if (block.type === "web_search_tool_result") {
           const query = callTargets.get(block.tool_use_id) ?? "";
@@ -159,7 +166,7 @@ export async function runAgent(
         const pending = pendingInputs.get(event.index);
         if (!pending) continue;
         pendingInputs.delete(event.index);
-        const input = parseInput(pending.json);
+        const input = pending.json ? parseInput(pending.json) : pending.input;
         const { id } = pending;
         if (pending.name === "web_search") {
           const query = String(input.query ?? "");

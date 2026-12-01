@@ -28,10 +28,9 @@ worth it.
    even under different names (a series name and an edition name, a drag show during the
    party). Keep the most specific name and combine the sources. A show and a club
    night at the same venue with separate doors and tickets (one ends before the other
-   starts) are two events, not one. A place (`place: yes`) appears once for the whole
-   window, whatever its kind: merge one-per-day entries such as "Friday DJs" and "Saturday
-   discobar" into one and keep the daily hours in `hours`; only a themed night with its
-   own name or a dated special stays separate.
+   starts) are two events, not one. The site already shows the places in the seed list
+   with their weekly programme: drop them, and keep only dated specials held there. A new
+   place (`place: yes`) appears once for the whole window, with its daily hours in `hours`.
 4. **Closed places.** Drop anything with signs that it no longer runs: a closing
    announcement, a "next date" years away, a site that stopped updating while the
    organiser announced an end. Check the seed list's "closed or dormant" section.
@@ -43,7 +42,8 @@ worth it.
    - `unverified`: only weak or old evidence. Also use it when the organiser or venue
      lists its dated editions and this date is not among them, even if a directory says
      the night is weekly.
-   - A place is `recurring` when the seed list or a current source gives its hours.
+   - A weekly night that the seed list gives without doubts is `recurring` even with
+     `checked: none`. A new place is `recurring` when a current source gives its hours.
      Never drop an event just because it is uncertain: label it instead. Drop it only if it
      fails checks 1-4.
 6. **Links.** Every source and image URL must start with `https://`. Drop ones that don't.
@@ -65,7 +65,10 @@ Plain text, no preamble, in this order:
 KEPT
 <one block per event, same fields as the researcher's format, plus:>
 certainty: confirmed | recurring | unverified
-certainty_reason: one short Italian sentence, e.g. "Annunciata sul sito di Toilet"
+certainty_reason: one short Italian sentence for the site's users, e.g. "Annunciata sul
+  sito di Toilet". Name a source only if it is in `checked` (or you opened it). With
+  `checked: none` say what is usual, e.g. "Di solito c'è ogni sabato, data non verificata".
+  Never mention the seed list or how the agents work.
 
 DISCARDED
 <one Italian line per item for the live log, e.g.

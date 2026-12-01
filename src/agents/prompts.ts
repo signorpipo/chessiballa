@@ -33,7 +33,11 @@ function loadRole(name: string): RolePrompt {
 export const researcherPrompt = loadRole("researcher.md");
 export const reviewerPrompt = loadRole("reviewer.md");
 export const formatterPrompt = loadRole("formatter.md");
-export const knownSources = readPromptFile("known-sources.md").trim();
+// Prettier pads the tables; the padding would only cost tokens.
+export const knownSources = readPromptFile("known-sources.md")
+  .replace(/ {2,}/g, " ")
+  .replace(/-{4,}/g, "---")
+  .trim();
 export const eventSchema = JSON.parse(
   readPromptFile("event-schema.json"),
 ) as Record<string, unknown>;

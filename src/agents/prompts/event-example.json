@@ -30,32 +30,32 @@
       }
     },
     {
-      "id": "hot-dog-naked-underwear-2026-11-26",
+      "id": "hot-party-italy-2026-12-05",
       "kind": "cruising",
       "isPlace": false,
       "openingHours": null,
-      "name": "Naked & Underwear",
-      "venue": "Hot Dog Club",
-      "address": "Via Oropa 3, Milano",
+      "name": "Hot Party Italy",
+      "venue": "Depot",
+      "address": "Via dei Valtorta 19, Milano",
       "town": "Milano",
-      "startsAt": "2026-11-26T21:00",
-      "endsAt": "2026-11-27T04:00",
-      "price": "15 €, 10 € sotto i 30, drink e armadietto inclusi",
+      "startsAt": "2026-12-05T21:00",
+      "endsAt": null,
+      "price": null,
       "needsArcoCard": true,
-      "description": "Il giovedì del cruising club di Via Oropa: si entra nudi o in intimo.",
+      "description": "Serata cruising itinerante al Depot, con live show.",
       "imageUrl": null,
-      "sourceUrl": "https://www.hotdogclubmilano.it/eventi-serate/",
+      "sourceUrl": "https://www.depotmilano.com/",
       "ticketUrl": null,
-      "certainty": "recurring",
-      "certaintyNote": "Serata fissa del giovedì secondo il sito del locale.",
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata sul sito del Depot per sabato 5 dicembre.",
       "details": {
         "images": [],
         "djs": [],
         "performers": [],
-        "crowd": ["uomini"],
+        "crowd": [],
         "music": [],
-        "dressCode": "nudo o intimo",
-        "notes": "Solo soci ARCO, maggiorenni."
+        "dressCode": "libero",
+        "notes": "Serve la tessera ARCO."
       }
     }
   ]
