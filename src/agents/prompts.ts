@@ -44,19 +44,24 @@ export const cardTextSchema = JSON.parse(
 
 /**
  * Fills a template: `{{name}}` is replaced by the value, and `{{#if name}}...{{/if}}`
- * is kept only when the value is truthy.
+ * is kept only when the value is truthy. A placeholder without a value is an error.
  */
 export function fillTemplate(
   template: string,
   values: Record<string, string | number | boolean | undefined>,
 ): string {
+  const valueOf = (key: string) => {
+    if (!Object.hasOwn(values, key))
+      throw new Error(`no value for {{${key}}} in the prompt`);
+    return values[key];
+  };
   return template
     .replace(
       /\{\{#if (\w+)\}\}([\s\S]*?)\{\{\/if\}\}\n?/g,
-      (_match, key: string, body: string) => (values[key] ? body : ""),
+      (_match, key: string, body: string) => (valueOf(key) ? body : ""),
     )
     .replace(/\{\{(\w+)\}\}/g, (_match, key: string) =>
-      String(values[key] ?? ""),
+      String(valueOf(key) ?? ""),
     )
     .trim();
 }

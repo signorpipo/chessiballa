@@ -4,6 +4,7 @@
 
 import type { DanceEvent } from "../shared/event.js";
 import { addDays, isDate, isInWindow, nightTimes } from "./dates.js";
+import { leadsToPublicHost } from "./public-url.js";
 import { fieldsOf, type Finding } from "./review.js";
 import { plain, sameName } from "./text.js";
 import type { TimeWindow } from "./time-window.js";
@@ -14,6 +15,12 @@ export type ReadPage = {
   text: string;
   /** False for a search result, where only the title was seen. */
   opened: boolean;
+  /** Set when our code, not an agent, opened a page named for an event. */
+  eventPage?: {
+    title: string | null;
+    /** The image the page shows when shared (og:image). */
+    image: string | null;
+  };
 };
 
 // --- Time window ---
@@ -108,21 +115,28 @@ function datePattern(date: string): RegExp {
   );
 }
 
+/** Words that tell which night it is; all of the name's words if they are all generic. */
+function nameWords(name: string): { words: string[]; telling: boolean } {
+  const words = [...new Set(plain(name).match(/[a-z0-9]{2,}/g) ?? [])];
+  const telling = words.filter((w) => w.length >= 4 && !GENERIC.has(w));
+  return telling.length > 0
+    ? { words: telling, telling: true }
+    : { words, telling: false };
+}
+
 type Proof = { url: string; quote: string; opened: boolean };
 
 /** Where a page shows the event's date near its name, or null. */
 export function findProof(finding: Finding, pages: ReadPage[]): Proof | null {
   const { name = "", date, start } = fieldsOf(finding.block);
   if (!isDate(date)) return null;
-  const words = [...new Set(plain(name).match(/[a-z0-9]{2,}/g) ?? [])];
-  const telling = words.filter((w) => w.length >= 4 && !GENERIC.has(w));
-  const wanted = telling.length > 0 ? telling : words;
+  const { words: wanted, telling } = nameWords(name);
   if (wanted.length === 0) return null;
   // Half of the name's words must be near the date: one common word is not enough.
   // A name made only of short or generic words needs two, if it has them.
   const needed = Math.max(
     Math.ceil(wanted.length / 2),
-    Math.min(telling.length > 0 ? 1 : 2, wanted.length),
+    Math.min(telling ? 1 : 2, wanted.length),
   );
   const dates = nightTimes(date, start).afterMidnight
     ? [date, addDays(date, 1)]
@@ -170,6 +184,49 @@ function compareRanks(a: number[], b: number[]): number {
   return index === -1 ? 0 : a[index]! - b[index]!;
 }
 
+// --- The event's own page ---
+
+/**
+ * Pages about this event only: named in its block, with the event's name in their title.
+ * Home pages and the known pages are about a whole venue or organiser, so they don't count.
+ */
+function ownPages(finding: Finding, pages: ReadPage[]): ReadPage[] {
+  const { words } = nameWords(fieldsOf(finding.block).name ?? "");
+  const urls = new Set(urlsIn(finding.block).map(sameUrl));
+  return pages.filter(({ url, eventPage }) => {
+    if (
+      !eventPage?.title ||
+      !urls.has(sameUrl(url)) ||
+      !new URL(url).pathname.slice(1)
+    )
+      return false;
+    const text = plain(eventPage.title);
+    const hits = words.filter((word) => wordPattern(word).test(text)).length;
+    return hits > 0 && hits >= words.length / 2;
+  });
+}
+
+/** Image of the event's own page, or null. */
+export function ownImage(finding: Finding, pages: ReadPage[]): string | null {
+  const images = ownPages(finding, pages).map((page) => page.eventPage?.image);
+  return images.find((image) => image) ?? null;
+}
+
+const AUDIENCE = /\b(?:gay|queer|lgbt\w*|bears?|drag)\b/;
+
+/** What the event's own page says about its audience, or null. */
+function audienceQuote(finding: Finding, pages: ReadPage[]): string | null {
+  for (const { text } of ownPages(finding, pages)) {
+    const match = AUDIENCE.exec(plain(text));
+    if (match)
+      return plain(text)
+        .slice(Math.max(0, match.index - 100), match.index + 100)
+        .replace(/\s+/g, " ")
+        .trim();
+  }
+  return null;
+}
+
 // --- Notes for the Reviewer ---
 
 export function urlsIn(text: string): string[] {
@@ -178,7 +235,7 @@ export function urlsIn(text: string): string[] {
   );
 }
 
-function sameUrl(url: string): string {
+export function sameUrl(url: string): string {
   return url
     .replace(/^https:\/\/(www\.)?/, "")
     .replace(/#.*$/, "")
@@ -191,8 +248,11 @@ export function checkFindings(
   pages: ReadPage[],
   window: TimeWindow,
 ): Map<number, string[]> {
+  // Only what the agents had in front of them: they can't claim pages read by our code.
   const opened = new Set(
-    pages.filter((page) => page.opened).map((page) => sameUrl(page.url)),
+    pages
+      .filter((page) => page.opened && !page.eventPage)
+      .map((page) => sameUrl(page.url)),
   );
   const results = new Map<number, string[]>();
   for (const finding of findings) {
@@ -210,6 +270,8 @@ export function checkFindings(
           ? `date near the name ${proof.opened ? "on" : "in a search result for"} ${proof.url}: "${proof.quote}"`
           : "no page read in this run shows this date near the name",
       );
+      const audience = audienceQuote(finding, pages);
+      if (audience) notes.push(`its own page says: "${audience}"`);
       const twins = findings.filter(
         (other) => other.id !== finding.id && sameNight(finding, other),
       );
@@ -265,28 +327,16 @@ type LinkState = "ok" | "broken" | "unknown";
 
 /**
  * Opens a link. Only clear failures count as broken: sites that block bots or are slow
- * stay `unknown`. Addresses that aren't public host names are refused, since the URLs
- * come from the model, and redirects are not followed.
+ * stay `unknown`. Addresses that aren't public are refused, since the URLs come from the
+ * model, and redirects are not followed.
  */
 async function linkState(url: string, image: boolean): Promise<LinkState> {
-  let host: string;
   try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:" || parsed.port || parsed.username)
-      return "broken";
-    host = parsed.hostname;
-  } catch {
-    return "broken";
-  }
-  if (
-    !/^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(host) ||
-    /\.(local|internal)$/i.test(host)
-  )
-    return "broken";
-  try {
+    const signal = AbortSignal.timeout(LINK_TIMEOUT_MS);
+    if (!(await leadsToPublicHost(url, signal))) return "broken";
     const response = await fetch(url, {
       redirect: "manual",
-      signal: AbortSignal.timeout(LINK_TIMEOUT_MS),
+      signal,
       headers: { "user-agent": "Mozilla/5.0 (compatible; event-reader)" },
     });
     await response.body?.cancel();

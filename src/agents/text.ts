@@ -10,6 +10,16 @@ export function plain(text: string): string {
     .toLowerCase();
 }
 
+/** A name without emoji, decorative Unicode letters or a comment in brackets. */
+export function cleanName(name: string): string {
+  return name
+    .normalize("NFKC")
+    .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "")
+    .replace(/(?<=\S)\s*\([^()]*\)\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function slug(text: string): string {
   return plain(text)
     .replace(/[^a-z0-9]+/g, "-")

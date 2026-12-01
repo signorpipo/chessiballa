@@ -42,10 +42,27 @@ export function isModelId(value: string): value is ModelId {
   return Object.hasOwn(PRICES, value);
 }
 
-/** The Formatter only rewords checked data, so the cheapest model is enough. */
+/** How much the agents think; it decides much of the output, so of the time and cost. */
+export type Effort = "low" | "medium" | "high";
+
+/** On `low` the Reviewer contradicted itself in a real run; `medium` costs little more. */
+export const DEFAULT_EFFORTS: Record<AgentRole, Effort> = {
+  researcher: "medium",
+  reviewer: "medium",
+  formatter: "low",
+};
+
+export function isEffort(value: string): value is Effort {
+  return ["low", "medium", "high"].includes(value);
+}
+
+/**
+ * In the real run of 2026-12-01 Haiku found every dance night Opus had found, plus one,
+ * for at most $0.19 instead of $1.46.
+ */
 export const DEFAULT_MODELS: Record<AgentRole, ModelId> = {
-  researcher: "claude-sonnet-5-5",
-  reviewer: "claude-sonnet-5-5",
+  researcher: "claude-haiku-5-5",
+  reviewer: "claude-haiku-5-5",
   formatter: "claude-haiku-5-5",
 };
 

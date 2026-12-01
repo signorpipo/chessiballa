@@ -1,17 +1,22 @@
 // Runs the pipeline from the terminal: `npm run pipeline`.
-//   -- --model claude-haiku-5-5    model for the Researcher and the Reviewer
+//   -- --model claude-sonnet-5-5   model for the Researcher and the Reviewer
+//   -- --reviewer-model <id>       model for the Reviewer only
+//   -- --effort low|medium|high    how much the Researcher and the Reviewer think
 //   -- --resume runs/<file>.json   continue a failed run without paying its steps again
+//   -- --redo reviewer|formatter   with --resume: run again from that agent on
 // Progress goes to stderr, the final events JSON to stdout, and the whole run
 // (progress, raw agent output, events, usage) is saved under runs/ (git-ignored).
 
 import Anthropic from "@anthropic-ai/sdk";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { isModelId } from "./models.js";
+import { isEffort, isModelId } from "./models.js";
 import type { ProgressEvent } from "./progress.js";
 import {
   PipelineError,
+  canResume,
   runPipeline,
+  stepsBefore,
   totalTokens,
   type TranscriptStep,
 } from "./pipeline.js";
@@ -23,7 +28,7 @@ const log: (ProgressEvent & { ms: number })[] = [];
 function describe(event: ProgressEvent): string {
   switch (event.type) {
     case "stage":
-      return `\n== ${event.role}${event.round > 1 ? ` (round ${event.round})` : ""}`;
+      return `\n== ${event.role}`;
     case "search":
       return `  search  "${event.query}"`;
     case "search_done":
@@ -38,8 +43,6 @@ function describe(event: ProgressEvent): string {
       return `  tool    ${event.name}`;
     case "discard":
       return `  skip    ${event.text}`;
-    case "follow_up":
-      return `\n-- reviewer asks for another round:\n${event.tasks}`;
     case "done":
       return `\n== done: ${event.events} events`;
   }
@@ -59,13 +62,30 @@ if (!process.env.ANTHROPIC_API_KEY) {
 }
 
 const { values: args } = parseArgs({
-  options: { model: { type: "string" }, resume: { type: "string" } },
+  options: {
+    model: { type: "string" },
+    "reviewer-model": { type: "string" },
+    effort: { type: "string" },
+    resume: { type: "string" },
+    redo: { type: "string" },
+  },
 });
-const { model } = args;
-if (model !== undefined && !isModelId(model)) {
-  console.error(`Unknown model: ${model} (see src/agents/models.ts).`);
+const { model, effort, redo, "reviewer-model": reviewerModel } = args;
+
+function refuse(message: string): never {
+  console.error(message);
   process.exit(1);
 }
+
+if (model !== undefined && !isModelId(model))
+  refuse(`Unknown model: ${model} (see src/agents/models.ts).`);
+if (reviewerModel !== undefined && !isModelId(reviewerModel))
+  refuse(`Unknown model: ${reviewerModel} (see src/agents/models.ts).`);
+if (effort !== undefined && !isEffort(effort))
+  refuse(`Unknown effort: ${effort} (low, medium or high).`);
+if (redo !== undefined && redo !== "reviewer" && redo !== "formatter")
+  refuse(`--redo takes reviewer or formatter, not ${redo}.`);
+if (redo !== undefined && !args.resume) refuse("--redo needs --resume.");
 const previous = args.resume
   ? (JSON.parse(readFileSync(args.resume, "utf8")) as {
       now: string;
@@ -74,10 +94,13 @@ const previous = args.resume
   : null;
 // A resumed run keeps the time window of the original one.
 const now = previous ? new Date(previous.now) : new Date(startedAt);
-if (Number.isNaN(now.getTime())) {
-  console.error("This run was saved by an older version and can't be resumed.");
-  process.exit(1);
-}
+if (
+  previous &&
+  (Number.isNaN(now.getTime()) || !canResume(previous.transcript))
+)
+  refuse(
+    "Nothing to resume: the run failed at once, or an older version saved it.",
+  );
 
 /** Prints time, tokens and cost, and saves the run (also a failed one) under runs/. */
 function finish(usage: Usage, details: Record<string, unknown>): void {
@@ -95,14 +118,19 @@ function finish(usage: Usage, details: Record<string, unknown>): void {
   console.error(`Saved ${file}\n`);
 }
 
-const tokenCap = Number(process.env.RUN_TOKEN_CAP) || undefined;
 try {
   const result = await runPipeline(new Anthropic(), {
     onProgress,
-    tokenCap,
     now,
-    resume: previous?.transcript,
-    models: model && { researcher: model, reviewer: model },
+    resume:
+      previous && redo
+        ? stepsBefore(previous.transcript, redo)
+        : previous?.transcript,
+    models: {
+      ...(model && { researcher: model, reviewer: model }),
+      ...(reviewerModel && { reviewer: reviewerModel }),
+    },
+    efforts: effort && { researcher: effort, reviewer: effort },
   });
   finish(result.usage, result);
   console.log(JSON.stringify({ events: result.events }, null, 2));

@@ -2,6 +2,8 @@
 // the blocks; the Reviewer answers with short verdicts on those numbers, and our code
 // applies them. So the Reviewer doesn't copy every event (slow and paid as output).
 
+import { cleanName } from "./text.js";
+
 export type Finding = {
   id: number;
   /** The Researcher's `field: value` lines. */
@@ -54,17 +56,17 @@ function headingName(line: string): string {
 }
 
 /** Splits the Researcher's answer into numbered events and the text after them. */
-export function parseFindings(
-  text: string,
-  firstId: number,
-): { findings: Finding[]; notes: string } {
+export function parseFindings(text: string): {
+  findings: Finding[];
+  notes: string;
+} {
   const findings: Finding[] = [];
   const notes: string[] = [];
   let block: string[] | null = null;
   const close = () => {
     const content = block?.join("\n").trim();
     if (content) {
-      const id = firstId + findings.length;
+      const id = findings.length + 1;
       findings.push({ id, block: content, verdict: null });
     }
     block = null;
@@ -99,6 +101,10 @@ export function discardLines(text: string): string[] {
     .filter((line) => /^Scartat[aoie]\b/.test(line));
 }
 
+/** Only words that lead to a start time may stand before it: not "closed" or "until". */
+const USUAL_TIME =
+  /^unknown\b.*\b(?:usually|usual|weekly)\b(?:[ :,]+(?:pattern|start|time|is|from|at|on|(?:mon|tues|wednes|thurs|fri|satur|sun)days?))*[ :,]+(\d{1,2}[:.]\d{2})/i;
+
 /** A block's fields; a merged duplicate's fields are left out. */
 export function fieldsOf(block: string): Partial<Record<string, string>> {
   const fields: Partial<Record<string, string>> = {};
@@ -112,11 +118,18 @@ export function fieldsOf(block: string): Partial<Record<string, string>> {
       fields[current] = `${fields[current]}\n${line.trim()}`.trim();
     }
   }
+  for (const key of ["name", "venue"])
+    if (fields[key]) fields[key] = cleanName(fields[key]);
   // Keep the value when an agent adds a comment: "yes (bar)", "2026-12-05 (Saturday)".
   for (const key of ["kind", "place", "arco_card", "evidence"])
     if (fields[key]) fields[key] = /^\w*/.exec(fields[key].toLowerCase())![0];
   const date = /\d{4}-\d{2}-\d{2}/.exec(fields.date ?? "");
   if (date) fields.date = date[0];
+  // "unknown (weekly pattern: from 23:30)": the usual time is better than none.
+  const usual = USUAL_TIME.exec(fields.start ?? "")?.[1];
+  if (usual) fields.start = `${usual} (usual)`;
+  if (/^usual|^\D{0,12}\d{1,2}[:.]\d{2} *\(usual/i.test(fields.start ?? ""))
+    fields.usual_start = "yes";
   for (const key of ["start", "end"]) {
     const time = /^(?!unknown)\D{0,12}(\d{1,2})[:.](\d{2})/i.exec(
       fields[key] ?? "",
@@ -126,19 +139,16 @@ export function fieldsOf(block: string): Partial<Record<string, string>> {
   return fields;
 }
 
-/** Findings as the Reviewer sees them, with number, code checks and earlier verdict. */
+/** Findings as the Reviewer sees them, with number and code checks. */
 export function describeFindings(
   findings: Finding[],
   checks: Map<number, string[]>,
 ): string {
   return findings
-    .map(({ id, block, verdict }) => {
-      const earlier = verdict
-        ? `\nearlier verdict: ${verdict.certainty} | ${verdict.reason}`
-        : "";
+    .map(({ id, block }) => {
       const notes = (checks.get(id) ?? []).map((note) => `\n- ${note}`);
       const checked = notes.length > 0 ? `\ncode checks:${notes.join("")}` : "";
-      return `[${id}]\n${block}${checked}${earlier}`;
+      return `[${id}]\n${block}${checked}`;
     })
     .join("\n\n");
 }
@@ -149,8 +159,8 @@ export function describeKept(findings: Finding[]): string {
 }
 
 /**
- * Applies the Reviewer's answer. An event it doesn't mention is kept: with its earlier
- * verdict in a follow-up round, else as `unverified`, so nothing disappears silently.
+ * Applies the Reviewer's answer. An event it doesn't mention is kept as `unverified`,
+ * so nothing disappears silently.
  */
 export function applyReview(
   text: string,
@@ -159,7 +169,6 @@ export function applyReview(
   kept: Finding[];
   discarded: string[];
   hidden: Hidden[];
-  followUp: string;
 } {
   const sections = splitSections(text);
   const byId = new Map(findings.map((item) => [item.id, { ...item }]));
@@ -204,9 +213,12 @@ export function applyReview(
     const line = stripMarkdown(rawLine);
     if (!line || NOTHING.test(line)) continue;
     const match = /^\[([\d\s+,]+)\][\s|:\-–—]*(.*)$/.exec(line);
-    for (const id of match ? numbers(match[1]) : [])
-      if (!keptIds.has(id)) removed.add(id);
-    discarded.push(match ? match[2]! : line);
+    const ids = match ? numbers(match[1]) : [];
+    const dropped = ids.filter((id) => !keptIds.has(id));
+    for (const id of dropped) removed.add(id);
+    // Not a line about events that are kept after all.
+    if (ids.length === 0 || dropped.length > 0)
+      discarded.push(match ? match[2]! : line);
   }
 
   const kept = order
@@ -216,14 +228,10 @@ export function applyReview(
       item.verdict ??= { certainty: "unverified", reason: "Da verificare." };
       return item;
     });
-  const followUp = sections.FOLLOW_UP.map(stripMarkdown).filter(Boolean);
   return {
     kept,
     discarded,
     hidden: sections.HIDE.map(parseHidden).filter((item) => item !== null),
-    followUp: followUp.every((line) => NOTHING.test(line))
-      ? ""
-      : sections.FOLLOW_UP.join("\n").trim(),
   };
 }
 
@@ -255,7 +263,6 @@ function splitSections(text: string) {
     KEPT: [] as string[],
     DISCARDED: [] as string[],
     HIDE: [] as string[],
-    FOLLOW_UP: [] as string[],
   };
   let current: keyof typeof sections | null = null;
   let hasKept = false;
@@ -264,6 +271,8 @@ function splitSections(text: string) {
     if (heading in sections) {
       current = heading as keyof typeof sections;
       hasKept ||= current === "KEPT";
+    } else if (/^(FOLLOW_UP|NOTES?|LEADS?)$/.test(heading)) {
+      current = null;
     } else if (current) {
       sections[current].push(line);
     }

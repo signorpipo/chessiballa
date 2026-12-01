@@ -249,3 +249,32 @@ export function withPlaces(
     ...places,
   ];
 }
+
+const USUAL_WORDS =
+  "lunedi martedi mercoledi giovedi venerdi sabato domenica monday tuesday wednesday thursday friday saturday sunday serata notte night club milano al at";
+
+/** A venue's name without generic words: "Hot Dog" for "Hot Dog Club Milano". */
+function venueWords(name: string): string {
+  return slug(name)
+    .split("-")
+    .filter((word) => !/^(club|bar|disco|cafe|the|milano|milan)$/.test(word))
+    .join("-");
+}
+
+/** True for a night named only after its place: "Sabato Hot Dog" at Hot Dog Club. */
+export function isUsualNight(
+  fields: Partial<Record<"name" | "venue" | "place", string>>,
+): boolean {
+  const { name = "", venue = "", place } = fields;
+  const words = slug(name).split("-").filter(Boolean);
+  if (place === "yes" || words.length === 0) return false;
+  return PLACES.filter(
+    (item) => venueWords(item.name) === venueWords(venue),
+  ).some((item) => {
+    const usual = new Set([
+      ...slug(item.name).split("-"),
+      ...USUAL_WORDS.split(" "),
+    ]);
+    return words.every((word) => usual.has(word));
+  });
+}

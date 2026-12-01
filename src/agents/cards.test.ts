@@ -1,0 +1,328 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  buildCard,
+  withUniqueIds,
+  withWeekly,
+  type CardText,
+} from "./cards.js";
+import { finding, page, TUESDAY_WINDOW } from "./test-helpers.js";
+import { weeklyNights } from "./weekly-nights.js";
+
+const text: CardText = {
+  id: 1,
+  description: "Bella serata.",
+  price: "15 €",
+  openingHours: "Ven 23-05",
+  ticketUrl: "https://tickets.it/angels",
+  djs: ["DJ X"],
+  performers: [],
+  crowd: [],
+  music: ["pop"],
+  dressCode: null,
+  notes: "Due sale.",
+};
+const fields = {
+  name: "Toilet Angels 🎉",
+  kind: "dance",
+  venue: "Amnesia",
+  address: "unknown",
+  town: "Milano",
+  date: "2026-12-04",
+  start: "23:30",
+  end: "05:00",
+  arco_card: "no",
+  sources: "https://list.it/\nhttps://angels.it/",
+  details: "biglietti: https://tickets.it/angels",
+};
+const verdict = { certainty: "confirmed", reason: "Annunciata." };
+const build = (
+  more: Record<string, string> = {},
+  cardText: CardText | undefined = text,
+  pages: Parameters<typeof buildCard>[3] = [],
+) =>
+  buildCard(
+    finding({ ...fields, ...more }, 1, verdict),
+    cardText,
+    TUESDAY_WINDOW,
+    pages,
+  );
+
+test("buildCard takes the facts from the finding and the texts from the agent", () => {
+  const { date, event } = build()!;
+  assert.equal(date, "2026-12-04");
+  assert.equal(event.id, "toilet-angels-2026-12-04");
+  assert.equal(event.name, "Toilet Angels");
+  assert.equal(event.startsAt, "2026-12-04T23:30");
+  assert.equal(event.endsAt, "2026-12-05T05:00");
+  assert.equal(event.address, null);
+  assert.equal(event.needsArcoCard, false);
+  assert.equal(event.certainty, "confirmed");
+  assert.equal(event.certaintyNote, "Annunciata.");
+  assert.equal(event.description, "Bella serata.");
+  assert.equal(event.openingHours, null);
+  assert.deepEqual(event.details.djs, ["DJ X"]);
+  assert.equal(event.details.notes, "Due sale.");
+});
+
+test("buildCard drops a ticket link the agents never reported", () => {
+  assert.equal(build()!.event.ticketUrl, "https://tickets.it/angels");
+  const invented = { ...text, ticketUrl: "https://invented.it/" };
+  assert.equal(build({}, invented)!.event.ticketUrl, null);
+});
+
+test("buildCard works without the agent's texts", () => {
+  const { event } = buildCard(finding(fields), undefined, TUESDAY_WINDOW, [])!;
+  assert.equal(event.description, "Toilet Angels, Amnesia.");
+  assert.equal(event.certainty, "unverified");
+});
+
+test("buildCard links the page that proves the date", () => {
+  assert.equal(build()!.event.sourceUrl, "https://list.it/");
+  const proof = page("Toilet Angels 4 dicembre", { url: "https://angels.it/" });
+  assert.equal(build({}, text, [proof])!.event.sourceUrl, "https://angels.it/");
+  // Not a page that the event doesn't name.
+  const other = page("Toilet Angels 4 dicembre", { url: "https://other.it/" });
+  assert.equal(build({}, text, [other])!.event.sourceUrl, "https://list.it/");
+});
+
+test("buildCard prefers the agent's image, then the event's own page", () => {
+  const own = page("", {
+    url: "https://a.it/angels",
+    eventPage: { title: "Toilet Angels", image: "https://a.it/p.jpg" },
+  });
+  const named = { sources: "https://a.it/angels" };
+  assert.equal(build(named, text, [own])!.event.imageUrl, "https://a.it/p.jpg");
+  const image = "https://b.it/q.jpg";
+  assert.equal(build({ ...named, image }, text, [own])!.event.imageUrl, image);
+  assert.equal(build({ image: "none" })!.event.imageUrl, null);
+});
+
+test("buildCard says when the start is only the usual one", () => {
+  const { event } = build({ start: "23:30 (usual)" })!;
+  assert.equal(event.startsAt, "2026-12-04T23:30");
+  assert.equal(event.details.notes, "Orario abituale. Due sale.");
+});
+
+test("buildCard says which night a start after midnight means", () => {
+  const { event } = build({ date: "2026-12-05", start: "00:00" })!;
+  assert.equal(event.startsAt, "2026-12-06T00:00");
+  assert.equal(event.details.notes, "Notte tra sabato e domenica. Due sale.");
+});
+
+test("buildCard needs a name and a date", () => {
+  assert.equal(build({ date: "presto" }), null);
+  assert.equal(build({ name: "🎉" }), null);
+});
+
+test("a new place needs no date", () => {
+  const { event } = build({ place: "yes", kind: "bar", date: "unknown" })!;
+  assert.equal(event.isPlace, true);
+  assert.equal(event.id, "toilet-angels");
+  assert.equal(event.startsAt, "2026-12-01");
+  assert.equal(event.openingHours, "Ven 23-05");
+});
+
+test("odd labels become safe ones", () => {
+  const odd = buildCard(
+    finding({ ...fields, kind: "concert" }, 1, {
+      certainty: "maybe",
+      reason: "x",
+    }),
+    text,
+    TUESDAY_WINDOW,
+    [],
+  )!.event;
+  assert.equal(odd.kind, "dance");
+  assert.equal(odd.certainty, "unverified");
+});
+
+test("withUniqueIds tells apart two events with the same name and date", () => {
+  const named = (name: string, venue: string) => build({ name, venue })!.event;
+  const ids = withUniqueIds([
+    named("Hot Party (Depot)", "Depot"),
+    named("Hot Party (Hot Dog)", "Hot Dog"),
+    named("Hot Party", "Hot Dog"),
+    named("Altra", "Depot"),
+  ]).map(({ id }) => id);
+  assert.deepEqual(ids, [
+    "hot-party-2026-12-04",
+    "hot-party-2026-12-04-hot-dog",
+    "hot-party-2026-12-04-hot-dog-2",
+    "altra-2026-12-04",
+  ]);
+});
+
+test("withWeekly adds the weekly nights in order, without repeating them", () => {
+  const weekly = weeklyNights(TUESDAY_WINDOW);
+  const own = build({
+    name: "Gatto Verde",
+    venue: "Contatto Club",
+    date: "2026-12-05",
+  })!;
+  const names = withWeekly([own], weekly).map((event) => event.name);
+  assert.ok(names.includes("Gatto Verde"));
+  assert.ok(!names.includes("Contatto"));
+  assert.ok(names.includes("One Way"));
+  const starts = withWeekly([own], weekly).map((event) => event.startsAt);
+  assert.deepEqual(starts, [...starts].sort());
+  // Another evening at the same venue doesn't replace it.
+  const friday = build({ venue: "Contatto", date: "2026-12-04" })!;
+  assert.equal(withWeekly([friday], weekly).length, weekly.length + 1);
+});
+
+test("an image the agent has doubts about is not used", () => {
+  const image = "https://a.it/old.jpg (flyer of another edition) so: none";
+  assert.equal(build({ image })!.event.imageUrl, null);
+});
+
+test("cards never show phone numbers or email addresses", () => {
+  const { event } = build(
+    {},
+    {
+      ...text,
+      description: "Bella serata. Info 340 1234567!",
+      notes: "Guardaroba gratis. Chiama +39 02 1234 5678. Lista: a@b.it",
+      price: "15 € (info 3401234567)",
+    },
+  )!;
+  assert.equal(event.description, "Bella serata.");
+  assert.equal(event.details.notes, "Guardaroba gratis.");
+  assert.equal(event.price, null);
+  // Times, years, prices and Instagram names aren't phone numbers.
+  const notes =
+    "Dalle 23:30 alle 05:00 del 2026-12-05, 10-15 €, @contatto.club.";
+  assert.equal(build({}, { ...text, notes })!.event.details.notes, notes);
+});
+
+test("the reason for the label has no contacts either", () => {
+  const event = buildCard(
+    finding(fields, 1, {
+      certainty: "confirmed",
+      reason: "Annunciata. Info 340 1234567.",
+    }),
+    text,
+    TUESDAY_WINDOW,
+    [],
+  )!.event;
+  assert.equal(event.certaintyNote, "Annunciata.");
+});
+
+test("a price that says there is no price is left empty", () => {
+  for (const price of [
+    "non indicato (su lista)",
+    "Unknown",
+    "n.d.",
+    "da verificare",
+  ])
+    assert.equal(build({}, { ...text, price })!.event.price, null, price);
+  assert.equal(build({}, { ...text, price: "gratis" })!.event.price, "gratis");
+});
+
+test("this week's edition keeps the name of its weekly night", () => {
+  const weekly = weeklyNights(TUESDAY_WINDOW);
+  const nameOf = (more: Record<string, string>) =>
+    buildCard(
+      finding({ ...fields, ...more }),
+      text,
+      TUESDAY_WINDOW,
+      [],
+      weekly,
+    )!.event.name;
+  const sunday = {
+    name: "Sunday aperitivo karaoke and LGBTQ+ party",
+    venue: "The Beach Milano",
+    date: "2026-12-06",
+    details: "edizione de Il Borgo delle Perse",
+  };
+  assert.equal(nameOf(sunday), "Il Borgo delle Perse");
+  // Another night at the same venue, or the same words on another evening.
+  assert.equal(nameOf({ ...sunday, details: "altro" }), sunday.name);
+  assert.equal(nameOf({ ...sunday, date: "2026-12-05" }), sunday.name);
+  // A night called like its venue says nothing: the venue is always mentioned.
+  const contatto = {
+    name: "Gatto Verde",
+    venue: "Contatto",
+    date: "2026-12-05",
+  };
+  assert.equal(nameOf(contatto), "Gatto Verde");
+});
+
+test("the reason for the label is one sentence", () => {
+  const reason =
+    "Annunciata dal Depot, dalle 23.30. Orario e prezzo sono quelli soliti.";
+  const event = buildCard(
+    finding(fields, 1, { certainty: "confirmed", reason }),
+    text,
+    TUESDAY_WINDOW,
+    [],
+  )!.event;
+  assert.equal(event.certaintyNote, "Annunciata dal Depot, dalle 23.30.");
+});
+
+test("phone numbers are recognised, dates and seasons are not", () => {
+  const notes = (value: string) =>
+    build({}, { ...text, notes: value })!.event.details.notes;
+  for (const value of [
+    "Info 340-1234567.",
+    "Info 340 1234567.",
+    "Info 340 12 34 567.",
+    "Info +39-340-1234567.",
+    "Info 0039 340 1234567.",
+    "Info +44 7700 900123.",
+    "Chiama 02-12345678.",
+    "Scrivi a a.b@c.it.",
+  ])
+    assert.equal(notes(value), null, value);
+  for (const value of [
+    "Stagione 2026/2027.",
+    "Annunciata per il 05/12/2026.",
+    "Dal 05-12-2026 al 06.12.2026, 23:30.",
+    "Biglietti 1000 2000.",
+    "Mar-mer 21-02, gio-sab 21-04.",
+  ])
+    assert.equal(notes(value), value);
+});
+
+test("no text field shows contacts", () => {
+  const contact = "info 340 1234567";
+  const { event } = build(
+    { place: "yes" },
+    {
+      ...text,
+      openingHours: contact,
+      djs: ["DJ X", contact],
+      performers: [`TIGER, ${contact}`],
+      crowd: [contact],
+      music: [contact],
+      dressCode: contact,
+    },
+  )!;
+  assert.doesNotMatch(JSON.stringify(event), /1234567/);
+  assert.deepEqual(event.details.djs, ["DJ X"]);
+});
+
+test('a price may start with "non"', () => {
+  const price = "non soci 20 €, soci 15 €";
+  assert.equal(build({}, { ...text, price })!.event.price, price);
+});
+
+test("the one-sentence reason doesn't stop at an initial", () => {
+  const reason = "Annunciata in Via F. Cavallotti dal locale.";
+  const event = buildCard(
+    finding(fields, 1, { certainty: "confirmed", reason }),
+    text,
+    TUESDAY_WINDOW,
+    [],
+  )!.event;
+  assert.equal(event.certaintyNote, reason);
+});
+
+test("several images or a markdown link still give the first image", () => {
+  for (const image of [
+    "https://a.it/1.jpg\nhttps://a.it/2.jpg",
+    "[flyer](https://a.it/1.jpg)",
+    "https://a.it/1.jpg, https://a.it/2.jpg",
+  ])
+    assert.equal(build({ image })!.event.imageUrl, "https://a.it/1.jpg", image);
+});

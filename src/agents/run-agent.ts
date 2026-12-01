@@ -4,7 +4,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { ReadPage } from "./checks.js";
-import { costUsd, type ModelId } from "./models.js";
+import { costUsd, type Effort, type ModelId } from "./models.js";
 import type { AgentRole, ProgressListener } from "./progress.js";
 
 // A paused turn is resent at most this many times, so a run cannot loop forever.
@@ -43,7 +43,7 @@ export type AgentRequest = {
   system: string;
   user: string;
   tools: Anthropic.Beta.BetaToolUnion[];
-  effort: "low" | "medium" | "high";
+  effort: Effort;
   maxTokens: number;
   /** Structured output schema (Formatter only). */
   jsonSchema?: Record<string, unknown>;

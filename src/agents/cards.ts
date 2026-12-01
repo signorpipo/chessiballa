@@ -2,10 +2,10 @@
 // copied or computed; the Formatter agent writes the texts.
 
 import type { Certainty, DanceEvent, EventKind } from "../shared/event.js";
-import { findProof, urlsIn, type ReadPage } from "./checks.js";
+import { findProof, ownImage, urlsIn, type ReadPage } from "./checks.js";
 import { isDate, nightTimes } from "./dates.js";
 import { fieldsOf, type Finding } from "./review.js";
-import { midnightNote, sameName, slug } from "./text.js";
+import { midnightNote, plain, sameName, slug } from "./text.js";
 import type { TimeWindow } from "./time-window.js";
 import type { DatedEvent } from "./weekly-nights.js";
 
@@ -24,6 +24,49 @@ export type CardText = {
   notes: string | null;
 };
 
+// Contacts on the organisers' pages are often private people's.
+const DATE = /\b[0-3]?\d[./-][01]?\d[./-]20\d{2}\b/g;
+const EMAIL = /\S+@\S+\.\w/;
+/** A foreign number ("+44 ..."), or an Italian one: mobiles start with 3, others with 0. */
+const PHONE =
+  /(?:\+|\b00)\d[\d .-]{7,}\d|(?<![\d:.,/-])(?:3\d{2}|0\d{1,3})(?:[ .-]?\d{2,8}){1,4}(?![\d:€/])/g;
+
+function hasContact(text: string): boolean {
+  const phones = text.replace(DATE, "").match(PHONE) ?? [];
+  return (
+    EMAIL.test(text) ||
+    phones.some((phone) => phone.replace(/\D/g, "").length >= 8)
+  );
+}
+
+/** The text without the sentences that hold a phone number or an email address. */
+function withoutContacts(text: string): string {
+  return text
+    .split(/(?<=[.;!?])\s+/)
+    .filter((sentence) => !hasContact(sentence))
+    .join(" ");
+}
+
+function safeList(items: string[] = []): string[] {
+  return items.filter((item) => !hasContact(item));
+}
+
+/**
+ * What follows the first sentence repeats what the card already shows. A full stop after a
+ * short word may be an abbreviation.
+ */
+function firstSentence(text: string): string {
+  return text.split(/(?<=(?:\p{L}{4}|[\d)»"])[.!?])\s+(?=\p{Lu})/u)[0] ?? "";
+}
+
+const NO_PRICE =
+  /^(?:(?:prezzo )?non (?:indicat|disponibil|not[oi]\b|specificat|dichiarat|pubblicat|trovat)|n\.?d\b|unknown|none|sconosciut|da verificare)/i;
+
+/** A price, or null if the text only says that there isn't one. */
+function knownPrice(price: string | null | undefined): string | null {
+  return price && !hasContact(price) && !NO_PRICE.test(price) ? price : null;
+}
+
 const KINDS: string[] = ["dance", "cruising", "sauna", "bar"];
 const CERTAINTIES: string[] = ["confirmed", "recurring", "unverified"];
 
@@ -32,13 +75,32 @@ function known(value: string | undefined): string | null {
   return value && !/^(unknown|none|n\/a|-)\.?$/i.test(value) ? value : null;
 }
 
-/** The organiser's name without emoji or decorative Unicode letters. */
-function cleanName(name: string): string {
-  return name
-    .normalize("NFKC")
-    .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "")
-    .replace(/\s+/g, " ")
-    .trim();
+/**
+ * Name of the weekly night this event is an edition of: same evening and venue, and named in
+ * the block. Agents tend to use the edition's title, which nobody knows.
+ */
+function weeklyName(
+  block: string,
+  date: string,
+  weekly: DatedEvent[],
+): string | null {
+  const venue = fieldsOf(block).venue ?? "";
+  const night = weekly.find(
+    ({ date: evening, event }) =>
+      evening === date &&
+      sameName(event.venue, venue) &&
+      !sameName(event.name, event.venue) &&
+      plain(block).includes(plain(event.name)),
+  );
+  return night?.event.name ?? null;
+}
+
+/** The image the agent gave, unless it wrote doubts ("flyer of another edition"). */
+function reportedImage(field = ""): string | null {
+  const comment = field
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(/https:\/\/[^\s)]+/g, "");
+  return /\p{L}/u.test(comment) ? null : (urlsIn(field)[0] ?? null);
 }
 
 /** Card of one finding, or null if it has no name or no usable date. */
@@ -47,6 +109,7 @@ export function buildCard(
   text: CardText | undefined,
   window: TimeWindow,
   pages: ReadPage[],
+  weekly: DatedEvent[] = [],
 ): DatedEvent | null {
   const fields = fieldsOf(finding.block);
   const isPlace = fields.place === "yes";
@@ -55,8 +118,8 @@ export function buildCard(
     : isPlace
       ? window.startDate
       : null;
-  const name = cleanName(fields.name ?? "");
-  if (!date || !name) return null;
+  if (!date || !fields.name) return null;
+  const name = weeklyName(finding.block, date, weekly) ?? fields.name;
 
   const times = isPlace
     ? { startsAt: date, endsAt: null, afterMidnight: false }
@@ -67,7 +130,7 @@ export function buildCard(
   const { certainty = "unverified", reason = "Da verificare." } =
     finding.verdict ?? {};
   const links = urlsIn(finding.block);
-  const image = urlsIn(fields.image ?? "")[0] ?? null;
+  const image = reportedImage(fields.image) ?? ownImage(finding, pages);
   const ticket = text?.ticketUrl ?? null;
 
   const event: DanceEvent = {
@@ -76,42 +139,67 @@ export function buildCard(
       ? fields.kind
       : "dance") as EventKind,
     isPlace,
-    openingHours: isPlace ? (text?.openingHours ?? null) : null,
+    openingHours: isPlace
+      ? withoutContacts(text?.openingHours ?? "") || null
+      : null,
     name,
     venue,
     address: known(fields.address),
     town: known(fields.town) ?? "Milano",
     startsAt: times.startsAt,
     endsAt: times.endsAt,
-    price: text?.price ?? null,
+    price: knownPrice(text?.price),
     needsArcoCard:
       fields.arco_card === "yes"
         ? true
         : fields.arco_card === "no"
           ? false
           : null,
-    description: text?.description || `${name}, ${venue}.`,
+    description:
+      withoutContacts(text?.description ?? "") || `${name}, ${venue}.`,
     imageUrl: image,
-    // The page that proves the date, if it is one of the sources.
+    // The page that proves the date, if the agents named it.
     sourceUrl:
-      (proof && sources.find((url) => url === proof.url)) ?? sources[0] ?? "",
+      (proof?.opened && links.find((url) => url === proof.url)) ||
+      (sources[0] ?? ""),
     // Only a link the agents really reported.
     ticketUrl: ticket && links.includes(ticket) ? ticket : null,
     certainty: (CERTAINTIES.includes(certainty)
       ? certainty
       : "unverified") as Certainty,
-    certaintyNote: reason,
+    certaintyNote: firstSentence(withoutContacts(reason)) || "Da verificare.",
     details: {
       images: [],
-      djs: text?.djs ?? [],
-      performers: text?.performers ?? [],
-      crowd: text?.crowd ?? [],
-      music: text?.music ?? [],
-      dressCode: text?.dressCode ?? null,
-      notes: midnightNote(date, times, text?.notes ?? null),
+      djs: safeList(text?.djs),
+      performers: safeList(text?.performers),
+      crowd: safeList(text?.crowd),
+      music: safeList(text?.music),
+      dressCode: withoutContacts(text?.dressCode ?? "") || null,
+      notes: midnightNote(
+        date,
+        times,
+        [
+          fields.usual_start && "Orario abituale.",
+          withoutContacts(text?.notes ?? ""),
+        ]
+          .filter(Boolean)
+          .join(" ") || null,
+      ),
     },
   };
   return { date, event };
+}
+
+/** Two events may have the same name on the same evening, at different venues. */
+export function withUniqueIds(events: DanceEvent[]): DanceEvent[] {
+  const taken = new Set<string>();
+  return events.map((event) => {
+    const withVenue = `${event.id}-${slug(event.venue)}`;
+    let id = taken.has(event.id) ? withVenue : event.id;
+    for (let n = 2; taken.has(id); n++) id = `${withVenue}-${n}`;
+    taken.add(id);
+    return { ...event, id };
+  });
 }
 
 /** Adds the weekly nights, except where the agents found that evening's own edition. */

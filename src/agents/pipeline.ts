@@ -1,10 +1,16 @@
-// The agent pipeline: our code reads the known pages, then Researcher -> Reviewer (which
-// may send the Researcher back for a short follow-up round) -> Formatter. Our code fixes
-// the order and the limits; inside each call Claude decides what to search and read.
+// The agent pipeline: our code reads the known pages, then Researcher -> Reviewer ->
+// Formatter, one call each. Our code fixes the order and the limits; inside a call Claude
+// decides what to search and read. There was a second research round, asked by the
+// Reviewer: in the real runs it took 45 s more and changed nothing.
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { DanceEvent } from "../shared/event.js";
-import { buildCard, withWeekly, type CardText } from "./cards.js";
+import {
+  buildCard,
+  withUniqueIds,
+  withWeekly,
+  type CardText,
+} from "./cards.js";
 import {
   checkFindings,
   dropBrokenLinks,
@@ -13,9 +19,14 @@ import {
   windowProblem,
   type ReadPage,
 } from "./checks.js";
-import { DEFAULT_MODELS, type ModelId } from "./models.js";
-import { describePages, readKnownPages } from "./pages.js";
-import { withPlaces } from "./places.js";
+import {
+  DEFAULT_EFFORTS,
+  DEFAULT_MODELS,
+  type Effort,
+  type ModelId,
+} from "./models.js";
+import { describePages, readEventPages, readKnownPages } from "./pages.js";
+import { isUsualNight, withPlaces } from "./places.js";
 import type { AgentRole, ProgressListener } from "./progress.js";
 import {
   cardTextSchema,
@@ -33,7 +44,6 @@ import {
   fieldsOf,
   parseFindings,
   type Finding,
-  type Hidden,
 } from "./review.js";
 import {
   AgentError,
@@ -47,22 +57,10 @@ import { sameName } from "./text.js";
 import { getTimeWindow, type TimeWindow } from "./time-window.js";
 import { describeWeekly, weeklyNights } from "./weekly-nights.js";
 
-/** Review rounds in total; every round after the first is a follow-up research round. */
-const MAX_REVIEW_ROUNDS = 2;
-
-/**
- * No follow-up round starts after this time. The first real run took about 70 s for the
- * follow-up alone, then a review and the Formatter; Vercel stops a function at 300 s.
- */
-const FOLLOW_UP_DEADLINE_MS = 120_000;
-
 // Tool budgets per call (`max_uses`). The known pages are already in the first message,
 // so reads are for following links and for pages our code could not read.
-const FIRST_ROUND_SEARCHES = 4;
-const FIRST_ROUND_FETCHES = 6;
-const FOLLOW_UP_SEARCHES = 3;
-const FOLLOW_UP_FETCHES = 5;
-const REVIEWER_FETCHES = 3;
+const MAX_SEARCHES = 4;
+const MAX_FETCHES = 6;
 // Long pages are cut to this many tokens, which keeps the run cheap.
 const MAX_PAGE_TOKENS = 6_000;
 
@@ -99,9 +97,23 @@ export type TranscriptStep = {
   text: string;
   pages: ReadPage[];
   usage: Usage;
-  /** Time since the run started, so a resumed run keeps to the same deadline. */
+  /** Time since the run started. */
   elapsedMs: number;
 };
+
+/** The steps before an agent's first call, to run that agent again and what follows. */
+export function stepsBefore(
+  transcript: TranscriptStep[],
+  role: AgentRole,
+): TranscriptStep[] {
+  const first = transcript.findIndex(({ step }) => step.startsWith(role));
+  return first === -1 ? transcript : transcript.slice(0, first);
+}
+
+/** False for an empty run or one saved by an older version: nothing could be reused. */
+export function canResume(transcript: TranscriptStep[] = []): boolean {
+  return transcript.some(({ step }) => step === "researcher");
+}
 
 /** A failed run, with what it had done and spent until then. */
 export class PipelineError extends Error {
@@ -122,15 +134,10 @@ export class PipelineError extends Error {
 
 export type PipelineOptions = {
   onProgress: ProgressListener;
-  /**
-   * Soft cap: once the run has used this many tokens (input + output), no follow-up
-   * round starts. It does not stop a call that is already running, and the Formatter
-   * always runs. The hard budget guard comes with the server (cost guards).
-   */
-  tokenCap?: number;
   now?: Date;
   /** Overrides the default model of one or more agents. */
   models?: Partial<Record<AgentRole, ModelId>>;
+  efforts?: Partial<Record<AgentRole, Effort>>;
   /** Steps of an earlier failed run: their answers are reused instead of paid again. */
   resume?: TranscriptStep[];
 };
@@ -157,9 +164,10 @@ async function runSteps(
   usage: Usage,
   transcript: TranscriptStep[],
 ): Promise<PipelineResult> {
-  const { onProgress, tokenCap, now } = options;
+  const { onProgress, now } = options;
   const models = { ...DEFAULT_MODELS, ...options.models };
-  let startedAt = Date.now();
+  const efforts = { ...DEFAULT_EFFORTS, ...options.efforts };
+  const startedAt = Date.now();
   const window = getTimeWindow(now);
   const weekly = weeklyNights(window);
   const timeValues = {
@@ -177,18 +185,22 @@ async function runSteps(
    */
   async function runStep<T>(
     step: string,
-    request: Omit<AgentRequest, "model">,
+    request: Omit<AgentRequest, "model" | "effort">,
     read: (text: string) => T,
     extraPages: ReadPage[] = [],
   ): Promise<{ value: T; pages: ReadPage[] }> {
     const saved = options.resume?.find((item) => item.step === step);
     if (saved) {
       transcript.push(saved);
-      startedAt = Math.min(startedAt, Date.now() - saved.elapsedMs);
       return { value: read(saved.text), pages: saved.pages };
     }
     const model = models[request.role];
-    const result = await runAgent(client, { ...request, model }, onProgress);
+    const effort = efforts[request.role];
+    const result = await runAgent(
+      client,
+      { ...request, model, effort },
+      onProgress,
+    );
     addUsage(usage, result.usage);
     const pages = [...extraPages, ...result.pages];
     const elapsedMs = Date.now() - startedAt;
@@ -203,110 +215,91 @@ async function runSteps(
     }
   }
 
-  let followUp = "";
-  let kept: Finding[] = [];
-  let nextId = 1;
-  /** Everything the agents had in front of them, to check their claims. */
-  const pages: ReadPage[] = [];
-  const hidden: Hidden[] = [];
+  // 1. Researcher
+  onProgress({ type: "stage", role: "researcher" });
+  const isSaved = (step: string) =>
+    options.resume?.some((item) => item.step === step);
+  const known = isSaved("researcher") ? [] : await readKnownPages(onProgress);
+  const research = await runStep(
+    "researcher",
+    {
+      role: "researcher",
+      system: researcherPrompt.system,
+      user: withSources(
+        fillTemplate(researcherPrompt.userTemplate, {
+          ...timeValues,
+          maxSearches: MAX_SEARCHES,
+          maxFetches: MAX_FETCHES,
+        }),
+        describePages(known),
+      ),
+      tools: [webSearch(MAX_SEARCHES), webFetch(MAX_FETCHES)],
+      maxTokens: 32_000,
+    },
+    (text) => ({ ...parseFindings(text), discarded: discardLines(text) }),
+    // Saved with the step, so a resumed run can still check the claims.
+    known,
+  );
+  for (const text of research.value.discarded)
+    onProgress({ type: "discard", role: "researcher", text });
 
-  for (let round = 1; round <= MAX_REVIEW_ROUNDS; round++) {
-    // 1. Researcher
-    const first = round === 1;
-    const step = `researcher ${round}`;
-    onProgress({ type: "stage", role: "researcher", round });
-    const resumed = options.resume?.some((item) => item.step === step);
-    const known = first && !resumed ? await readKnownPages(onProgress) : [];
-    const maxSearches = first ? FIRST_ROUND_SEARCHES : FOLLOW_UP_SEARCHES;
-    const maxFetches = first ? FIRST_ROUND_FETCHES : FOLLOW_UP_FETCHES;
-    const firstId = nextId;
-    const research = await runStep(
-      step,
-      {
-        role: "researcher",
-        system: researcherPrompt.system,
-        user: withSources(
-          fillTemplate(researcherPrompt.userTemplate, {
-            ...timeValues,
-            maxSearches,
-            maxFetches,
-            followUp,
-          }),
-          describePages(known),
-        ),
-        tools: [webSearch(maxSearches), webFetch(maxFetches)],
-        effort: "medium",
-        maxTokens: 32_000,
-      },
-      (text) => ({
-        ...parseFindings(text, firstId),
-        discarded: discardLines(text),
-      }),
-      // Saved with the step, so a resumed run can still check the claims.
-      known,
-    );
-    pages.push(...research.pages);
-    const parsed = research.value;
-    nextId += parsed.findings.length;
-    for (const text of parsed.discarded)
-      onProgress({ type: "discard", role: "researcher", text });
-
-    const findings = dropOutsideWindow(
-      parsed.findings,
-      window,
-      true,
-      onProgress,
-    );
-
-    // 2. Reviewer: judges what earlier rounds kept plus the new findings.
-    onProgress({ type: "stage", role: "reviewer", round });
-    const candidates = [...kept, ...findings];
-    const review = await runStep(
-      `reviewer ${round}`,
-      {
+  const findings = dropOutsideWindow(
+    research.value.findings,
+    window,
+    true,
+    onProgress,
+  ).filter((finding) => {
+    const fields = fieldsOf(finding.block);
+    const usual = isUsualNight(fields);
+    if (usual)
+      onProgress({
+        type: "discard",
         role: "reviewer",
-        system: reviewerPrompt.system,
-        user: withSources(
-          fillTemplate(reviewerPrompt.userTemplate, {
-            ...timeValues,
-            round,
-            maxRounds: MAX_REVIEW_ROUNDS,
-            findings: describeFindings(
-              candidates,
-              checkFindings(candidates, pages, window),
-            ),
-            notes: parsed.notes,
-          }),
-        ),
-        tools: [webFetch(REVIEWER_FETCHES)],
-        effort: "medium",
-        maxTokens: 16_000,
-      },
-      (text) => applyReview(text, candidates),
-    );
+        text: `Scartata ${fields.name}: è la serata solita del locale`,
+      });
+    return !usual;
+  });
 
-    const outcome = review.value;
-    pages.push(...review.pages);
-    hidden.push(...outcome.hidden);
-    // The Reviewer may have corrected a date, so the window is checked again.
-    kept = dropOutsideWindow(outcome.kept, window, false, onProgress).map(
-      (finding) => requireProof(finding, pages),
-    );
-    for (const text of outcome.discarded)
-      onProgress({ type: "discard", role: "reviewer", text });
-
-    // Also counts the steps taken from a resumed run, as the original run did.
-    const spent = transcript.reduce((sum, s) => sum + totalTokens(s.usage), 0);
-    const overCap = tokenCap !== undefined && spent >= tokenCap;
-    const late = Date.now() - startedAt >= FOLLOW_UP_DEADLINE_MS;
-    if (!outcome.followUp || round === MAX_REVIEW_ROUNDS || overCap || late)
-      break;
-    followUp = outcome.followUp;
-    onProgress({ type: "follow_up", tasks: followUp });
-  }
+  // 2. Reviewer
+  onProgress({ type: "stage", role: "reviewer" });
+  const eventPages = isSaved("reviewer")
+    ? []
+    : await readEventPages(findings, research.pages, onProgress);
+  const review = await runStep(
+    "reviewer",
+    {
+      role: "reviewer",
+      system: reviewerPrompt.system,
+      user: withSources(
+        fillTemplate(reviewerPrompt.userTemplate, {
+          ...timeValues,
+          findings: describeFindings(
+            findings,
+            checkFindings(findings, [...research.pages, ...eventPages], window),
+          ),
+          notes: research.value.notes,
+        }),
+      ),
+      tools: [],
+      maxTokens: 16_000,
+    },
+    (text) => applyReview(text, findings),
+    eventPages,
+  );
+  const { hidden, discarded } = review.value;
+  const pages = [...research.pages, ...review.pages];
+  // The Reviewer may have corrected a date, so the window is checked again.
+  const kept = dropOutsideWindow(
+    review.value.kept,
+    window,
+    false,
+    onProgress,
+  ).map((finding) => requireProof(finding, pages));
+  for (const text of discarded)
+    onProgress({ type: "discard", role: "reviewer", text });
 
   // 3. Formatter: writes the texts of the cards; the code fills everything else.
-  onProgress({ type: "stage", role: "formatter", round: 1 });
+  onProgress({ type: "stage", role: "formatter" });
   let texts: CardText[] = [];
   if (kept.length > 0) {
     try {
@@ -319,7 +312,6 @@ async function runSteps(
             findings: describeKept(kept),
           }),
           tools: [],
-          effort: "low",
           maxTokens: 16_000,
           jsonSchema: cardTextSchema,
         },
@@ -343,7 +335,7 @@ async function runSteps(
     await Promise.all(
       kept.map(async (finding) => {
         const text = texts.find(({ id }) => id === finding.id);
-        const card = buildCard(finding, text, window, pages);
+        const card = buildCard(finding, text, window, pages, weekly);
         const fields = fieldsOf(finding.block);
         if (!card) {
           onProgress({
@@ -377,8 +369,10 @@ async function runSteps(
     found,
     weekly.filter(({ date, event }) => !isHidden(event.name, date)),
   );
-  const events = withPlaces(nights, window.startDate).filter(
-    (event) => !event.isPlace || !isHidden(event.name, null),
+  const events = withUniqueIds(
+    withPlaces(nights, window.startDate).filter(
+      (event) => !event.isPlace || !isHidden(event.name, null),
+    ),
   );
   onProgress({ type: "done", events: events.length });
   return { window, events, transcript, usage };

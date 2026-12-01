@@ -18,9 +18,10 @@ trust the first part where they differ and take missing details from the rest.
 - `description`: Italian, one or two sentences, at most 200 characters. Say what kind of
   night it is and what makes it different (music, crowd, theme, show). Plain and friendly,
   like a friend texting the group. No hype words, no exclamation marks, no invented
-  details. Don't repeat the date, time or address: the card shows them.
+  details. Don't repeat the date, time or address: the card shows them. Never say what is
+  unknown, what the card replaces, how the data was found or why the night counts as gay.
 - `price`: short Italian text from the block, e.g. "15-25 € con drink", "gratis", "primo
-  drink 20 €". Null if unknown.
+  drink 20 €". Null if unknown: never "non indicato".
 - `openingHours`: only for `place: yes`, its hours in short Italian, at most 80
   characters, e.g. "Mar-mer 21-02, gio-sab 21-04" or "Sempre aperto"; null if unknown, and
   null for a night.
@@ -29,7 +30,8 @@ trust the first part where they differ and take missing details from the rest.
 - `crowd`, `music`: short Italian or English tags people use ("bear", "pop", "techno",
   "drag", "naked"), only if the block says so.
 - `dressCode`, `notes`: short Italian text or null. `notes` is for practical things:
-  shuttle, cloakroom, free before a time. Never mention sources or how the data was
+  shuttle, cloakroom, free before a time. No phone numbers, emails or organisers' personal
+  names. Never mention sources or how the data was
   checked.
 
 ---
