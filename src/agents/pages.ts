@@ -2,6 +2,7 @@
 // few seconds, and gets live pages (web_fetch may return copies weeks old). The text goes
 // in the Researcher's message; the agent still searches and opens other pages itself.
 
+import type { ReadPage } from "./checks.js";
 import type { ProgressListener } from "./progress.js";
 import { knownSources } from "./prompts.js";
 
@@ -23,11 +24,11 @@ export function knownPageUrls(sources: string = knownSources): string[] {
   );
 }
 
-/** Reads all known pages in parallel and returns them as one block of text. */
+/** Reads all known pages in parallel. A page that fails has `opened: false`. */
 export async function readKnownPages(
   onProgress: ProgressListener,
-): Promise<string> {
-  const pages = await Promise.all(
+): Promise<ReadPage[]> {
+  return Promise.all(
     knownPageUrls().map(async (url) => {
       onProgress({ type: "fetch", role: "researcher", url });
       try {
@@ -41,7 +42,7 @@ export async function readKnownPages(
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const { title, text } = pageText(await response.text(), url);
         onProgress({ type: "fetch_done", role: "researcher", url, title });
-        return `<page url="${url}">\n${text}\n</page>`;
+        return { url, text, opened: true };
       } catch (error) {
         const errorCode = error instanceof Error ? error.message : "failed";
         onProgress({
@@ -51,11 +52,22 @@ export async function readKnownPages(
           target: url,
           errorCode,
         });
-        return `<page url="${url}" error="not read"></page>`;
+        return { url, text: "", opened: false };
       }
     }),
   );
-  return pages.join("\n\n");
+}
+
+/** The pages as one block of text for the Researcher. */
+export function describePages(pages: ReadPage[]): string {
+  return pages
+    .map(({ url, text, opened }) =>
+      opened
+        ? // The page must not be able to close its own block.
+          `<page url="${url}">\n${text.replaceAll("</page", "< /page")}\n</page>`
+        : `<page url="${url}" error="not read"></page>`,
+    )
+    .join("\n\n");
 }
 
 /** Visible text of an HTML page, keeping link targets, post dates and the main image. */
@@ -110,8 +122,7 @@ export function pageText(
   ];
   return {
     title: title ? decodeEntities(title).trim() : null,
-    // The page must not be able to close its own block.
-    text: parts.filter(Boolean).join("\n").replaceAll("</page", "< /page"),
+    text: parts.filter(Boolean).join("\n"),
   };
 }
 

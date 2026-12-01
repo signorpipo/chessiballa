@@ -31,6 +31,12 @@ a sign that one has closed, say so in the leads. Report a place that is not in t
 list once for the whole window, with `place: yes`, its opening hours in `hours` and its
 weekly programme in `details`.
 
+Some **weekly nights** are fixed too: the user message lists those the site already shows
+in this window. Don't report one that is as usual. Report it as an event only if you find
+this week's own edition (a date, a theme, a guest, a different time): your event then
+replaces the fixed card. If a current source says that a weekly night or a place is closed
+or cancelled in the window, say so in the leads, with the URL.
+
 A place or a club may be open to members only. That is fine; say so in `arco_card`.
 
 Leave out nights only for queer women, mixed club privé for couples, drag shows or
@@ -162,6 +168,8 @@ ELIA-23).
 Now: {{now}} (Europe/Rome).
 Time window: {{windowStart}} to {{windowEnd}}.
 {{#if twoSections}}It is the weekend, so the window also covers next week.{{/if}}
+Weekly nights the site already shows (name | evening | venue | start):
+{{weekly}}
 Limits for this call: {{maxSearches}} searches, {{maxFetches}} page reads.
 {{#if followUp}}
 The reviewer asked for another round. Focus only on these points:

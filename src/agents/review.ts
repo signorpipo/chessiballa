@@ -30,6 +30,8 @@ const FIELDS = [
   "djs",
   "details",
 ];
+/** Where a merged duplicate starts inside a block. */
+const ALSO = "same event, also reported as:";
 const FIELD_LINE = new RegExp(`^(${FIELDS.join("|")}):\\s*(.*)$`);
 
 // Agents write plain text, but may add markdown (bold, headings, list markers).
@@ -68,16 +70,17 @@ export function parseFindings(
     block = null;
   };
   for (const line of text.split("\n")) {
-    const heading = headingName(line);
-    if (heading === "EVENT") {
+    // Without a colon, or an empty "end:" field would close the block.
+    const isEnd = line.replace(/[#*`]/g, "").trim() === "END";
+    if (headingName(line) === "EVENT") {
       close();
       block = [];
     } else if (
-      heading === "END" ||
+      isEnd ||
       (block && /^(Scartat|Leads|Big upcoming)/i.test(stripMarkdown(line)))
     ) {
       close();
-      if (heading !== "END") notes.push(line);
+      if (!isEnd) notes.push(line);
     } else if (block) {
       block.push(line);
     } else {
@@ -96,26 +99,53 @@ export function discardLines(text: string): string[] {
     .filter((line) => /^Scartat[aoie]\b/.test(line));
 }
 
-/** Findings as the Reviewer sees them, with their number and any earlier verdict. */
-export function describeFindings(findings: Finding[]): string {
+/** A block's fields; a merged duplicate's fields are left out. */
+export function fieldsOf(block: string): Partial<Record<string, string>> {
+  const fields: Partial<Record<string, string>> = {};
+  let current = "";
+  for (const line of block.split(`\n${ALSO}`)[0]!.split("\n")) {
+    const match = FIELD_LINE.exec(line.replace(/[*`]/g, "").trim());
+    if (match) {
+      current = match[1]!;
+      fields[current] = match[2]!.trim();
+    } else if (current) {
+      fields[current] = `${fields[current]}\n${line.trim()}`.trim();
+    }
+  }
+  // Keep the value when an agent adds a comment: "yes (bar)", "2026-12-05 (Saturday)".
+  for (const key of ["kind", "place", "arco_card", "evidence"])
+    if (fields[key]) fields[key] = /^\w*/.exec(fields[key].toLowerCase())![0];
+  const date = /\d{4}-\d{2}-\d{2}/.exec(fields.date ?? "");
+  if (date) fields.date = date[0];
+  for (const key of ["start", "end"]) {
+    const time = /^(?!unknown)\D{0,12}(\d{1,2})[:.](\d{2})/i.exec(
+      fields[key] ?? "",
+    );
+    if (time) fields[key] = `${time[1]}:${time[2]}`;
+  }
+  return fields;
+}
+
+/** Findings as the Reviewer sees them, with number, code checks and earlier verdict. */
+export function describeFindings(
+  findings: Finding[],
+  checks: Map<number, string[]>,
+): string {
   return findings
     .map(({ id, block, verdict }) => {
       const earlier = verdict
         ? `\nearlier verdict: ${verdict.certainty} | ${verdict.reason}`
         : "";
-      return `[${id}]\n${block}${earlier}`;
+      const notes = (checks.get(id) ?? []).map((note) => `\n- ${note}`);
+      const checked = notes.length > 0 ? `\ncode checks:${notes.join("")}` : "";
+      return `[${id}]\n${block}${checked}${earlier}`;
     })
     .join("\n\n");
 }
 
 /** Kept findings as the Formatter sees them. */
 export function describeKept(findings: Finding[]): string {
-  return findings
-    .map(
-      ({ block, verdict }) =>
-        `${block}\ncertainty: ${verdict?.certainty}\ncertainty_reason: ${verdict?.reason}`,
-    )
-    .join("\n\n");
+  return findings.map(({ id, block }) => `[${id}]\n${block}`).join("\n\n");
 }
 
 /**
@@ -125,7 +155,12 @@ export function describeKept(findings: Finding[]): string {
 export function applyReview(
   text: string,
   findings: Finding[],
-): { kept: Finding[]; discarded: string[]; followUp: string } {
+): {
+  kept: Finding[];
+  discarded: string[];
+  hidden: Hidden[];
+  followUp: string;
+} {
   const sections = splitSections(text);
   const byId = new Map(findings.map((item) => [item.id, { ...item }]));
   const order = findings.map((item) => item.id);
@@ -139,7 +174,7 @@ export function applyReview(
       .replace(/^\s*-\s+/, "")
       .trim();
     const verdict =
-      /^\[?\s*(\d+(?:\s*[+,]\s*\d+)*)\s*\]?\W*(confirmed|recurring|unverified)\W*(.*)$/i.exec(
+      /^\[?\s*(\d+(?:\s*[+,]\s*\d+)*)\s*\]?[^\p{L}]*(confirmed|recurring|unverified)[^\p{L}\d"'«“]*(.*)$/iu.exec(
         line,
       );
     if (verdict) {
@@ -153,7 +188,7 @@ export function applyReview(
       keptIds.add(current.id);
       for (const id of ids.slice(1)) {
         if (id === current.id || removed.has(id)) continue;
-        current.block += `\nsame event, also reported as:\n${byId.get(id)!.block}`;
+        current.block += `\n${ALSO}\n${byId.get(id)!.block}`;
         removed.add(id);
       }
       continue;
@@ -168,7 +203,7 @@ export function applyReview(
   for (const rawLine of sections.DISCARDED) {
     const line = stripMarkdown(rawLine);
     if (!line || NOTHING.test(line)) continue;
-    const match = /^\[([\d\s+,]+)\]\W*(.*)$/.exec(line);
+    const match = /^\[([\d\s+,]+)\][\s|:\-–—]*(.*)$/.exec(line);
     for (const id of match ? numbers(match[1]) : [])
       if (!keptIds.has(id)) removed.add(id);
     discarded.push(match ? match[2]! : line);
@@ -185,21 +220,41 @@ export function applyReview(
   return {
     kept,
     discarded,
+    hidden: sections.HIDE.map(parseHidden).filter((item) => item !== null),
     followUp: followUp.every((line) => NOTHING.test(line))
       ? ""
       : sections.FOLLOW_UP.join("\n").trim(),
   };
 }
 
+/** A fixed card (weekly night or place) that the Reviewer wants out of this run. */
+export type Hidden = {
+  name: string;
+  /** One evening, or null for the whole window. */
+  date: string | null;
+  reason: string;
+};
+
+/** "Contatto | 2026-12-05 | Chiuso per ferie", or "all" instead of the date. */
+function parseHidden(rawLine: string): Hidden | null {
+  const [name, date, reason] = stripMarkdown(rawLine)
+    .split("|")
+    .map((part) => part.trim());
+  if (!name || !date || !reason) return null;
+  if (!/^(all|\d{4}-\d{2}-\d{2})$/i.test(date)) return null;
+  return { name, date: /^all$/i.test(date) ? null : date, reason };
+}
+
 function numbers(text = ""): number[] {
   return (text.match(/\d+/g) ?? []).map(Number);
 }
 
-/** Splits the Reviewer's answer into its KEPT, DISCARDED and FOLLOW_UP sections. */
+/** Splits the Reviewer's answer into its sections. */
 function splitSections(text: string) {
   const sections = {
     KEPT: [] as string[],
     DISCARDED: [] as string[],
+    HIDE: [] as string[],
     FOLLOW_UP: [] as string[],
   };
   let current: keyof typeof sections | null = null;
@@ -219,6 +274,9 @@ function splitSections(text: string) {
 
 /** Replaces a field (which may span several lines), or adds it. */
 function setField(block: string, name: string, value: string): string {
+  const [own, ...merged] = block.split(`\n${ALSO}`);
+  if (merged.length > 0)
+    return [setField(own!, name, value), ...merged].join(`\n${ALSO}`);
   const lines = block.split("\n");
   const start = lines.findIndex((line) => line.startsWith(`${name}:`));
   if (start === -1) return `${block}\n${name}: ${value}`;

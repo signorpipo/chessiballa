@@ -3,13 +3,22 @@
 // the order and the limits; inside each call Claude decides what to search and read.
 
 import Anthropic from "@anthropic-ai/sdk";
-import type { DanceEvent, EventsResponse } from "../shared/event.js";
+import type { DanceEvent } from "../shared/event.js";
+import { buildCard, withWeekly, type CardText } from "./cards.js";
+import {
+  checkFindings,
+  dropBrokenLinks,
+  requireProof,
+  urlsIn,
+  windowProblem,
+  type ReadPage,
+} from "./checks.js";
 import { DEFAULT_MODELS, type ModelId } from "./models.js";
-import { readKnownPages } from "./pages.js";
+import { describePages, readKnownPages } from "./pages.js";
 import { withPlaces } from "./places.js";
 import type { AgentRole, ProgressListener } from "./progress.js";
 import {
-  eventSchema,
+  cardTextSchema,
   fillTemplate,
   formatterPrompt,
   knownSources,
@@ -21,8 +30,10 @@ import {
   describeFindings,
   describeKept,
   discardLines,
+  fieldsOf,
   parseFindings,
   type Finding,
+  type Hidden,
 } from "./review.js";
 import {
   AgentError,
@@ -30,10 +41,11 @@ import {
   emptyUsage,
   runAgent,
   type AgentRequest,
-  type AgentResult,
   type Usage,
 } from "./run-agent.js";
+import { sameName } from "./text.js";
 import { getTimeWindow, type TimeWindow } from "./time-window.js";
+import { describeWeekly, weeklyNights } from "./weekly-nights.js";
 
 /** Review rounds in total; every round after the first is a follow-up research round. */
 const MAX_REVIEW_ROUNDS = 2;
@@ -85,7 +97,10 @@ export type TranscriptStep = {
   step: string;
   model: ModelId;
   text: string;
+  pages: ReadPage[];
   usage: Usage;
+  /** Time since the run started, so a resumed run keeps to the same deadline. */
+  elapsedMs: number;
 };
 
 /** A failed run, with what it had done and spent until then. */
@@ -144,35 +159,56 @@ async function runSteps(
 ): Promise<PipelineResult> {
   const { onProgress, tokenCap, now } = options;
   const models = { ...DEFAULT_MODELS, ...options.models };
-  const startedAt = Date.now();
+  let startedAt = Date.now();
   const window = getTimeWindow(now);
+  const weekly = weeklyNights(window);
   const timeValues = {
     now: window.now,
     windowStart: window.start,
     windowEnd: window.end,
     twoSections: window.twoSections,
+    weekly: describeWeekly(weekly) || "none",
   };
 
-  /** Runs one agent call, or takes its answer from the run being resumed. */
-  async function runStep(
+  /**
+   * Runs one agent call and reads its answer, or takes the answer from the run being
+   * resumed. An answer that can't be read is kept under another name, so a resumed run
+   * asks again instead of failing on it.
+   */
+  async function runStep<T>(
     step: string,
     request: Omit<AgentRequest, "model">,
-  ): Promise<AgentResult> {
+    read: (text: string) => T,
+    extraPages: ReadPage[] = [],
+  ): Promise<{ value: T; pages: ReadPage[] }> {
     const saved = options.resume?.find((item) => item.step === step);
     if (saved) {
       transcript.push(saved);
-      return saved;
+      startedAt = Math.min(startedAt, Date.now() - saved.elapsedMs);
+      return { value: read(saved.text), pages: saved.pages };
     }
     const model = models[request.role];
     const result = await runAgent(client, { ...request, model }, onProgress);
     addUsage(usage, result.usage);
-    transcript.push({ step, model, ...result });
-    return result;
+    const pages = [...extraPages, ...result.pages];
+    const elapsedMs = Date.now() - startedAt;
+    const entry = { step, model, ...result, pages, elapsedMs };
+    try {
+      const value = read(result.text);
+      transcript.push(entry);
+      return { value, pages };
+    } catch (error) {
+      transcript.push({ ...entry, step: `${step} (unusable)` });
+      throw error;
+    }
   }
 
   let followUp = "";
   let kept: Finding[] = [];
   let nextId = 1;
+  /** Everything the agents had in front of them, to check their claims. */
+  const pages: ReadPage[] = [];
+  const hidden: Hidden[] = [];
 
   for (let round = 1; round <= MAX_REVIEW_ROUNDS; round++) {
     // 1. Researcher
@@ -180,56 +216,88 @@ async function runSteps(
     const step = `researcher ${round}`;
     onProgress({ type: "stage", role: "researcher", round });
     const resumed = options.resume?.some((item) => item.step === step);
-    const pages = first && !resumed ? await readKnownPages(onProgress) : "";
+    const known = first && !resumed ? await readKnownPages(onProgress) : [];
     const maxSearches = first ? FIRST_ROUND_SEARCHES : FOLLOW_UP_SEARCHES;
     const maxFetches = first ? FIRST_ROUND_FETCHES : FOLLOW_UP_FETCHES;
-    const research = await runStep(step, {
-      role: "researcher",
-      system: researcherPrompt.system,
-      user: withSources(
-        fillTemplate(researcherPrompt.userTemplate, {
-          ...timeValues,
-          maxSearches,
-          maxFetches,
-          followUp,
-        }),
-        pages,
-      ),
-      tools: [webSearch(maxSearches), webFetch(maxFetches)],
-      effort: "medium",
-      maxTokens: 32_000,
-    });
-    const { findings, notes } = parseFindings(research.text, nextId);
-    nextId += findings.length;
-    for (const text of discardLines(research.text))
+    const firstId = nextId;
+    const research = await runStep(
+      step,
+      {
+        role: "researcher",
+        system: researcherPrompt.system,
+        user: withSources(
+          fillTemplate(researcherPrompt.userTemplate, {
+            ...timeValues,
+            maxSearches,
+            maxFetches,
+            followUp,
+          }),
+          describePages(known),
+        ),
+        tools: [webSearch(maxSearches), webFetch(maxFetches)],
+        effort: "medium",
+        maxTokens: 32_000,
+      },
+      (text) => ({
+        ...parseFindings(text, firstId),
+        discarded: discardLines(text),
+      }),
+      // Saved with the step, so a resumed run can still check the claims.
+      known,
+    );
+    pages.push(...research.pages);
+    const parsed = research.value;
+    nextId += parsed.findings.length;
+    for (const text of parsed.discarded)
       onProgress({ type: "discard", role: "researcher", text });
+
+    const findings = dropOutsideWindow(
+      parsed.findings,
+      window,
+      true,
+      onProgress,
+    );
 
     // 2. Reviewer: judges what earlier rounds kept plus the new findings.
     onProgress({ type: "stage", role: "reviewer", round });
     const candidates = [...kept, ...findings];
-    const review = await runStep(`reviewer ${round}`, {
-      role: "reviewer",
-      system: reviewerPrompt.system,
-      user: withSources(
-        fillTemplate(reviewerPrompt.userTemplate, {
-          ...timeValues,
-          round,
-          maxRounds: MAX_REVIEW_ROUNDS,
-          findings: describeFindings(candidates),
-          notes,
-        }),
-      ),
-      tools: [webFetch(REVIEWER_FETCHES)],
-      effort: "medium",
-      maxTokens: 16_000,
-    });
+    const review = await runStep(
+      `reviewer ${round}`,
+      {
+        role: "reviewer",
+        system: reviewerPrompt.system,
+        user: withSources(
+          fillTemplate(reviewerPrompt.userTemplate, {
+            ...timeValues,
+            round,
+            maxRounds: MAX_REVIEW_ROUNDS,
+            findings: describeFindings(
+              candidates,
+              checkFindings(candidates, pages, window),
+            ),
+            notes: parsed.notes,
+          }),
+        ),
+        tools: [webFetch(REVIEWER_FETCHES)],
+        effort: "medium",
+        maxTokens: 16_000,
+      },
+      (text) => applyReview(text, candidates),
+    );
 
-    const outcome = applyReview(review.text, candidates);
-    kept = outcome.kept;
+    const outcome = review.value;
+    pages.push(...review.pages);
+    hidden.push(...outcome.hidden);
+    // The Reviewer may have corrected a date, so the window is checked again.
+    kept = dropOutsideWindow(outcome.kept, window, false, onProgress).map(
+      (finding) => requireProof(finding, pages),
+    );
     for (const text of outcome.discarded)
       onProgress({ type: "discard", role: "reviewer", text });
 
-    const overCap = tokenCap !== undefined && totalTokens(usage) >= tokenCap;
+    // Also counts the steps taken from a resumed run, as the original run did.
+    const spent = transcript.reduce((sum, s) => sum + totalTokens(s.usage), 0);
+    const overCap = tokenCap !== undefined && spent >= tokenCap;
     const late = Date.now() - startedAt >= FOLLOW_UP_DEADLINE_MS;
     if (!outcome.followUp || round === MAX_REVIEW_ROUNDS || overCap || late)
       break;
@@ -237,25 +305,96 @@ async function runSteps(
     onProgress({ type: "follow_up", tasks: followUp });
   }
 
-  // 3. Formatter: no tools, JSON that matches event-schema.json.
+  // 3. Formatter: writes the texts of the cards; the code fills everything else.
   onProgress({ type: "stage", role: "formatter", round: 1 });
-  const formatted = await runStep("formatter", {
-    role: "formatter",
-    system: formatterPrompt.system,
-    user: fillTemplate(formatterPrompt.userTemplate, {
-      now: window.now,
-      reviewerKept: describeKept(kept),
-    }),
-    tools: [],
-    effort: "low",
-    maxTokens: 32_000,
-    jsonSchema: eventSchema,
-  });
+  let texts: CardText[] = [];
+  if (kept.length > 0) {
+    try {
+      const formatted = await runStep(
+        "formatter",
+        {
+          role: "formatter",
+          system: formatterPrompt.system,
+          user: fillTemplate(formatterPrompt.userTemplate, {
+            findings: describeKept(kept),
+          }),
+          tools: [],
+          effort: "low",
+          maxTokens: 16_000,
+          jsonSchema: cardTextSchema,
+        },
+        (text) => (JSON.parse(text) as { cards: CardText[] }).cards,
+      );
+      texts = formatted.value;
+    } catch (error) {
+      // The cards only lose their texts, so the run is still worth showing.
+      if (error instanceof AgentError) addUsage(usage, error.usage);
+      onProgress({
+        type: "tool_error",
+        role: "formatter",
+        tool: "formatter",
+        target: "card texts",
+        errorCode: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
 
-  const found = (JSON.parse(formatted.text) as EventsResponse).events;
-  const events = withPlaces(found.map(keepSafeLinks), window.startDate);
+  const found = (
+    await Promise.all(
+      kept.map(async (finding) => {
+        const text = texts.find(({ id }) => id === finding.id);
+        const card = buildCard(finding, text, window, pages);
+        const fields = fieldsOf(finding.block);
+        if (!card) {
+          onProgress({
+            type: "discard",
+            role: "formatter",
+            text: `Scartata ${fields.name ?? "una serata"}: data non leggibile`,
+          });
+          return null;
+        }
+        const sources = urlsIn(fields.sources ?? "");
+        const event = await dropBrokenLinks(card.event, sources);
+        return { ...card, event: keepSafeLinks(event) };
+      }),
+    )
+  ).filter((card) => card !== null);
+
+  const isHidden = (name: string, date: string | null) => {
+    const match = hidden.find(
+      (item) =>
+        sameName(item.name, name) && (item.date === null || item.date === date),
+    );
+    if (match)
+      onProgress({
+        type: "discard",
+        role: "reviewer",
+        text: `Tolto ${name}: ${match.reason}`,
+      });
+    return match !== undefined;
+  };
+  const nights = withWeekly(
+    found,
+    weekly.filter(({ date, event }) => !isHidden(event.name, date)),
+  );
+  const events = withPlaces(nights, window.startDate).filter(
+    (event) => !event.isPlace || !isHidden(event.name, null),
+  );
   onProgress({ type: "done", events: events.length });
   return { window, events, transcript, usage };
+}
+
+function dropOutsideWindow(
+  findings: Finding[],
+  window: TimeWindow,
+  beforeReview: boolean,
+  onProgress: ProgressListener,
+): Finding[] {
+  return findings.filter((finding) => {
+    const text = windowProblem(finding, window, beforeReview);
+    if (text) onProgress({ type: "discard", role: "reviewer", text });
+    return !text;
+  });
 }
 
 /**

@@ -88,7 +88,7 @@ briefly when they are not obvious.
                                      1. Researcher: analyses them, web_search + web_fetch for the rest
                                      2. Reviewer: time window, dedupe, check sources; may ask for
                                         another targeted search (back to 1, max N rounds)
-                                     3. Formatter: structured outputs (JSON schema, no HTML)
+                                     3. Formatter: texts of the cards (JSON schema, no HTML); code fills the rest
                      <-- progress stream + events JSON ----
 [Page renders cards from a fixed template]
 ```
@@ -101,7 +101,9 @@ briefly when they are not obvious.
   Code subprocess (~1 GiB RAM, 1 CPU per run) and brings file and shell tools we do not
   need; server-side tools keep our server light and cheap to host.
 - **Cost rules (decided 2026-12-01, after the first real run cost about $1.46):** our code
-  reads the known pages (`pages.ts`) and adds the fixed places (`places.ts`); the Reviewer
+  reads the known pages (`pages.ts`), adds the fixed places (`places.ts`) and weekly nights
+  (`weekly-nights.ts`), and checks what needs no judgement (`checks.ts`: window, proof of
+  the date on pages really read, duplicates, links); the Reviewer
   answers with short verdicts that `review.ts` applies; each agent has its own model
   (`models.ts`); a failed run can be resumed from its file in `runs/`.
 - Handle `pause_turn` (resend to continue) and stream events so searches and fetched

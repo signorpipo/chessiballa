@@ -19,6 +19,10 @@ export type TimeWindow = {
   start: string;
   /** Calendar date of the click, e.g. "2026-11-26". */
   startDate: string;
+  /** Calendar date of the last Sunday. */
+  endDate: string;
+  /** The click as local text, e.g. "2026-11-26T15:04". */
+  nowLocal: string;
   /** End of the last Sunday, e.g. "Sunday 2026-11-29 23:59". */
   end: string;
   /** True on Saturday and Sunday, when the window also covers next week. */
@@ -66,12 +70,15 @@ export function getTimeWindow(now: Date = new Date()): TimeWindow {
   const twoSections = isoWeekday >= 6;
   const daysToSunday = 7 - isoWeekday + (twoSections ? 7 : 0);
   const today = calendarDay(year, month, day);
+  const lastDay = calendarDay(year, month, day, daysToSunday);
   const nowText = `${today} ${time}`;
   return {
     now: nowText,
     start: nowText,
     startDate: today.slice(-10),
-    end: `${calendarDay(year, month, day, daysToSunday)} 23:59`,
+    endDate: lastDay.slice(-10),
+    nowLocal: `${today.slice(-10)}T${time}`,
+    end: `${lastDay} 23:59`,
     twoSections,
   };
 }

@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cards"],
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "price",
+          "openingHours",
+          "ticketUrl",
+          "djs",
+          "performers",
+          "crowd",
+          "music",
+          "dressCode",
+          "notes"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "description": { "type": "string" },
+          "price": { "type": ["string", "null"] },
+          "openingHours": { "type": ["string", "null"] },
+          "ticketUrl": { "type": ["string", "null"] },
+          "djs": { "type": "array", "items": { "type": "string" } },
+          "performers": { "type": "array", "items": { "type": "string" } },
+          "crowd": { "type": "array", "items": { "type": "string" } },
+          "music": { "type": "array", "items": { "type": "string" } },
+          "dressCode": { "type": ["string", "null"] },
+          "notes": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

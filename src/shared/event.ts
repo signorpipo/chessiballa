@@ -1,6 +1,6 @@
 // Shape of one event card, shared by the server (which produces it) and the page (which
-// renders it). The Formatter agent returns JSON in this shape; its JSON Schema lives in
-// src/agents/prompts/event-schema.json and must stay in sync with these types (ELIA-7).
+// renders it). The code in src/agents/cards.ts builds it; the Formatter agent writes only the
+// texts (src/agents/prompts/card-text-schema.json).
 
 /** How sure we are that the event happens on that date. */
 export type Certainty = "confirmed" | "recurring" | "unverified";

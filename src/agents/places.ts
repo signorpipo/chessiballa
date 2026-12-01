@@ -6,6 +6,7 @@
 // Where they disagree, the venue or ARCO comes first.
 
 import type { DanceEvent } from "../shared/event.js";
+import { slug } from "./text.js";
 
 type Place = Pick<
   DanceEvent,
@@ -199,15 +200,6 @@ const PLACES: Place[] = [
     certaintyNote: "Ne parlano le guide, ma gli orari non sono verificati.",
   },
 ];
-
-function slug(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 /** The places as event cards. `startsAt` (a date) is only used for sorting. */
 export function placeEvents(startsAt: string): DanceEvent[] {

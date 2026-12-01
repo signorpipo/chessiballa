@@ -38,8 +38,8 @@ export const knownSources = readPromptFile("known-sources.md")
   .replace(/ {2,}/g, " ")
   .replace(/-{4,}/g, "---")
   .trim();
-export const eventSchema = JSON.parse(
-  readPromptFile("event-schema.json"),
+export const cardTextSchema = JSON.parse(
+  readPromptFile("card-text-schema.json"),
 ) as Record<string, unknown>;
 
 /**

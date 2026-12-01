@@ -3,6 +3,7 @@
 // resend the turn when the server pauses it (`pause_turn`).
 
 import Anthropic from "@anthropic-ai/sdk";
+import type { ReadPage } from "./checks.js";
 import { costUsd, type ModelId } from "./models.js";
 import type { AgentRole, ProgressListener } from "./progress.js";
 
@@ -61,6 +62,8 @@ export class AgentError extends Error {
 export type AgentResult = {
   /** All text blocks of the final answer, joined. */
   text: string;
+  /** Pages it opened and search results it got, used to check its claims. */
+  pages: ReadPage[];
   usage: Usage;
 };
 
@@ -75,6 +78,7 @@ export async function runAgent(
   ];
   const usage = emptyUsage();
   const textParts: string[] = [];
+  const pages: ReadPage[] = [];
 
   for (let attempt = 0; attempt <= MAX_CONTINUATIONS; attempt++) {
     const stream = client.beta.messages.stream({
@@ -126,6 +130,8 @@ export async function runAgent(
         } else if (block.type === "web_search_tool_result") {
           const query = callTargets.get(block.tool_use_id) ?? "";
           if (Array.isArray(block.content)) {
+            for (const { url, title } of block.content)
+              pages.push({ url, text: `${title}\n${url}`, opened: false });
             onProgress({
               type: "search_done",
               role,
@@ -144,6 +150,13 @@ export async function runAgent(
         } else if (block.type === "web_fetch_tool_result") {
           const url = callTargets.get(block.tool_use_id) ?? "";
           if (block.content.type === "web_fetch_result") {
+            const { title, source } = block.content.content;
+            const body = source.type === "text" ? source.data : "";
+            pages.push({
+              url: block.content.url,
+              text: `${title ?? ""}\n${body}`,
+              opened: true,
+            });
             onProgress({
               type: "fetch_done",
               role,
@@ -214,7 +227,7 @@ export async function runAgent(
         usage,
       );
     }
-    return { text: textParts.join(""), usage };
+    return { text: textParts.join(""), pages, usage };
   }
   throw new AgentError(
     `${role}: still paused after ${MAX_CONTINUATIONS} continuations`,

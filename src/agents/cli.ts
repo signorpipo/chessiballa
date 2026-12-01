@@ -107,7 +107,10 @@ try {
   finish(result.usage, result);
   console.log(JSON.stringify({ events: result.events }, null, 2));
 } catch (error) {
-  console.error("\nRun failed:", error);
+  console.error(
+    "\nRun failed:",
+    error instanceof Error ? error.message : error,
+  );
   if (error instanceof PipelineError) {
     finish(error.usage, { error: error.message, transcript: error.transcript });
   }

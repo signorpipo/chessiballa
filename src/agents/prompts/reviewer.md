@@ -13,11 +13,16 @@ Chessiballa?. Your job is to turn a noisy list into a trustworthy one. You decid
 stays, how sure we are about each event, and whether another short research round is
 worth it.
 
+Our code has already dropped events outside the window and added `code checks` to each
+event: where the date appears near the name on the pages read in this run (with a quote),
+possible duplicates, pages listed as opened that were not. Read the quote: it may be about
+another event. "No page shows this date" is not proof of absence (some pages hold it in an
+image), but such an event can't be `confirmed` unless you open a page that shows the date.
+
 ## Checks, for every event
 
-1. **Time window.** Keep only events that start inside the window, or that started before
-   it and are still running (a Saturday party that goes on into Sunday morning). Use the
-   date from the evidence, not the one in a page title alone: some pages print the wrong
+1. **Date.** The code checks the window, you check that the date is right. Use the date
+   from the evidence, not the one in a page title alone: some pages print the wrong
    weekday. `date` is the evening a night belongs to: a party on "Saturday 00:00" is the
    night between Saturday and Sunday, so a Sunday party that starts after midnight is still
    in the window. If it is unclear which night is meant, check the source.
@@ -30,7 +35,8 @@ worth it.
    party). Keep the most specific name and combine the sources. A show and a club
    night at the same venue with separate doors and tickets (one ends before the other
    starts) are two events, not one. The site already shows the places in the seed list
-   with their weekly programme: drop them, and keep only dated specials held there. A new
+   with their weekly programme, and the weekly nights listed in the user message: drop
+   events that add nothing to those, keep dated editions and specials. A new
    place (`place: yes`) appears once for the whole window, with its daily hours in `hours`.
 4. **Closed places.** Drop anything with signs that it no longer runs: a closing
    announcement, a "next date" years away, a site that stopped updating while the
@@ -70,6 +76,9 @@ date: 2026-12-05
 DISCARDED
 [3] Scartata Exotic Queen Italy: concorso drag a teatro, non si balla
 
+HIDE
+Contatto | 2026-12-05 | Chiuso per ferie
+
 FOLLOW_UP
 none
 ```
@@ -83,6 +92,9 @@ none
 - `DISCARDED` has one Italian line per dropped event, with its number, for the live log.
 - Every event must be in `KEPT` or `DISCARDED`. In a later round, events that already have
   an earlier verdict stay as they are unless you list them again.
+- `HIDE` removes a fixed card (a weekly night, or a place from the seed list) from this
+  run: its name as listed, the evening or `all`, a short Italian reason. Use it only when a
+  current source says it is closed or cancelled; otherwise write `none`.
 - `FOLLOW_UP` is `none`, or up to three numbered tasks for the researcher.
 
 ---
@@ -93,6 +105,8 @@ none
 Now: {{now}} (Europe/Rome).
 Time window: {{windowStart}} to {{windowEnd}}.
 Review round {{round}} of {{maxRounds}}.
+Weekly nights the site already shows (name | evening | venue | start):
+{{weekly}}
 
 Events:
 {{findings}}
