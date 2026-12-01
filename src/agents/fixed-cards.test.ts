@@ -1,0 +1,97 @@
+// The cards the code adds by itself: weekly nights and places.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { isUsualNight, placeEvents, withPlaces } from "./places.js";
+import { TUESDAY_WINDOW } from "./test-helpers.js";
+import { getTimeWindow } from "./time-window.js";
+import { weeklyNights } from "./weekly-nights.js";
+
+const names = (utc: string) =>
+  weeklyNights(getTimeWindow(new Date(utc))).map(
+    ({ date, event }) => `${event.name} ${date}`,
+  );
+
+test("every weekly night falls on its own day", () => {
+  assert.deepEqual(names("2026-12-01T10:00:00Z"), [
+    "Armani/Privé 2026-12-03",
+    "One Way 2026-12-05",
+    "Botox Matinée 2026-12-05",
+    "Contatto 2026-12-05",
+    "RebelNight 2026-12-05",
+    "Il Borgo delle Perse 2026-12-06",
+  ]);
+});
+
+test("a night still open at the click is included, a finished one isn't", () => {
+  // Sunday 06:00 in Rome: Botox goes on until 09:00, Contatto closed at 05:00.
+  const now = names("2026-12-06T05:00:00Z");
+  assert.ok(now.includes("Botox Matinée 2026-12-05"));
+  assert.ok(!now.includes("Contatto 2026-12-05"));
+  assert.ok(now.includes("Contatto 2026-12-12"));
+});
+
+test("announced closures are respected", () => {
+  // Thursday 24 December.
+  const christmas = names("2026-12-22T10:00:00Z");
+  assert.ok(!christmas.some((name) => name.startsWith("Armani")));
+  assert.ok(christmas.includes("One Way 2026-12-26"));
+});
+
+test("fixed cards have unique ids, safe links and a real label", () => {
+  const cards = [
+    ...weeklyNights(TUESDAY_WINDOW).map(({ event }) => event),
+    ...placeEvents("2026-12-01"),
+  ];
+  assert.equal(new Set(cards.map(({ id }) => id)).size, cards.length);
+  for (const card of cards) {
+    assert.match(card.sourceUrl, /^https:\/\//, card.name);
+    assert.notEqual(card.certainty, "confirmed", card.name);
+    assert.ok(card.description, card.name);
+  }
+});
+
+test("withPlaces replaces a fixed place found again by the agents", () => {
+  const [first] = placeEvents("2026-12-01");
+  const again = { ...first!, description: "dagli agenti" };
+  const events = withPlaces([again], "2026-12-01");
+  assert.equal(events.filter(({ id }) => id === first!.id).length, 1);
+  assert.equal(events[0]!.description, first!.description);
+  // A dated night at that place stays.
+  const night = { ...again, isPlace: false };
+  assert.ok(withPlaces([night], "2026-12-01").includes(night));
+});
+
+test("a place's usual night is recognised by its name", () => {
+  const usual = (name: string, venue = "Hot Dog Club Milano") =>
+    isUsualNight({ name, venue, place: "no" });
+  for (const name of [
+    "Sabato Hot Dog",
+    "Hot Dog Saturday Night",
+    "Hot Dog Club",
+  ])
+    assert.ok(usual(name), name);
+  for (const name of [
+    "The Original",
+    "Hot Dog Sauna Christmas Party",
+    "Hotparty",
+  ])
+    assert.ok(!usual(name), name);
+  // Not one of the fixed places, or not a night.
+  assert.ok(!usual("Sabato Gate", "Gate Milano"));
+  assert.ok(!usual("Pop Night", "Pop Up Club"));
+  assert.ok(!usual("LOLA", "Teatro Lola"));
+  assert.ok(usual("Pop Night", "Pop Milano"));
+  assert.ok(!isUsualNight({ name: "Depot", venue: "Depot", place: "yes" }));
+  assert.ok(!isUsualNight({}));
+});
+
+test("RebelNight is in the night between Saturday and Sunday", () => {
+  const night = weeklyNights(TUESDAY_WINDOW).find(
+    ({ event }) => event.name === "RebelNight",
+  )!.event;
+  assert.equal(night.startsAt, "2026-12-06T00:00");
+  assert.equal(night.endsAt, "2026-12-06T05:00");
+  assert.equal(night.certainty, "recurring");
+  assert.match(night.details.notes!, /^Notte tra sabato e domenica\./);
+});

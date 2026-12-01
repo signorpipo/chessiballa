@@ -28,8 +28,21 @@ const status = getElement<HTMLParagraphElement>("#status");
 const list = getElement<HTMLUListElement>("#events");
 const template = getElement<HTMLTemplateElement>("#event-card");
 
+const dayFormatter = new Intl.DateTimeFormat("it-IT", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
 // A bad date from the server must not break the whole list: show the raw text instead.
+// "2026-11-28" (time unknown) would parse as UTC midnight, so build it as a local day
+// and show it without a time.
 function formatStart(startsAt: string): string {
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startsAt);
+  if (dateOnly) {
+    const [, year, month, day] = dateOnly.map(Number);
+    return dayFormatter.format(new Date(year!, month! - 1, day));
+  }
   const date = new Date(startsAt);
   return Number.isNaN(date.getTime()) ? startsAt : dateFormatter.format(date);
 }
@@ -49,13 +62,17 @@ function renderCard(event: DanceEvent): HTMLLIElement {
   const fragment = template.content.cloneNode(true) as DocumentFragment;
   const card = getElement<HTMLLIElement>(".card", fragment);
 
-  getElement(".when", card).textContent = formatStart(event.startsAt);
+  getElement(".when", card).textContent = event.isPlace
+    ? (event.openingHours ?? "Orari da verificare")
+    : formatStart(event.startsAt);
   getElement(".name", card).textContent = event.name;
   getElement(".where", card).textContent = `${event.venue} · ${event.town}`;
   getElement(".description", card).textContent = event.description;
   getElement(".price", card).textContent = event.price;
   getElement(".certainty", card).textContent =
-    CERTAINTY_LABELS[event.certainty];
+    event.isPlace && event.certainty === "recurring"
+      ? "orari abituali"
+      : CERTAINTY_LABELS[event.certainty];
 
   const source = getElement<HTMLAnchorElement>(".source", card);
   if (isSafeLink(event.sourceUrl)) {
@@ -82,11 +99,17 @@ async function loadEvents(): Promise<void> {
       status.textContent = "Mi sa che stasera resti a casa.";
       return;
     }
+    const nightEvents = events.filter((event) => !event.isPlace);
+    const places = events.filter((event) => event.isPlace);
+    const nights = nightEvents.length;
     status.textContent =
-      events.length === 1
-        ? "Trovata 1 serata."
-        : `Trovate ${events.length} serate.`;
-    list.replaceChildren(...events.map(renderCard));
+      nights === 0
+        ? "Nessuna serata, ma puoi provare questi locali."
+        : nights === 1
+          ? "Trovata 1 serata."
+          : `Trovate ${nights} serate.`;
+    // Nights first: places open every day and would push them down the page.
+    list.replaceChildren(...[...nightEvents, ...places].map(renderCard));
   } catch (error) {
     console.error(error);
     status.textContent = "Qualcosa è andato storto. Riprova tra poco.";

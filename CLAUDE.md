@@ -37,17 +37,25 @@ briefly when they are not obvious.
 - **Audience:** the owner and friends, on a real public deploy. No access code.
 - **What counts as an event:** nights where people dance, gay male or strongly gay-friendly.
   Aperitivo + dancing and daytime parties count; drag shows without dancing do not.
-  Weeknights count too.
-- **Area:** Milan and its hinterland; each event shows its town.
+  Weeknights count too. Nights only for queer women and mixed club privé are out.
+- **Extras (agreed 2026-11-26):** cruising clubs, gay saunas and queer bars are shown too,
+  in a separate section, with what kind of night or place it is (the `kind` field).
+- **Area:** Milan and the nearby hinterland (e.g. Sesto San Giovanni, Corsico), not other
+  provinces; each event shows its town.
 - **Time window:** from the click until the end of Sunday of the current week. On Saturday
   or Sunday it also covers the following week, shown as two sections ("this weekend is
   almost over" / "next week").
-- **Sources:** free web search only; agents must find recurring nights on their own.
+- **Sources:** free web search and page reads only. The Researcher starts from a seed list
+  of known nights and readable sources (`src/agents/prompts/known-sources.md`, from the
+  2026-11-26 research) but must also look beyond it. Instagram and Facebook need a login,
+  so the pipeline does not use them; Linktree pages, venue and organiser sites, ARCO club
+  pages, Patroc, Xceed, ticket pages and public Telegram channels (`t.me/s/...`) work.
 - **Event data:** name, venue, town, day and start time, price, one image if found, short
   Italian description, source link. Expanded view: more images, DJs, vibe tags (crowd,
   music, dress code) and other details. Everything is collected in the same run.
 - **Certainty label:** `confirmed` (announced for that date), `recurring` (usually on that
-  day), `unverified` (weak evidence). Uncertain events are shown, never hidden.
+  day), `unverified` (weak evidence). Uncertain events are shown, never hidden
+  (doubt about the date; a dance night with no sign that it is gay is dropped).
 - **Sorting:** selectable; default by day, then start time. More sorts (recommended, most
   followed) to be explored later. No filters in v1.
 - **Live progress:** stream the agents' real actions ("searching 'X'", "reading site Y",
@@ -77,10 +85,10 @@ briefly when they are not obvious.
 
 ```
 [Web page] --click--> [server] --> agent pipeline (Claude API, server-side tools)
-                                     1. Researcher: web_search + web_fetch on club sites and portals
-                                     2. Reviewer: time window, dedupe, check sources; may ask for
-                                        another targeted search (back to 1, max N rounds)
-                                     3. Formatter: structured outputs (JSON schema, no HTML)
+                                     0. Our code reads the known pages (plain HTTP, no tokens)
+                                     1. Researcher: analyses them, web_search + web_fetch for the rest
+                                     2. Reviewer (no tools): gay or not, duplicates, certainty
+                                     3. Formatter: texts of the cards (JSON schema, no HTML); code fills the rest
                      <-- progress stream + events JSON ----
 [Page renders cards from a fixed template]
 ```
@@ -89,9 +97,18 @@ briefly when they are not obvious.
   server-side `web_search` and `web_fetch` tools, not the Claude Agent SDK. Each role is
   one call with its own system prompt; inside a call Claude decides which searches to run
   and pages to read (agentic), while our code orchestrates the outer loop (workflow):
-  order of roles, max review rounds, `max_uses` per tool. Why: the Agent SDK runs a Claude
+  order of roles, `max_uses` per tool (no second research round since 2026-12-01: it
+  changed nothing in the real runs). Why: the Agent SDK runs a Claude
   Code subprocess (~1 GiB RAM, 1 CPU per run) and brings file and shell tools we do not
   need; server-side tools keep our server light and cheap to host.
+- **Cost rules (decided 2026-12-01, after the first real run cost about $1.46):** our code
+  reads the known pages and the event pages named by the Researcher or linked there
+  (`pages.ts`), adds the fixed places (`places.ts`) and weekly nights
+  (`weekly-nights.ts`), and checks what needs no judgement (`checks.ts`: window, proof of
+  the date on pages really read, duplicates, links); the Reviewer answers with short
+  verdicts that `review.ts` applies; each agent has its own model (`models.ts`; Haiku 5.5
+  for all after a real run on 2026-12-01); a failed run can be resumed from its file in
+  `runs/`.
 - Handle `pause_turn` (resend to continue) and stream events so searches and fetched
   pages can be shown in the live log.
 - The API key lives only on the server, never in the browser.
@@ -108,6 +125,10 @@ briefly when they are not obvious.
 - ESLint (`typescript-eslint`) for linting, Prettier for formatting. Run both before committing.
 - Naming: `camelCase` for variables and functions, `PascalCase` for types, classes and
   components, `UPPER_SNAKE_CASE` for constants and env vars, `kebab-case` for file names.
+- **Tests:** every new feature or bug fix comes with its tests, in the same commit. They use
+  Node's built-in runner (`node:test`, run through `tsx`), live next to the code as
+  `<file>.test.ts`, and never call the API, the network or the real clock
+  (`src/agents/test-helpers.ts` has the stand-ins). A bug fix starts from a test that fails.
 - Keep it small: no extra dependencies, abstractions or config without a concrete need.
 - **Server (decided 2026-11-26):** Hono. Routes live under `/api`.
 - **Frontend (decided 2026-11-26):** plain HTML, CSS and TypeScript, no UI framework, built
@@ -136,7 +157,12 @@ public/     static files copied as-is (icons, fonts)
 ## Commands
 
 - `npm run dev` – local dev server (page + API)
+- `npm run pipeline` – one real pipeline run (costs money); `-- --model <id>` picks the
+  Researcher's and Reviewer's model (`--reviewer-model` the Reviewer's only), `-- --effort
+low` how much they think, `-- --resume runs/<file>.json` continues a failed run, and
+  `--redo reviewer` runs a saved run again from the Reviewer on (cheap way to compare)
 - `npm run build` – production build of the page (what Vercel runs)
+- `npm test` – all tests (free: fake Claude and fake network)
 - `npm run typecheck` – TypeScript check
 - `npm run lint` – ESLint
 - `npm run format` / `npm run format:check` – Prettier
@@ -164,7 +190,7 @@ public/     static files copied as-is (icons, fonts)
     merged via PR.
 - Do not push, create the GitHub repo, or open PRs unless the user asks. The GitHub repo
   will be public under the `signorpipo` account.
-- Before merging: run typecheck, lint and format check; use the `code-review` skill, and
+- Before merging: run tests, typecheck, lint and format check; use the `code-review` skill, and
   `security-review` for anything touching the server, secrets or user input. For UI changes
   also run `accessibility-engineering` (WCAG 2.2 AA). If a change adds cookies, storage,
   logging, analytics or any third-party resource (fonts, CDNs, embeds), update the privacy

@@ -1,0 +1,62 @@
+{
+  "events": [
+    {
+      "id": "toilet-plastic-surgery-2026-11-27",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Toilet Plastic Surgery",
+      "venue": "Amnesia",
+      "address": "Via Alfonso Gatto, Milano",
+      "town": "Milano",
+      "startsAt": "2026-11-27T23:30",
+      "endsAt": "2026-11-28T05:00",
+      "price": "15-25 € con drink",
+      "needsArcoCard": false,
+      "description": "La serata queer del venerdì all'Amnesia: due piste tra pop, disco ed elettronica, con drag e club kid.",
+      "imageUrl": null,
+      "sourceUrl": "https://toiboy.it/",
+      "ticketUrl": "https://www.ticketsms.it/event/Toilet-Plastic-Surgery-Milano-Amnesia-Milano-27-11-2026",
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata sul sito di Toilet con il link ai biglietti.",
+      "details": {
+        "images": [],
+        "djs": ["LoZelmo"],
+        "performers": [],
+        "crowd": ["queer", "misto"],
+        "music": ["pop", "disco", "elettronica"],
+        "dressCode": null,
+        "notes": null
+      }
+    },
+    {
+      "id": "hot-party-italy-2026-12-05",
+      "kind": "cruising",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Hot Party Italy",
+      "venue": "Depot",
+      "address": "Via dei Valtorta 19, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-05T21:00",
+      "endsAt": null,
+      "price": null,
+      "needsArcoCard": true,
+      "description": "Serata cruising itinerante al Depot, con live show.",
+      "imageUrl": null,
+      "sourceUrl": "https://www.depotmilano.com/",
+      "ticketUrl": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata sul sito del Depot per sabato 5 dicembre.",
+      "details": {
+        "images": [],
+        "djs": [],
+        "performers": [],
+        "crowd": [],
+        "music": [],
+        "dressCode": "libero",
+        "notes": "Serve la tessera ARCO."
+      }
+    }
+  ]
+}
