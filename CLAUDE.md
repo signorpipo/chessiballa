@@ -84,7 +84,8 @@ briefly when they are not obvious.
 
 ```
 [Web page] --click--> [server] --> agent pipeline (Claude API, server-side tools)
-                                     1. Researcher: web_search + web_fetch on club sites and portals
+                                     0. Our code reads the known pages (plain HTTP, no tokens)
+                                     1. Researcher: analyses them, web_search + web_fetch for the rest
                                      2. Reviewer: time window, dedupe, check sources; may ask for
                                         another targeted search (back to 1, max N rounds)
                                      3. Formatter: structured outputs (JSON schema, no HTML)
@@ -99,6 +100,10 @@ briefly when they are not obvious.
   order of roles, max review rounds, `max_uses` per tool. Why: the Agent SDK runs a Claude
   Code subprocess (~1 GiB RAM, 1 CPU per run) and brings file and shell tools we do not
   need; server-side tools keep our server light and cheap to host.
+- **Cost rules (decided 2026-12-01, after the first real run cost about $1.46):** our code
+  reads the known pages (`pages.ts`) and adds the fixed places (`places.ts`); the Reviewer
+  answers with short verdicts that `review.ts` applies; each agent has its own model
+  (`models.ts`); a failed run can be resumed from its file in `runs/`.
 - Handle `pause_turn` (resend to continue) and stream events so searches and fetched
   pages can be shown in the live log.
 - The API key lives only on the server, never in the browser.
@@ -143,6 +148,8 @@ public/     static files copied as-is (icons, fonts)
 ## Commands
 
 - `npm run dev` – local dev server (page + API)
+- `npm run pipeline` – one real pipeline run (costs money); `-- --model <id>` picks the
+  Researcher's and Reviewer's model, `-- --resume runs/<file>.json` continues a failed run
 - `npm run build` – production build of the page (what Vercel runs)
 - `npm run typecheck` – TypeScript check
 - `npm run lint` – ESLint

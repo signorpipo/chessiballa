@@ -3,9 +3,8 @@
 // resend the turn when the server pauses it (`pause_turn`).
 
 import Anthropic from "@anthropic-ai/sdk";
+import { costUsd, type ModelId } from "./models.js";
 import type { AgentRole, ProgressListener } from "./progress.js";
-
-export const MODEL = "claude-opus-5-5";
 
 // A paused turn is resent at most this many times, so a run cannot loop forever.
 const MAX_CONTINUATIONS = 5;
@@ -17,6 +16,7 @@ export type Usage = {
   cacheReadTokens: number;
   webSearches: number;
   webFetches: number;
+  costUsd: number;
 };
 
 export function emptyUsage(): Usage {
@@ -27,6 +27,7 @@ export function emptyUsage(): Usage {
     cacheReadTokens: 0,
     webSearches: 0,
     webFetches: 0,
+    costUsd: 0,
   };
 }
 
@@ -37,6 +38,7 @@ export function addUsage(total: Usage, part: Usage): void {
 
 export type AgentRequest = {
   role: AgentRole;
+  model: ModelId;
   system: string;
   user: string;
   tools: Anthropic.Beta.BetaToolUnion[];
@@ -76,13 +78,15 @@ export async function runAgent(
 
   for (let attempt = 0; attempt <= MAX_CONTINUATIONS; attempt++) {
     const stream = client.beta.messages.stream({
-      model: MODEL,
+      model: request.model,
       max_tokens: request.maxTokens,
       // If the model declines for policy reasons, the API retries on its default
-      // fallback model inside the same call.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      // Caches the stable prefix (system prompt + seed list), useful on resends.
+      // fallback model inside the same call. Haiku has no server-side fallback.
+      ...(request.model !== "claude-haiku-5-5" && {
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+      }),
+      // Caches what was already sent, so tool loops and resends read it cheaply.
       cache_control: { type: "ephemeral" },
       system: request.system,
       messages,
@@ -184,7 +188,7 @@ export async function runAgent(
     }
 
     const message = await stream.finalMessage();
-    addUsage(usage, readUsage(message.usage));
+    addUsage(usage, readUsage(request.model, message.usage));
 
     // Citations split one paragraph into several text blocks, so text blocks in a row
     // are joined as they are; a tool call in between starts a new line.
@@ -229,8 +233,8 @@ function parseInput(json: string): Record<string, unknown> {
   }
 }
 
-function readUsage(usage: Anthropic.Beta.BetaUsage): Usage {
-  return {
+function readUsage(model: ModelId, usage: Anthropic.Beta.BetaUsage): Usage {
+  const counts = {
     inputTokens: usage.input_tokens,
     outputTokens: usage.output_tokens,
     cacheWriteTokens: usage.cache_creation_input_tokens ?? 0,
@@ -238,4 +242,5 @@ function readUsage(usage: Anthropic.Beta.BetaUsage): Usage {
     webSearches: usage.server_tool_use?.web_search_requests ?? 0,
     webFetches: usage.server_tool_use?.web_fetch_requests ?? 0,
   };
+  return { ...counts, costUsd: costUsd(model, counts) };
 }

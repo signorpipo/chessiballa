@@ -1,11 +1,13 @@
-// The agent pipeline: Researcher -> Reviewer (which may send the Researcher back for a
-// short follow-up round) -> Formatter. Our code fixes the order and the limits; inside
-// each call Claude decides what to search and read.
+// The agent pipeline: our code reads the known pages, then Researcher -> Reviewer (which
+// may send the Researcher back for a short follow-up round) -> Formatter. Our code fixes
+// the order and the limits; inside each call Claude decides what to search and read.
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { DanceEvent, EventsResponse } from "../shared/event.js";
+import { DEFAULT_MODELS, type ModelId } from "./models.js";
+import { readKnownPages } from "./pages.js";
 import { withPlaces } from "./places.js";
-import type { ProgressListener } from "./progress.js";
+import type { AgentRole, ProgressListener } from "./progress.js";
 import {
   eventSchema,
   fillTemplate,
@@ -15,10 +17,20 @@ import {
   reviewerPrompt,
 } from "./prompts.js";
 import {
+  applyReview,
+  describeFindings,
+  describeKept,
+  discardLines,
+  parseFindings,
+  type Finding,
+} from "./review.js";
+import {
   AgentError,
   addUsage,
   emptyUsage,
   runAgent,
+  type AgentRequest,
+  type AgentResult,
   type Usage,
 } from "./run-agent.js";
 import { getTimeWindow, type TimeWindow } from "./time-window.js";
@@ -32,20 +44,47 @@ const MAX_REVIEW_ROUNDS = 2;
  */
 const FOLLOW_UP_DEADLINE_MS = 120_000;
 
-// Tool budgets per call (`max_uses`). The first research round gets the most.
-const FIRST_ROUND_SEARCHES = 5;
-const FIRST_ROUND_FETCHES = 20;
-const FOLLOW_UP_SEARCHES = 4;
+// Tool budgets per call (`max_uses`). The known pages are already in the first message,
+// so reads are for following links and for pages our code could not read.
+const FIRST_ROUND_SEARCHES = 4;
+const FIRST_ROUND_FETCHES = 6;
+const FOLLOW_UP_SEARCHES = 3;
 const FOLLOW_UP_FETCHES = 5;
 const REVIEWER_FETCHES = 3;
 // Long pages are cut to this many tokens, which keeps the run cheap.
-const MAX_PAGE_TOKENS = 10_000;
+const MAX_PAGE_TOKENS = 6_000;
+
+// Web tools are called directly, not from code the model writes ("dynamic filtering"):
+// with few calls per run the filtering code cost more output and time than it saved.
+const webSearch = (maxUses: number): Anthropic.Beta.BetaToolUnion => ({
+  type: "web_search_20260209",
+  name: "web_search",
+  allowed_callers: ["direct"],
+  max_uses: maxUses,
+  user_location: { type: "approximate", city: "Milan", country: "IT" },
+});
+const webFetch = (maxUses: number): Anthropic.Beta.BetaToolUnion => ({
+  type: "web_fetch_20260309",
+  name: "web_fetch",
+  allowed_callers: ["direct"],
+  max_uses: maxUses,
+  max_content_tokens: MAX_PAGE_TOKENS,
+  // Event pages change every week, and cached copies turned out to be weeks old.
+  use_cache: false,
+});
 
 export type PipelineResult = {
   window: TimeWindow;
   events: DanceEvent[];
   /** Raw text and usage of each step, kept for tuning and for demo mode later. */
-  transcript: { step: string; text: string; usage: Usage }[];
+  transcript: TranscriptStep[];
+  usage: Usage;
+};
+
+export type TranscriptStep = {
+  step: string;
+  model: ModelId;
+  text: string;
   usage: Usage;
 };
 
@@ -75,6 +114,10 @@ export type PipelineOptions = {
    */
   tokenCap?: number;
   now?: Date;
+  /** Overrides the default model of one or more agents. */
+  models?: Partial<Record<AgentRole, ModelId>>;
+  /** Steps of an earlier failed run: their answers are reused instead of paid again. */
+  resume?: TranscriptStep[];
 };
 
 export async function runPipeline(
@@ -95,10 +138,12 @@ export async function runPipeline(
 
 async function runSteps(
   client: Anthropic,
-  { onProgress, tokenCap, now }: PipelineOptions,
+  options: PipelineOptions,
   usage: Usage,
-  transcript: PipelineResult["transcript"],
+  transcript: TranscriptStep[],
 ): Promise<PipelineResult> {
+  const { onProgress, tokenCap, now } = options;
+  const models = { ...DEFAULT_MODELS, ...options.models };
   const startedAt = Date.now();
   const window = getTimeWindow(now);
   const timeValues = {
@@ -108,117 +153,104 @@ async function runSteps(
     twoSections: window.twoSections,
   };
 
+  /** Runs one agent call, or takes its answer from the run being resumed. */
+  async function runStep(
+    step: string,
+    request: Omit<AgentRequest, "model">,
+  ): Promise<AgentResult> {
+    const saved = options.resume?.find((item) => item.step === step);
+    if (saved) {
+      transcript.push(saved);
+      return saved;
+    }
+    const model = models[request.role];
+    const result = await runAgent(client, { ...request, model }, onProgress);
+    addUsage(usage, result.usage);
+    transcript.push({ step, model, ...result });
+    return result;
+  }
+
   let followUp = "";
-  let kept = "";
+  let kept: Finding[] = [];
+  let nextId = 1;
 
   for (let round = 1; round <= MAX_REVIEW_ROUNDS; round++) {
     // 1. Researcher
+    const first = round === 1;
+    const step = `researcher ${round}`;
     onProgress({ type: "stage", role: "researcher", round });
-    const maxSearches = round === 1 ? FIRST_ROUND_SEARCHES : FOLLOW_UP_SEARCHES;
-    const maxFetches = round === 1 ? FIRST_ROUND_FETCHES : FOLLOW_UP_FETCHES;
-    const research = await runAgent(
-      client,
-      {
-        role: "researcher",
-        system: researcherPrompt.system,
-        user: withSources(researcherPrompt.userTemplate, {
+    const resumed = options.resume?.some((item) => item.step === step);
+    const pages = first && !resumed ? await readKnownPages(onProgress) : "";
+    const maxSearches = first ? FIRST_ROUND_SEARCHES : FOLLOW_UP_SEARCHES;
+    const maxFetches = first ? FIRST_ROUND_FETCHES : FOLLOW_UP_FETCHES;
+    const research = await runStep(step, {
+      role: "researcher",
+      system: researcherPrompt.system,
+      user: withSources(
+        fillTemplate(researcherPrompt.userTemplate, {
           ...timeValues,
           maxSearches,
           maxFetches,
           followUp,
         }),
-        tools: [
-          {
-            type: "web_search_20260209",
-            name: "web_search",
-            max_uses: maxSearches,
-            user_location: {
-              type: "approximate",
-              city: "Milan",
-              country: "IT",
-            },
-          },
-          {
-            type: "web_fetch_20260209",
-            name: "web_fetch",
-            max_uses: maxFetches,
-            max_content_tokens: MAX_PAGE_TOKENS,
-          },
-        ],
-        effort: "medium",
-        maxTokens: 32_000,
-      },
-      onProgress,
-    );
-    addUsage(usage, research.usage);
-    transcript.push({ step: `researcher ${round}`, ...research });
-    emitDiscards(research.text, "researcher", onProgress);
+        pages,
+      ),
+      tools: [webSearch(maxSearches), webFetch(maxFetches)],
+      effort: "medium",
+      maxTokens: 32_000,
+    });
+    const { findings, notes } = parseFindings(research.text, nextId);
+    nextId += findings.length;
+    for (const text of discardLines(research.text))
+      onProgress({ type: "discard", role: "researcher", text });
 
-    // 2. Reviewer: sees what earlier rounds kept plus the new findings.
+    // 2. Reviewer: judges what earlier rounds kept plus the new findings.
     onProgress({ type: "stage", role: "reviewer", round });
-    const findings = kept
-      ? `Events kept in the previous review round:\n${kept}\n\nNew findings from the follow-up round:\n${research.text}`
-      : research.text;
-    const review = await runAgent(
-      client,
-      {
-        role: "reviewer",
-        system: reviewerPrompt.system,
-        user: withSources(reviewerPrompt.userTemplate, {
+    const candidates = [...kept, ...findings];
+    const review = await runStep(`reviewer ${round}`, {
+      role: "reviewer",
+      system: reviewerPrompt.system,
+      user: withSources(
+        fillTemplate(reviewerPrompt.userTemplate, {
           ...timeValues,
           round,
           maxRounds: MAX_REVIEW_ROUNDS,
-          researcherOutput: findings,
+          findings: describeFindings(candidates),
+          notes,
         }),
-        tools: [
-          {
-            type: "web_fetch_20260209",
-            name: "web_fetch",
-            max_uses: REVIEWER_FETCHES,
-            max_content_tokens: MAX_PAGE_TOKENS,
-          },
-        ],
-        effort: "medium",
-        maxTokens: 32_000,
-      },
-      onProgress,
-    );
-    addUsage(usage, review.usage);
-    transcript.push({ step: `reviewer ${round}`, ...review });
+      ),
+      tools: [webFetch(REVIEWER_FETCHES)],
+      effort: "medium",
+      maxTokens: 16_000,
+    });
 
-    const sections = splitReview(review.text);
-    kept = sections.kept;
-    for (const line of sections.discarded)
-      onProgress({ type: "discard", role: "reviewer", text: line });
+    const outcome = applyReview(review.text, candidates);
+    kept = outcome.kept;
+    for (const text of outcome.discarded)
+      onProgress({ type: "discard", role: "reviewer", text });
 
     const overCap = tokenCap !== undefined && totalTokens(usage) >= tokenCap;
     const late = Date.now() - startedAt >= FOLLOW_UP_DEADLINE_MS;
-    if (!sections.followUp || round === MAX_REVIEW_ROUNDS || overCap || late)
+    if (!outcome.followUp || round === MAX_REVIEW_ROUNDS || overCap || late)
       break;
-    followUp = sections.followUp;
+    followUp = outcome.followUp;
     onProgress({ type: "follow_up", tasks: followUp });
   }
 
   // 3. Formatter: no tools, JSON that matches event-schema.json.
   onProgress({ type: "stage", role: "formatter", round: 1 });
-  const formatted = await runAgent(
-    client,
-    {
-      role: "formatter",
-      system: formatterPrompt.system,
-      user: fillTemplate(formatterPrompt.userTemplate, {
-        now: window.now,
-        reviewerKept: kept,
-      }),
-      tools: [],
-      effort: "low",
-      maxTokens: 32_000,
-      jsonSchema: eventSchema,
-    },
-    onProgress,
-  );
-  addUsage(usage, formatted.usage);
-  transcript.push({ step: "formatter", ...formatted });
+  const formatted = await runStep("formatter", {
+    role: "formatter",
+    system: formatterPrompt.system,
+    user: fillTemplate(formatterPrompt.userTemplate, {
+      now: window.now,
+      reviewerKept: describeKept(kept),
+    }),
+    tools: [],
+    effort: "low",
+    maxTokens: 32_000,
+    jsonSchema: eventSchema,
+  });
 
   const found = (JSON.parse(formatted.text) as EventsResponse).events;
   const events = withPlaces(found.map(keepSafeLinks), window.startDate);
@@ -230,11 +262,9 @@ async function runSteps(
  * The seed list goes in the user message: `web_fetch` refuses URLs that are only in the
  * system prompt (`url_not_in_prior_context`).
  */
-function withSources(
-  template: string,
-  values: Parameters<typeof fillTemplate>[1],
-): string {
-  return `${knownSources}\n\n# This run\n\n${fillTemplate(template, values)}`;
+function withSources(run: string, pages = ""): string {
+  const pageBlock = pages && `\n\n# Pages read just now\n\n${pages}`;
+  return `${knownSources}${pageBlock}\n\n# This run\n\n${run}`;
 }
 
 export function totalTokens(usage: Usage): number {
@@ -244,69 +274,6 @@ export function totalTokens(usage: Usage): number {
     usage.cacheReadTokens +
     usage.outputTokens
   );
-}
-
-// Reviewer and Researcher write plain text, but may add markdown (bold, headings,
-// list markers). These helpers ignore it.
-const NOTHING = /^(none|nessun[oa]?|-|—)\.?$/i;
-
-function stripMarkdown(line: string): string {
-  return line
-    .replace(/^\s*(#+|[-*]|\d+[.)])\s+/, "")
-    .replace(/[*_`]/g, "")
-    .trim();
-}
-
-/** Splits the Reviewer's answer into its KEPT, DISCARDED and FOLLOW_UP sections. */
-function splitReview(text: string): {
-  kept: string;
-  discarded: string[];
-  followUp: string;
-} {
-  const names = ["KEPT", "DISCARDED", "FOLLOW_UP"] as const;
-  const bodies: Record<string, string[]> = {};
-  let current: string | null = null;
-  for (const line of text.split("\n")) {
-    // A heading line such as "KEPT", "**KEPT**", "## KEPT" or "FOLLOW_UP:".
-    const heading = line
-      .replace(/[#*`:]/g, "")
-      .trim()
-      .replace(/[ -]/g, "_")
-      .toUpperCase();
-    const name = names.find((candidate) => candidate === heading);
-    if (name) {
-      current = name;
-      bodies[name] = [];
-    } else if (current) {
-      bodies[current]?.push(line);
-    }
-  }
-  if (!bodies.KEPT) {
-    throw new Error("reviewer: answer has no KEPT section");
-  }
-  const lines = (name: string) =>
-    (bodies[name] ?? []).map(stripMarkdown).filter(Boolean);
-  const followUp = (bodies.FOLLOW_UP ?? []).join("\n").trim();
-  return {
-    kept: bodies.KEPT.join("\n").trim(),
-    discarded: lines("DISCARDED").filter((line) => !NOTHING.test(line)),
-    followUp: lines("FOLLOW_UP").every((line) => NOTHING.test(line))
-      ? ""
-      : followUp,
-  };
-}
-
-/** The Researcher lists what it set aside as Italian lines starting with "Scartat...". */
-function emitDiscards(
-  text: string,
-  role: "researcher",
-  onProgress: ProgressListener,
-): void {
-  for (const line of text.split("\n")) {
-    const clean = stripMarkdown(line);
-    if (/^Scartat[aoie]\b/.test(clean))
-      onProgress({ type: "discard", role, text: clean });
-  }
 }
 
 /** Links must start with https://; anything else is dropped (the page checks too). */
