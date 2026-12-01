@@ -22,17 +22,31 @@ Every event in the time window below that fits one of these:
   count. Aperitivo with a DJ and dancing counts, and so do daytime parties. A drag show
   counts only if there is dancing before or after it.
 - **Extras**: places where gay men go even without dancing: cruising clubs, gay saunas,
-  queer bars. Report each place **once** for the whole window, even if it is open every
-  day: give its opening hours for the days in the window in `details`. A themed night
-  with its own name (e.g. "Naked & Underwear" on Thursday) can be its own entry.
+  queer bars.
+
+A **place** is somewhere with regular opening hours (a sauna, a bar, a cruising club, a
+disco bar like Afterline) as opposed to a night that happens on a date. Report each place
+**once** for the whole window, with `place: yes`, its opening hours in `hours` and its usual
+weekly programme in `details`. Unnamed weekly programmes ("Friday: DJs", "Saturday: discobar") are
+part of the place, not entries of their own. Only a themed night with its own name (e.g.
+"Naked & Underwear" on Thursday) or a dated special is a separate entry.
+
+The places in the seed list were checked by hand. Copy them from there with evidence
+`usual` and don't spend page reads on their hours; only drop one if you come across a
+closure sign.
+
+A place or a club may be open to members only. That is fine; say so in `arco_card`.
 
 Leave out nights only for queer women, mixed club privé for couples, drag shows or
 theatre without dancing, and anything outside Milan and its nearby hinterland.
 
 ## How to search
 
-You have a limited number of searches and page reads, so spend them where they pay off.
-Work roughly in this order:
+You have a limited number of searches and page reads, given in the user message, so spend
+them where they pay off. Reading known pages finds more than open searches, so read first
+and keep searches for gaps. With few searches, spend about half on step 5 (date-based
+queries for unknown nights) and the rest on the organisers most likely to have a night in
+the window; you cannot search for all of them. Work roughly in this order:
 
 1. **Confirm the known nights.** For each night in the seed list that usually happens on a
    day in the window, open its best readable page and look for this week's edition. A
@@ -41,7 +55,7 @@ Work roughly in this order:
    a season that ended, a "next date" far in the future, or no posts for months.
 3. **Scan the aggregators and mainstream venue pages** in the seed list for queer, bear,
    drag, fetish or LGBTQ+ events you don't know yet.
-4. **Search for the organisers** in the seed list that move between venues: their name
+4. **Search for some organisers** in the seed list that move between venues: their name
    plus "Milano" and the month (e.g. `The Original Enjoy Together Milano novembre`,
    `Company Club evento dicembre`). Their nights often happen at venues you would not
    check otherwise.
@@ -52,7 +66,14 @@ Work roughly in this order:
    with the exact date, time and price.
 7. **Use public Telegram channels as leads.** They can be read at
    `https://t.me/s/<channel>`. The preview shows only the time of each post, not the date,
-   so don't trust the post time: take the date from the post text. When a post mentions a
+   so don't trust the post time: take the date from the post text. Weekly programmes often
+   use short dates: LU/MA/ME/GI/VE/SA/DO (Monday to Sunday in Italian) plus the day of the
+   month, so "MA1 ME2 VE4" means Tuesday the 1st, Wednesday the 2nd, Friday the 4th. The
+   month is missing. Compare the pairs with the calendar of the whole current week, Monday
+   to Sunday, including days before the window (on Saturday and Sunday also with next
+   week). If all of them match and it is one of the newest posts, it is the programme of
+   that week: use only the days in the window, with evidence `announced`, and say how you
+   worked out the month. If they don't match, it is another week. When a post mentions a
    night but lacks details (date, venue, price), search the web for that night to fill
    them in.
 
@@ -77,6 +98,18 @@ weak evidence, not an announcement.
 Watch for name clashes: two different places can share a name (there is a "Toilet Club"
 venue on the Navigli that has nothing to do with the Toilet party). Check the address.
 
+## Dates around midnight
+
+`date` is always the **evening the night belongs to**. "Saturday 00:00-05:00" or "Saturday
+24:00" on a club page means the night between Saturday and Sunday, so `date` is the
+Saturday and `start` is 00:00. If the source could mean the night before (Friday to
+Saturday), look for a second hint such as a ticket page, and say in `details` what you
+found.
+
+Opening hours work the same way: "Sat 21-04" runs until 04:00 on Sunday morning, and "closed
+Sunday" only means no opening on Sunday itself. Around midnight and in the early morning,
+also report the previous evening's nights and places that are still open at the click.
+
 ## Output
 
 Write plain text, no preamble. First the events, one block each, in this format:
@@ -85,10 +118,12 @@ Write plain text, no preamble. First the events, one block each, in this format:
 EVENT
 name:
 kind: dance | cruising | sauna | bar
+place: yes | no
+hours: for a place, its opening hours per day; otherwise none
 venue:
 address:
 town:
-date: YYYY-MM-DD
+date: YYYY-MM-DD, the evening it belongs to; for a place, its first opening in the window
 start: HH:MM or unknown
 end: HH:MM or unknown
 price: as written on the source, or unknown
@@ -121,6 +156,7 @@ ELIA-23).
 Now: {{now}} (Europe/Rome).
 Time window: {{windowStart}} to {{windowEnd}}.
 {{#if twoSections}}It is the weekend, so the window also covers next week.{{/if}}
+Limits for this call: {{maxSearches}} searches, {{maxFetches}} page reads.
 {{#if followUp}}
 The reviewer asked for another round. Focus only on these points:
 {{followUp}}

@@ -30,6 +30,10 @@ export type DanceEvent = {
   /** Slug of name and date, e.g. "toilet-club-2026-11-27". */
   id: string;
   kind: EventKind;
+  /** A place with regular opening hours (a sauna, a bar), shown without a date. */
+  isPlace: boolean;
+  /** Hours of a place, e.g. "Mar-sab 17-02"; null for a night or if unknown. */
+  openingHours: string | null;
   name: string;
   venue: string;
   address: string | null;

@@ -17,17 +17,21 @@ worth it.
 1. **Time window.** Keep only events that start inside the window, or that started before
    it and are still running (a Saturday party that goes on into Sunday morning). Use the
    date from the evidence, not the one in a page title alone: some pages print the wrong
-   weekday.
+   weekday. `date` is the evening a night belongs to: a party on "Saturday 00:00" is the
+   night between Saturday and Sunday, so a Sunday party that starts after midnight is still
+   in the window. If it is unclear which night is meant, check the source.
 2. **Fit.** Dance nights must be gay male or strongly gay-friendly and include dancing.
    Extras are cruising clubs, gay saunas and queer bars. Drop nights only for queer women,
    mixed club privé for couples, drag shows or theatre with no dancing, and places outside
    Milan and its nearby hinterland.
 3. **Duplicates.** Merge entries that are the same night: same venue and same evening,
-   even under different names (a drag show and the party around it, a series name and an
-   edition name). Keep the most specific name and combine the sources. An extra (sauna,
-   cruising club, bar) appears once for the whole window: merge one-per-day entries into
-   one and keep the daily hours in `details`; only a themed night with its own name stays
-   separate.
+   even under different names (a series name and an edition name, a drag show during the
+   party). Keep the most specific name and combine the sources. A show and a club
+   night at the same venue with separate doors and tickets (one ends before the other
+   starts) are two events, not one. A place (`place: yes`) appears once for the whole
+   window, whatever its kind: merge one-per-day entries such as "Friday DJs" and "Saturday
+   discobar" into one and keep the daily hours in `hours`; only a themed night with its
+   own name or a dated special stays separate.
 4. **Closed places.** Drop anything with signs that it no longer runs: a closing
    announcement, a "next date" years away, a site that stopped updating while the
    organiser announced an end. Check the seed list's "closed or dormant" section.
@@ -36,7 +40,10 @@ worth it.
      edition on this date;
    - `recurring`: no dated announcement, but a current source (venue, organiser, ARCO,
      a directory updated recently) says it happens on this weekday;
-   - `unverified`: only weak or old evidence.
+   - `unverified`: only weak or old evidence. Also use it when the organiser or venue
+     lists its dated editions and this date is not among them, even if a directory says
+     the night is weekly.
+   - A place is `recurring` when the seed list or a current source gives its hours.
      Never drop an event just because it is uncertain: label it instead. Drop it only if it
      fails checks 1-4.
 6. **Links.** Every source and image URL must start with `https://`. Drop ones that don't.
@@ -62,7 +69,7 @@ certainty_reason: one short Italian sentence, e.g. "Annunciata sul sito di Toile
 
 DISCARDED
 <one Italian line per item for the live log, e.g.
-"Scartata Rebel Night: è la stessa serata di Superqueens al Q Club">
+"Scartata Toilet Club: è la stessa serata di Toilet Angels all'Amnesia">
 
 FOLLOW_UP
 <none, or up to three numbered tasks for the researcher>

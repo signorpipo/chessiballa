@@ -62,13 +62,17 @@ function renderCard(event: DanceEvent): HTMLLIElement {
   const fragment = template.content.cloneNode(true) as DocumentFragment;
   const card = getElement<HTMLLIElement>(".card", fragment);
 
-  getElement(".when", card).textContent = formatStart(event.startsAt);
+  getElement(".when", card).textContent = event.isPlace
+    ? (event.openingHours ?? "Orari da verificare")
+    : formatStart(event.startsAt);
   getElement(".name", card).textContent = event.name;
   getElement(".where", card).textContent = `${event.venue} · ${event.town}`;
   getElement(".description", card).textContent = event.description;
   getElement(".price", card).textContent = event.price;
   getElement(".certainty", card).textContent =
-    CERTAINTY_LABELS[event.certainty];
+    event.isPlace && event.certainty === "recurring"
+      ? "orari abituali"
+      : CERTAINTY_LABELS[event.certainty];
 
   const source = getElement<HTMLAnchorElement>(".source", card);
   if (isSafeLink(event.sourceUrl)) {
@@ -95,11 +99,17 @@ async function loadEvents(): Promise<void> {
       status.textContent = "Mi sa che stasera resti a casa.";
       return;
     }
+    const nightEvents = events.filter((event) => !event.isPlace);
+    const places = events.filter((event) => event.isPlace);
+    const nights = nightEvents.length;
     status.textContent =
-      events.length === 1
-        ? "Trovata 1 serata."
-        : `Trovate ${events.length} serate.`;
-    list.replaceChildren(...events.map(renderCard));
+      nights === 0
+        ? "Nessuna serata, ma puoi provare questi locali."
+        : nights === 1
+          ? "Trovata 1 serata."
+          : `Trovate ${nights} serate.`;
+    // Nights first: places open every day and would push them down the page.
+    list.replaceChildren(...[...nightEvents, ...places].map(renderCard));
   } catch (error) {
     console.error(error);
     status.textContent = "Qualcosa è andato storto. Riprova tra poco.";

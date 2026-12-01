@@ -3,6 +3,8 @@
     {
       "id": "toilet-plastic-surgery-2026-11-27",
       "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
       "name": "Toilet Plastic Surgery",
       "venue": "Amnesia",
       "address": "Via Alfonso Gatto, Milano",
@@ -30,6 +32,8 @@
     {
       "id": "hot-dog-naked-underwear-2026-11-26",
       "kind": "cruising",
+      "isPlace": false,
+      "openingHours": null,
       "name": "Naked & Underwear",
       "venue": "Hot Dog Club",
       "address": "Via Oropa 3, Milano",

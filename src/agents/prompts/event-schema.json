@@ -11,6 +11,8 @@
         "required": [
           "id",
           "kind",
+          "isPlace",
+          "openingHours",
           "name",
           "venue",
           "address",
@@ -33,6 +35,8 @@
             "type": "string",
             "enum": ["dance", "cruising", "sauna", "bar"]
           },
+          "isPlace": { "type": "boolean" },
+          "openingHours": { "type": ["string", "null"] },
           "name": { "type": "string" },
           "venue": { "type": "string" },
           "address": { "type": ["string", "null"] },

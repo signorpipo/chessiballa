@@ -26,8 +26,8 @@ import { getTimeWindow, type TimeWindow } from "./time-window.js";
 const MAX_REVIEW_ROUNDS = 2;
 
 // Tool budgets per call (`max_uses`). The first research round gets the most.
-const FIRST_ROUND_SEARCHES = 10;
-const FIRST_ROUND_FETCHES = 15;
+const FIRST_ROUND_SEARCHES = 5;
+const FIRST_ROUND_FETCHES = 20;
 const FOLLOW_UP_SEARCHES = 4;
 const FOLLOW_UP_FETCHES = 5;
 const REVIEWER_FETCHES = 3;
@@ -106,6 +106,8 @@ async function runSteps(
   for (let round = 1; round <= MAX_REVIEW_ROUNDS; round++) {
     // 1. Researcher
     onProgress({ type: "stage", role: "researcher", round });
+    const maxSearches = round === 1 ? FIRST_ROUND_SEARCHES : FOLLOW_UP_SEARCHES;
+    const maxFetches = round === 1 ? FIRST_ROUND_FETCHES : FOLLOW_UP_FETCHES;
     const research = await runAgent(
       client,
       {
@@ -113,13 +115,15 @@ async function runSteps(
         system: `${researcherPrompt.system}\n\n${knownSources}`,
         user: fillTemplate(researcherPrompt.userTemplate, {
           ...timeValues,
+          maxSearches,
+          maxFetches,
           followUp,
         }),
         tools: [
           {
             type: "web_search_20260209",
             name: "web_search",
-            max_uses: round === 1 ? FIRST_ROUND_SEARCHES : FOLLOW_UP_SEARCHES,
+            max_uses: maxSearches,
             user_location: {
               type: "approximate",
               city: "Milan",
@@ -129,7 +133,7 @@ async function runSteps(
           {
             type: "web_fetch_20260209",
             name: "web_fetch",
-            max_uses: round === 1 ? FIRST_ROUND_FETCHES : FOLLOW_UP_FETCHES,
+            max_uses: maxFetches,
             max_content_tokens: MAX_PAGE_TOKENS,
           },
         ],
