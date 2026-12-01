@@ -18,6 +18,7 @@ test("every weekly night falls on its own day", () => {
     "One Way 2026-12-05",
     "Botox Matinée 2026-12-05",
     "Contatto 2026-12-05",
+    "RebelNight 2026-12-05",
     "Il Borgo delle Perse 2026-12-06",
   ]);
 });
@@ -83,4 +84,14 @@ test("a place's usual night is recognised by its name", () => {
   assert.ok(usual("Pop Night", "Pop Milano"));
   assert.ok(!isUsualNight({ name: "Depot", venue: "Depot", place: "yes" }));
   assert.ok(!isUsualNight({}));
+});
+
+test("RebelNight is in the night between Saturday and Sunday", () => {
+  const night = weeklyNights(TUESDAY_WINDOW).find(
+    ({ event }) => event.name === "RebelNight",
+  )!.event;
+  assert.equal(night.startsAt, "2026-12-06T00:00");
+  assert.equal(night.endsAt, "2026-12-06T05:00");
+  assert.equal(night.certainty, "recurring");
+  assert.match(night.details.notes!, /^Notte tra sabato e domenica\./);
 });

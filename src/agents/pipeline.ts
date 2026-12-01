@@ -13,6 +13,7 @@ import {
 } from "./cards.js";
 import {
   checkFindings,
+  ownLinks,
   dropBrokenLinks,
   requireProof,
   urlsIn,
@@ -43,6 +44,7 @@ import {
   discardLines,
   fieldsOf,
   parseFindings,
+  setField,
   type Finding,
 } from "./review.js";
 import {
@@ -248,17 +250,19 @@ async function runSteps(
     window,
     true,
     onProgress,
-  ).filter((finding) => {
-    const fields = fieldsOf(finding.block);
-    const usual = isUsualNight(fields);
-    if (usual)
-      onProgress({
-        type: "discard",
-        role: "reviewer",
-        text: `Scartata ${fields.name}: è la serata solita del locale`,
-      });
-    return !usual;
-  });
+  )
+    .filter((finding) => {
+      const fields = fieldsOf(finding.block);
+      const usual = isUsualNight(fields);
+      if (usual)
+        onProgress({
+          type: "discard",
+          role: "reviewer",
+          text: `Scartata ${fields.name}: è la serata solita del locale`,
+        });
+      return !usual;
+    })
+    .map((finding) => withOwnLinks(finding, research.pages));
 
   // 2. Reviewer
   onProgress({ type: "stage", role: "reviewer" });
@@ -376,6 +380,15 @@ async function runSteps(
   );
   onProgress({ type: "done", events: events.length });
   return { window, events, transcript, usage };
+}
+
+/** Adds the event's own page to its sources, when the pages read link to it. */
+function withOwnLinks(finding: Finding, pages: ReadPage[]): Finding {
+  const links = ownLinks(finding, pages);
+  if (links.length === 0) return finding;
+  const { sources = "" } = fieldsOf(finding.block);
+  const all = [sources, ...links].filter(Boolean).join("\n");
+  return { ...finding, block: setField(finding.block, "sources", all) };
 }
 
 function dropOutsideWindow(

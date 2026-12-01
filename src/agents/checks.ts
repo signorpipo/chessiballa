@@ -6,7 +6,7 @@ import type { DanceEvent } from "../shared/event.js";
 import { addDays, isDate, isInWindow, nightTimes } from "./dates.js";
 import { leadsToPublicHost } from "./public-url.js";
 import { fieldsOf, type Finding } from "./review.js";
-import { plain, sameName } from "./text.js";
+import { plain, sameName, slug } from "./text.js";
 import type { TimeWindow } from "./time-window.js";
 
 /** Text an agent had in front of it. */
@@ -210,6 +210,87 @@ function ownPages(finding: Finding, pages: ReadPage[]): ReadPage[] {
 export function ownImage(finding: Finding, pages: ReadPage[]): string | null {
   const images = ownPages(finding, pages).map((page) => page.eventPage?.image);
   return images.find((image) => image) ?? null;
+}
+
+/** Address of the event's own page, if that page shows the date. */
+export function ownUrl(finding: Finding, pages: ReadPage[]): string | null {
+  const own = ownPages(finding, pages);
+  return own.find((page) => findProof(finding, [page]))?.url ?? null;
+}
+
+const MAX_OWN_LINKS = 2;
+/** A date this close to a link is about it (in characters). */
+const LINK_DATE_DISTANCE = 120;
+const NOT_A_PAGE =
+  /^https:\/\/([\w-]+\.)*(instagram|facebook|whatsapp|twitter|x|tiktok|youtube|spotify|google)\.com\/|^https:\/\/(www\.)?(t|wa|telegram)\.me\/|\.(jpe?g|png|webp|gif|avif|pdf)\b/i;
+
+/** Dates written in an address, as YYYY-MM-DD. */
+function datesInAddress(path: string): string[] {
+  const yearFirst = path.matchAll(
+    /(?<!\d)(20\d{2})([-/._]?)(\d{2})\2(\d{2})(?!\d)/g,
+  );
+  const dayFirst = path.matchAll(
+    /(?<!\d)(\d{1,2})[-/._](\d{1,2})[-/._](20\d{2})(?!\d)/g,
+  );
+  return [
+    ...[...yearFirst].map(([, y, , m, d]) => `${y}-${m}-${d}`),
+    ...[...dayFirst].map(
+      ([, d, m, y]) => `${y}-${m!.padStart(2, "0")}-${d!.padStart(2, "0")}`,
+    ),
+  ].filter(isDate);
+}
+
+/**
+ * Links on the pages read that lead to this event's own page. The address has the date and
+ * half of the name; or all of the name, with the date next to it; or only words of the name,
+ * on a line that starts with the date ("VE4 THE ORIGINAL https://...").
+ */
+export function ownLinks(finding: Finding, pages: ReadPage[]): string[] {
+  const { name = "", date } = fieldsOf(finding.block);
+  const { words, telling } = nameWords(name);
+  if (!isDate(date) || !telling) return [];
+  const nameParts = new Set(slug(name).split("-"));
+  const named = new Set(urlsIn(finding.block).map(sameUrl));
+  const dated = new Map<string, string>();
+  const undated = new Map<string, string>();
+
+  for (const { text } of pages) {
+    for (const match of text.matchAll(/https:\/\/[^\s)>"|]+/g)) {
+      const url = urlsIn(match[0])[0]!;
+      if (NOT_A_PAGE.test(url) || named.has(sameUrl(url)) || !URL.canParse(url))
+        continue;
+      const path = plain(new URL(url).pathname);
+      const address = path.replaceAll("_", "-");
+      const hits = words.filter((word) => wordPattern(word).test(address));
+      if (hits.length === 0) continue;
+      const dates = datesInAddress(path);
+      if (dates.includes(date)) {
+        if (hits.length >= words.length / 2) dated.set(sameUrl(url), url);
+        continue;
+      }
+      const years = address.match(/(?<!\d)20\d{2}(?!\d)/g) ?? [];
+      if (dates.length > 0 || years.some((year) => !date.startsWith(year)))
+        continue;
+
+      const before = text.slice(0, match.index);
+      const line = before.slice(before.lastIndexOf("\n") + 1);
+      const end = match.index + match[0].length;
+      const around = `${before.slice(-LINK_DATE_DISTANCE)} ${text.slice(end, end + LINK_DATE_DISTANCE)}`;
+      const segments = address.split("/").filter(Boolean);
+      const lastParts = (segments.at(-1) ?? "")
+        .split("-")
+        .filter((part) => !/^\d*$/.test(part));
+      const isPart =
+        segments.length > 1 && lastParts.every((part) => nameParts.has(part));
+      if (
+        (hits.length === words.length &&
+          datePattern(date).test(plain(around))) ||
+        (isPart && datePattern(date).test(plain(line)))
+      )
+        undated.set(sameUrl(url), url);
+    }
+  }
+  return [...dated.values(), ...undated.values()].slice(0, MAX_OWN_LINKS);
 }
 
 const AUDIENCE = /\b(?:gay|queer|lgbt\w*|bears?|drag)\b/;

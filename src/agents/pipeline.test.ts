@@ -9,6 +9,7 @@ import {
   stepsBefore,
   type PipelineOptions,
 } from "./pipeline.js";
+import { knownPageUrls } from "./pages.js";
 import type { ProgressEvent } from "./progress.js";
 import {
   fakeClient,
@@ -293,4 +294,30 @@ test("only a run with the Researcher's answer can be resumed", async () => {
   assert.ok(
     !canResume(transcript.map((item) => ({ ...item, step: `${item.step} 1` }))),
   );
+});
+
+test("our code finds the page of an event that names only a list", async () => {
+  const [known] = knownPageUrls();
+  restoreNetwork();
+  fakeNetwork((url) =>
+    html(
+      url === known
+        ? '<a href="https://b.it/azzurra-2026-12-05">Azzurra Party</a> sab 5 dic'
+        : url === "https://b.it/azzurra-2026-12-05"
+          ? '<title>Azzurra Party</title><meta property="og:image" content="https://b.it/p.jpg"><p>Azzurra Party 5 dicembre, gay party</p>'
+          : "<p>niente</p>",
+    ),
+  );
+  const { find, prompt } = await run([
+    event("Azzurra Party").replace("https://a.it/notte", known!),
+    review(),
+    cards,
+  ]);
+  assert.match(prompt(1), /its own page says: ".*gay party/);
+  assert.equal(
+    find("Azzurra Party")!.sourceUrl,
+    "https://b.it/azzurra-2026-12-05",
+  );
+  // The fake poster isn't an image, so it's dropped as broken.
+  assert.equal(find("Azzurra Party")!.imageUrl, null);
 });

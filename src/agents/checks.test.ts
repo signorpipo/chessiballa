@@ -6,6 +6,7 @@ import {
   dropBrokenLinks,
   findProof,
   ownImage,
+  ownLinks,
   requireProof,
   urlsIn,
   windowProblem,
@@ -259,4 +260,111 @@ test("dropBrokenLinks never opens a private address", async () => {
   assert.equal(result.ticketUrl, null);
   assert.equal(result.imageUrl, null);
   assert.deepEqual(requested, ["https://a.it/ok"]);
+});
+
+// --- Links to the event's own page ---
+
+const linksOf = (name: string, date: string, text: string) =>
+  ownLinks(finding({ name, date }), [page(text)]);
+
+test("ownLinks finds the event's page among the links of the pages read", () => {
+  const own = "https://club.it/eventi/il-padre-xxl-blackout-2026-12-05";
+  // The date is in the link: half of the name is enough.
+  assert.deepEqual(
+    linksOf(
+      "IL PADRE XXL - XXKINK",
+      "2026-12-05",
+      `Scopri (${own}) sab 05 dic`,
+    ),
+    [own],
+  );
+  // The date is near the link: all of the name is needed.
+  assert.deepEqual(
+    linksOf(
+      "The Original",
+      "2026-12-04",
+      "VE4 ORIGINAL https://club.it/the-original/ SA5 x",
+    ),
+    ["https://club.it/the-original/"],
+  );
+});
+
+test("ownLinks ignores other editions, other nights and undated links", () => {
+  const angels = (text: string) => linksOf("Toilet Angels", "2026-12-04", text);
+  for (const text of [
+    "04/12 https://t.it/Toilet-Plastic-Surgery-27-11-2026",
+    "04/12 https://t.it/Toilet-Angels-27-11-2026",
+    "04/12 https://t.it/toilet-boots",
+    "https://t.it/toilet-angels",
+    "04/12 https://www.instagram.com/toilet-angels/",
+    "04/12 https://t.it/toilet-angels.jpg",
+    "04/12 http://t.it/toilet-angels",
+  ])
+    assert.deepEqual(angels(text), [], text);
+});
+
+test("ownLinks gives a few links, each once", () => {
+  const link = (n: number) => `04/12 https://t${n}.it/toilet-angels `;
+  const text = [1, 1, 2, 3, 4].map(link).join("");
+  assert.equal(linksOf("Toilet Angels", "2026-12-04", text).length, 2);
+  // Not those the event already names.
+  const named = finding({
+    name: "Toilet Angels",
+    date: "2026-12-04",
+    sources: "https://www.t1.it/toilet-angels/",
+  });
+  assert.deepEqual(ownLinks(named, [page(link(1))]), []);
+});
+
+test("ownLinks reads the date in the address", () => {
+  const angels = (path: string) =>
+    linksOf("Toilet Angels", "2026-12-04", `https://t.it/${path}`).length;
+  for (const path of [
+    "2026/12/04/toilet-angels",
+    "20261204-toilet-angels",
+    "toilet_angels_04-12-2026",
+    "toilet-angels-4.12.2026",
+  ])
+    assert.equal(angels(path), 1, path);
+  for (const path of [
+    "2026/04/12/toilet-angels",
+    "toilet-angels-2025",
+    "toilet-angels-04-12-2025",
+  ]) {
+    assert.equal(angels(path), 0, path);
+    const near = `ven 4 dicembre https://t.it/${path}`;
+    assert.deepEqual(linksOf("Toilet Angels", "2026-12-04", near), [], path);
+  }
+});
+
+test("ownLinks ignores share and chat links", () => {
+  for (const url of [
+    "https://wa.me/?text=toilet-angels",
+    "https://t.it/share?u=toilet-angels",
+    "https://api.whatsapp.com/toilet-angels",
+    "https://calendar.google.com/toilet-angels",
+    "https://x.com/toilet-angels",
+  ])
+    assert.deepEqual(
+      linksOf("Toilet Angels", "2026-12-04", `04/12 ${url}`),
+      [],
+      url,
+    );
+});
+
+test("ownLinks puts links with the date first", () => {
+  const dated = "https://t.it/Toilet-Angels-04-12-2026";
+  const text = `04/12 https://a.it/toilet-angels 04/12 https://b.it/toilet-angels ${dated}`;
+  assert.equal(linksOf("Toilet Angels", "2026-12-04", text)[0], dated);
+});
+
+test("ownLinks accepts a page named after part of the event, on a dated line", () => {
+  const original = (text: string) =>
+    linksOf("The Original Enjoy Together", "2026-12-04", text);
+  const url = "https://h.it/evento/the-original-2/";
+  assert.deepEqual(original(`GI3 NAKED\nVE4 THE ORIGINAL ${url}`), [url]);
+  // The date is on another line, or the page is about something else.
+  assert.deepEqual(original(`VE4 ALTRO\nTHE ORIGINAL ${url}`), []);
+  assert.deepEqual(original("VE4 https://h.it/evento/original-sneakers/"), []);
+  assert.deepEqual(original("VE4 https://h.it/original/"), []);
 });

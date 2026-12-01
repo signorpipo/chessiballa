@@ -2,7 +2,13 @@
 // copied or computed; the Formatter agent writes the texts.
 
 import type { Certainty, DanceEvent, EventKind } from "../shared/event.js";
-import { findProof, ownImage, urlsIn, type ReadPage } from "./checks.js";
+import {
+  findProof,
+  ownImage,
+  ownUrl,
+  urlsIn,
+  type ReadPage,
+} from "./checks.js";
 import { isDate, nightTimes } from "./dates.js";
 import { fieldsOf, type Finding } from "./review.js";
 import { midnightNote, plain, sameName, slug } from "./text.js";
@@ -67,6 +73,10 @@ function knownPrice(price: string | null | undefined): string | null {
   return price && !hasContact(price) && !NO_PRICE.test(price) ? price : null;
 }
 
+/** Pages that list many events: not a link to this one's tickets. */
+const EVENT_LIST =
+  /^https:\/\/(www\.)?(ticketnation\.it\/\w+\/?$|xceed\.me\/\w+\/\w+\/(events|club\/)|patroc\.com|arco\.lgbt|gaytravel4u\.com|t\.me)/;
+
 const KINDS: string[] = ["dance", "cruising", "sauna", "bar"];
 const CERTAINTIES: string[] = ["confirmed", "recurring", "unverified"];
 
@@ -75,24 +85,60 @@ function known(value: string | undefined): string | null {
   return value && !/^(unknown|none|n\/a|-)\.?$/i.test(value) ? value : null;
 }
 
+/** Letters and digits only: "REBEL NIGHT" and "RebelNight" are the same. */
+function compact(text: string): string {
+  return slug(text).replaceAll("-", "");
+}
+
 /**
- * Name of the weekly night this event is an edition of: same evening and venue, and named in
- * the block. Agents tend to use the edition's title, which nobody knows.
+ * True if an event at a weekly night's venue is that night, going by the time. A night that
+ * starts after midnight often follows another event, so there it must be within an hour.
  */
-function weeklyName(
+function isAtSameTime(startsAt: string, night: DanceEvent): boolean {
+  if (!startsAt.includes("T")) return true;
+  const hours =
+    Math.abs(Date.parse(`${startsAt}Z`) - Date.parse(`${night.startsAt}Z`)) /
+    3_600_000;
+  return hours <= (Number(night.startsAt.slice(11, 13)) < 6 ? 1 : 3);
+}
+
+/**
+ * The weekly night this event is an edition of: same evening, venue and time, and named in
+ * the block. Agents tend to use the edition's title, which nobody knows. A night called like
+ * its venue must be in the event's own name, since the venue is always in the block.
+ */
+function weeklyNight(
   block: string,
   date: string,
+  startsAt: string,
   weekly: DatedEvent[],
-): string | null {
-  const venue = fieldsOf(block).venue ?? "";
+): DanceEvent | null {
+  const { name = "", venue = "" } = fieldsOf(block);
   const night = weekly.find(
     ({ date: evening, event }) =>
       evening === date &&
       sameName(event.venue, venue) &&
-      !sameName(event.name, event.venue) &&
-      plain(block).includes(plain(event.name)),
+      isAtSameTime(startsAt, event) &&
+      compact(sameName(event.name, event.venue) ? name : block).includes(
+        compact(event.name),
+      ),
   );
-  return night?.event.name ?? null;
+  return night?.event ?? null;
+}
+
+const ACRONYMS = new Set(
+  "vip nye dj xl xxl lgbt lgbtq lgbtqi lgbtqia bdsm uk usa cox".split(" "),
+);
+
+/** "TOILET ANGELS" as "Toilet Angels"; short names and acronyms stay as they are. */
+function withoutCapitals(name: string): string {
+  if (name !== name.toUpperCase() || !/\p{L}{4}.*\s|\s.*\p{L}{4}/u.test(name))
+    return name;
+  return name.replace(/\p{L}+/gu, (word) =>
+    ACRONYMS.has(plain(word)) || /^xx/i.test(word)
+      ? word
+      : word[0] + word.slice(1).toLowerCase(),
+  );
 }
 
 /** The image the agent gave, unless it wrote doubts ("flyer of another edition"). */
@@ -119,16 +165,23 @@ export function buildCard(
       ? window.startDate
       : null;
   if (!date || !fields.name) return null;
-  const name = weeklyName(finding.block, date, weekly) ?? fields.name;
 
   const times = isPlace
     ? { startsAt: date, endsAt: null, afterMidnight: false }
     : nightTimes(date, fields.start, fields.end);
+  const night = isPlace
+    ? null
+    : weeklyNight(finding.block, date, times.startsAt, weekly);
+  const name = night?.name ?? withoutCapitals(fields.name);
   const venue = known(fields.venue) ?? name;
   const sources = urlsIn(fields.sources ?? "");
   const proof = findProof(finding, pages);
-  const { certainty = "unverified", reason = "Da verificare." } =
+  let { certainty = "unverified", reason = "Da verificare." } =
     finding.verdict ?? {};
+  if (night && certainty === "unverified") {
+    certainty = night.certainty;
+    reason = night.certaintyNote;
+  }
   const links = urlsIn(finding.block);
   const image = reportedImage(fields.image) ?? ownImage(finding, pages);
   const ticket = text?.ticketUrl ?? null;
@@ -160,10 +213,14 @@ export function buildCard(
     imageUrl: image,
     // The page that proves the date, if the agents named it.
     sourceUrl:
-      (proof?.opened && links.find((url) => url === proof.url)) ||
+      (ownUrl(finding, pages) ??
+        (proof?.opened && links.find((url) => url === proof.url))) ||
       (sources[0] ?? ""),
-    // Only a link the agents really reported.
-    ticketUrl: ticket && links.includes(ticket) ? ticket : null,
+    // Only a link the agents really reported, and not one of the lists of events.
+    ticketUrl:
+      ticket && links.includes(ticket) && !EVENT_LIST.test(ticket)
+        ? ticket
+        : null,
     certainty: (CERTAINTIES.includes(certainty)
       ? certainty
       : "unverified") as Certainty,
@@ -212,8 +269,9 @@ export function withWeekly(
       ({ date, event }) =>
         !event.isPlace &&
         date === night.date &&
-        (sameName(event.venue, night.event.venue) ||
-          sameName(event.name, night.event.name)),
+        (sameName(event.name, night.event.name) ||
+          (sameName(event.venue, night.event.venue) &&
+            isAtSameTime(event.startsAt, night.event))),
     );
   return [...found, ...weekly.filter((night) => !isCovered(night))]
     .map(({ event }) => event)

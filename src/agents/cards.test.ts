@@ -233,6 +233,7 @@ test("this week's edition keeps the name of its weekly night", () => {
     name: "Sunday aperitivo karaoke and LGBTQ+ party",
     venue: "The Beach Milano",
     date: "2026-12-06",
+    start: "20:30",
     details: "edizione de Il Borgo delle Perse",
   };
   assert.equal(nameOf(sunday), "Il Borgo delle Perse");
@@ -325,4 +326,136 @@ test("several images or a markdown link still give the first image", () => {
     "https://a.it/1.jpg, https://a.it/2.jpg",
   ])
     assert.equal(build({ image })!.event.imageUrl, "https://a.it/1.jpg", image);
+});
+
+test("an edition of a weekly night is at least recurring", () => {
+  const weekly = weeklyNights(TUESDAY_WINDOW);
+  const rebel = (certainty: string, name = "REBEL NIGHT + SUPERQUEENS") =>
+    buildCard(
+      finding(
+        {
+          ...fields,
+          name,
+          venue: "Q Club Milano",
+          date: "2026-12-05",
+          start: "00:00",
+        },
+        1,
+        { certainty, reason: "Forse." },
+      ),
+      text,
+      TUESDAY_WINDOW,
+      [],
+      weekly,
+    )!.event;
+  const doubtful = rebel("unverified");
+  assert.equal(doubtful.name, "RebelNight");
+  assert.equal(doubtful.certainty, "recurring");
+  assert.match(doubtful.certaintyNote, /ogni sabato/);
+  assert.equal(rebel("confirmed").certaintyNote, "Forse.");
+  // Another night at the same venue.
+  assert.equal(rebel("unverified", "Altra festa").certainty, "unverified");
+});
+
+test("names in capitals are written normally", () => {
+  const nameOf = (name: string) => build({ name })!.event.name;
+  assert.equal(nameOf("TOILET ANGELS"), "Toilet Angels");
+  assert.equal(nameOf("IL PADRE XXL - XXKINK"), "Il Padre XXL - XXKINK");
+  assert.equal(nameOf("THE ORIGINAL"), "The Original");
+  for (const name of ["COX", "LOLA", "RebelNight", "Il Padre XXL"])
+    assert.equal(nameOf(name), name);
+});
+
+test("the event's own page is the source, not a list that also has its date", () => {
+  const list = page("Toilet Angels 4 dicembre", { url: "https://list.it/" });
+  const own = page("Toilet Angels, venerdì 4 dicembre, con tanti ospiti", {
+    url: "https://list.it/angels",
+    eventPage: { title: "Toilet Angels", image: null },
+  });
+  const sources = "https://list.it/\nhttps://list.it/angels";
+  assert.equal(
+    build({ sources }, text, [list, own])!.event.sourceUrl,
+    "https://list.it/angels",
+  );
+});
+
+test("a list of events isn't a ticket link", () => {
+  const ticketUrl = "https://www.ticketnation.it/milano";
+  const details = `biglietti: ${ticketUrl}`;
+  assert.equal(
+    build({ details }, { ...text, ticketUrl })!.event.ticketUrl,
+    null,
+  );
+});
+
+const atVenue = (more: Record<string, string>) =>
+  buildCard(
+    finding({ ...fields, ...more }),
+    text,
+    TUESDAY_WINDOW,
+    [],
+    weeklyNights(TUESDAY_WINDOW),
+  )!;
+
+test("another event at the venue of a weekly night keeps its name", () => {
+  const show = {
+    name: "SuperQueens",
+    venue: "Q Club",
+    date: "2026-12-05",
+    details: "drag show, ticket includes RebelNight",
+  };
+  for (const start of ["20:00", "22:00"])
+    assert.equal(atVenue({ ...show, start }).event.name, "SuperQueens", start);
+  // Close to the weekly night's time, or with no time, it is the same night.
+  for (const start of ["23:45", "00:00", "00:30", "unknown"])
+    assert.equal(atVenue({ ...show, start }).event.name, "RebelNight", start);
+  const lunch = {
+    name: "Pranzo di Natale",
+    venue: "The Beach",
+    date: "2026-12-06",
+    start: "13:00",
+    details: "prima de Il Borgo delle Perse",
+  };
+  assert.equal(atVenue(lunch).event.name, lunch.name);
+});
+
+test("an earlier event at the same venue doesn't hide the weekly night", () => {
+  const weekly = weeklyNights(TUESDAY_WINDOW);
+  const namesWith = (start: string) =>
+    withWeekly(
+      [
+        atVenue({
+          name: "SuperQueens",
+          venue: "Q Club",
+          date: "2026-12-05",
+          start,
+        }),
+      ],
+      weekly,
+    ).map(({ name }) => name);
+  assert.ok(namesWith("20:00").includes("RebelNight"));
+  assert.ok(!namesWith("00:00").includes("RebelNight"));
+});
+
+test("acronyms keep their capitals", () => {
+  const nameOf = (name: string) => build({ name })!.event.name;
+  for (const [name, expected] of [
+    ["VIP NIGHT", "VIP Night"],
+    ["NYE PARTY", "NYE Party"],
+    ["MR BEAR ITALIA", "Mr Bear Italia"],
+    ["STRONG PARTY", "Strong Party"],
+    ["LGBTQ PARTY", "LGBTQ Party"],
+    ["COX PARTY", "COX Party"],
+    ["R&B NIGHT", "R&B Night"],
+  ] as const)
+    assert.equal(nameOf(name), expected);
+});
+
+test("a party's own site can be its ticket link", () => {
+  const ticketUrl = "https://www.coxparty.it/";
+  const details = `biglietti: ${ticketUrl}`;
+  assert.equal(
+    build({ details }, { ...text, ticketUrl })!.event.ticketUrl,
+    ticketUrl,
+  );
 });

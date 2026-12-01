@@ -282,7 +282,7 @@ function splitSections(text: string) {
 }
 
 /** Replaces a field (which may span several lines), or adds it. */
-function setField(block: string, name: string, value: string): string {
+export function setField(block: string, name: string, value: string): string {
   const [own, ...merged] = block.split(`\n${ALSO}`);
   if (merged.length > 0)
     return [setField(own!, name, value), ...merged].join(`\n${ALSO}`);

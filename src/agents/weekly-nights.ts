@@ -17,7 +17,8 @@ type WeeklyNight = {
   start: string;
   end: string | null;
   price: string | null;
-  arco: boolean;
+  /** Null if we don't know. */
+  arco: boolean | null;
   description: string;
   music: string[];
   dressCode?: string;
@@ -104,6 +105,22 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     music: [],
     notes: "Il programma è solo su Instagram: @contatto.club.",
     sourceUrl: "https://www.arco.lgbt/en/club/contatto/",
+    certaintyNote: "Di solito c'è ogni sabato, data non verificata.",
+  },
+  {
+    name: "RebelNight",
+    venue: "Q Club",
+    address: "Via Padova 21, Milano",
+    town: "Milano",
+    weekday: 6,
+    start: "00:00",
+    end: "05:00",
+    price: "20 € con 1 drink",
+    arco: null,
+    description:
+      "Festa gay e lesbica su due sale: pop in una, reggaeton e hip hop nell'altra.",
+    music: ["pop", "reggaeton", "hip hop"],
+    sourceUrl: "https://www.queereventsmilano.com/rebel-night",
     certaintyNote: "Di solito c'è ogni sabato, data non verificata.",
   },
   {
