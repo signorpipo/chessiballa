@@ -24,7 +24,7 @@ Linear.
 
 ## Getting started
 
-Requires Node.js 22+.
+Requires Node.js 24.
 
 ```sh
 npm install
@@ -39,3 +39,5 @@ cp .env.example .env   # then add your Anthropic API key
 | `npm run lint`         | Lint with ESLint                |
 | `npm run format`       | Format everything with Prettier |
 | `npm run format:check` | Check formatting                |
+| `npm test`             | Run the tests                   |
+| `npm run check`        | All of the checks above         |

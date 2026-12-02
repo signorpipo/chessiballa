@@ -7,7 +7,12 @@ and returns event cards for the page to display. It is a toy meant to show agent
 The project is also a learning playground for Claude Code: agents (Claude API with tools),
 GitHub and Linear integration, and a full vibe-coding workflow. The owner is learning, so
 favour standard, widely used conventions over clever or custom ones, and explain choices
-briefly when they are not obvious.
+briefly when they are not obvious. When a task touches something worth learning (a new
+tool, pattern or trade-off), end the reply with one short "Da sapere" line; skip it
+otherwise.
+
+The reasons behind the rules below, with their dates, are in `docs/decisions.md`. Read it
+before changing a rule; add an entry when we decide something not obvious from the code.
 
 ## Language rules
 
@@ -32,13 +37,13 @@ briefly when they are not obvious.
 - **Technical identifiers have no question mark and are lowercase:** repo, folder, package
   name, branches, env vars → `chessiballa`. In prose (docs, issues) write "Chessiballa".
 
-## Product behaviour (agreed 2026-11-25)
+## Product behaviour
 
 - **Audience:** the owner and friends, on a real public deploy. No access code.
 - **What counts as an event:** nights where people dance, gay male or strongly gay-friendly.
   Aperitivo + dancing and daytime parties count; drag shows without dancing do not.
   Weeknights count too. Nights only for queer women and mixed club privé are out.
-- **Extras (agreed 2026-11-26):** cruising clubs, gay saunas and queer bars are shown too,
+- **Extras:** cruising clubs, gay saunas and queer bars are shown too,
   in a separate section, with what kind of night or place it is (the `kind` field).
 - **Area:** Milan and the nearby hinterland (e.g. Sesto San Giovanni, Corsico), not other
   provinces; each event shows its town.
@@ -46,8 +51,7 @@ briefly when they are not obvious.
   or Sunday it also covers the following week, shown as two sections ("this weekend is
   almost over" / "next week").
 - **Sources:** free web search and page reads only. The Researcher starts from a seed list
-  of known nights and readable sources (`src/agents/prompts/known-sources.md`, from the
-  2026-11-26 research) but must also look beyond it. Instagram and Facebook need a login,
+  of known nights and readable sources (`src/agents/prompts/known-sources.md`) but must also look beyond it. Instagram and Facebook need a login,
   so the pipeline does not use them; Linktree pages, venue and organiser sites, ARCO club
   pages, Patroc, Xceed, ticket pages and public Telegram channels (`t.me/s/...`) work.
 - **Event data:** name, venue, town, day and start time, price, one image if found, short
@@ -81,7 +85,7 @@ briefly when they are not obvious.
   in place with the same effect. Respect `prefers-reduced-motion`.
 - Musical touches: visual (equalizer, BPM pulse); optional sound, off by default.
 
-## Architecture (planned)
+## Architecture
 
 ```
 [Web page] --click--> [server] --> agent pipeline (Claude API, server-side tools)
@@ -93,23 +97,17 @@ briefly when they are not obvious.
 [Page renders cards from a fixed template]
 ```
 
-- **Agent approach (decided 2026-11-25):** plain Claude API (`@anthropic-ai/sdk`) with the
-  server-side `web_search` and `web_fetch` tools, not the Claude Agent SDK. Each role is
-  one call with its own system prompt; inside a call Claude decides which searches to run
-  and pages to read (agentic), while our code orchestrates the outer loop (workflow):
-  order of roles, `max_uses` per tool (no second research round since 2026-12-01: it
-  changed nothing in the real runs). Why: the Agent SDK runs a Claude
-  Code subprocess (~1 GiB RAM, 1 CPU per run) and brings file and shell tools we do not
-  need; server-side tools keep our server light and cheap to host.
-- **Cost rules (decided 2026-12-01, after the first real run cost about $1.46):** our code
-  reads the known pages, the event pages their listings link to (Hot Dog, Main Club: kept
-  when their schema.org date falls in the window), and the event pages named by the
-  Researcher or linked there (`pages.ts`), adds the fixed places (`places.ts`) and weekly nights
-  (`weekly-nights.ts`), and checks what needs no judgement (`checks.ts`: window, proof of
-  the date on pages really read, duplicates, links); the Reviewer answers with short
-  verdicts that `review.ts` applies; each agent has its own model (`models.ts`; Haiku 5.5
-  for all after a real run on 2026-12-01); a failed run can be resumed from its file in
-  `runs/`.
+- **Agent approach:** plain Claude API (`@anthropic-ai/sdk`) with the server-side
+  `web_search` and `web_fetch` tools, not the Claude Agent SDK. Each role is one call with
+  its own system prompt; inside a call Claude decides which searches to run and pages to
+  read (agentic), while our code orchestrates the outer loop (workflow): order of roles,
+  `max_uses` per tool, one research round.
+- **Tokens are spent only on judgement.** Whatever code can do, code does: reading known
+  pages and the event pages they or the Researcher link to (`pages.ts`), fixed places
+  (`places.ts`), weekly nights (`weekly-nights.ts`), checks on window, date proof,
+  duplicates and links (`checks.ts`). The Reviewer answers with short verdicts that
+  `review.ts` applies. Each agent has its own model (`models.ts`). A failed run can be
+  resumed from its file in `runs/`.
 - Handle `pause_turn` (resend to continue) and stream events so searches and fetched
   pages can be shown in the live log.
 - The API key lives only on the server, never in the browser.
@@ -123,7 +121,8 @@ briefly when they are not obvious.
 
 - TypeScript in `strict` mode, ES modules, Node.js 24 (pinned as `24.x` in `package.json`
   so Vercel does not jump to a new major on its own).
-- ESLint (`typescript-eslint`) for linting, Prettier for formatting. Run both before committing.
+- ESLint (`typescript-eslint`) for linting, Prettier for formatting. `npm run check` runs
+  them with the typecheck and tests; run it before committing.
 - Naming: `camelCase` for variables and functions, `PascalCase` for types, classes and
   components, `UPPER_SNAKE_CASE` for constants and env vars, `kebab-case` for file names.
 - **Tests:** every new feature or bug fix comes with its tests, in the same commit. They use
@@ -131,12 +130,11 @@ briefly when they are not obvious.
   `<file>.test.ts`, and never call the API, the network or the real clock
   (`src/agents/test-helpers.ts` has the stand-ins). A bug fix starts from a test that fails.
 - Keep it small: no extra dependencies, abstractions or config without a concrete need.
-- **Server (decided 2026-11-26):** Hono. Routes live under `/api`.
-- **Frontend (decided 2026-11-26):** plain HTML, CSS and TypeScript, no UI framework, built
-  with Vite. Animations use CSS, the Web Animations API and canvas. Fonts are self-hosted.
-- **Hosting (decided 2026-11-26):** Vercel Hobby (free, no card), deployed from GitHub; every
-  branch gets a preview URL. No Docker. Google Cloud Run was dropped (prepayment required,
-  more setup). Vercel builds the Vite page as static files and runs the Hono app as one
+- **Server:** Hono. Routes live under `/api`.
+- **Frontend:** plain HTML, CSS and TypeScript, no UI framework, built with Vite.
+  Animations use CSS, the Web Animations API and canvas. Fonts are self-hosted.
+- **Hosting:** Vercel Hobby (free, no card), deployed from GitHub; every branch gets a
+  preview URL. No Docker. Vercel builds the Vite page as static files and runs the Hono app as one
   Vercel Function. Hobby functions stop after **300 s**, so a pipeline run must finish well
   before that (target 1-3 minutes).
 - **Local dev:** `npm run dev` starts Vite, which also runs the Hono app in the same process
@@ -147,18 +145,25 @@ briefly when they are not obvious.
 ```
 api/        Vercel Function entry; re-exports the Hono app
 src/
-  agents/   agent definitions and the pipeline
+  agents/   agent definitions, prompts (prompts/) and the pipeline
   server/   Hono app, cost guards
   shared/   types shared by server and web (e.g. the Event shape)
   web/      page scripts and styles (Italian UI)
+docs/       decisions.md (why things are this way), model-usage-log.md
+runs/       saved pipeline runs (git-ignored: may hold scraped data)
 index.html  page entry for Vite
 public/     static files copied as-is (icons, fonts)
+.claude/    launch.json: the `dev` server for the built-in browser preview
 ```
+
+To check a UI change, start the `dev` preview (port 5173) in the built-in browser and look
+at it at phone width (375 px) first, then desktop.
 
 ## Commands
 
 - `npm run dev` – local dev server (page + API)
-- `npm run pipeline` – one real pipeline run (costs money); `-- --model <id>` picks the
+- `npm run pipeline` – one real pipeline run (costs money: always ask the owner first, with
+  a rough cost estimate, even for `--redo`); `-- --model <id>` picks the
   Researcher's and Reviewer's model (`--reviewer-model` the Reviewer's only), `-- --effort
 low` how much they think, `-- --resume runs/<file>.json` continues a failed run, and
   `--redo reviewer` runs a saved run again from the Reviewer on (cheap way to compare)
@@ -167,6 +172,8 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 - `npm run typecheck` – TypeScript check
 - `npm run lint` – ESLint
 - `npm run format` / `npm run format:check` – Prettier
+- `npm run check` – typecheck, lint, format check and tests in one go (run before every
+  commit)
 
 ## Secrets and cost safety
 
@@ -183,20 +190,27 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 
 ## Workflow
 
-- Linear: workspace "Elia", team `ELIA`, project **Chessiballa**. Track work as issues there.
+- **Linear:** workspace "Elia", team `ELIA`, project **Chessiballa**. Claude manages it
+  without asking: creates issues for new work (and for follow-ups found along the way),
+  moves them to In Progress when work starts and to Done when it is merged, and comments
+  on them with what changed. PR descriptions say `Fixes ELIA-<n>` so Linear links them.
+- **Done** means: tests written, `npm run check` passes, review done (see below), this
+  file and `docs/decisions.md` updated if a rule or decision changed, Linear issue closed.
 - Git: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`), small
-  focused commits.
-  - Small, quick changes (docs, minor config or tooling tweaks): commit directly on `main`.
+  focused commits. **Always ask before committing**, even small changes, and commit only
+  the files the task touched.
+  - Small, quick changes (docs, minor config or tooling tweaks): commit on `main`.
   - Features and larger changes: one branch per Linear issue (e.g. `elia-12-agent-pipeline`),
     merged via PR.
-- Do not push, create the GitHub repo, or open PRs unless the user asks. The GitHub repo
-  will be public under the `signorpipo` account.
-- Before merging: run tests, typecheck, lint and format check; use the `code-review` skill, and
+- Do not push or open PRs unless the user asks. The GitHub repo is public:
+  `signorpipo/chessiballa`.
+- Before merging: `npm run check` must pass; use the `code-review-skill` skill (checks
+  standards and the Linear issue's spec), and
   `security-review` for anything touching the server, secrets or user input. For UI changes
   also run `accessibility-engineering` (WCAG 2.2 AA). If a change adds cookies, storage,
   logging, analytics or any third-party resource (fonts, CDNs, embeds), update the privacy
   notice with `privacy-policy`.
-- **Model usage check (since 2026-12-02):** the owner works on Opus 5.5 medium and wants to
+- **Model usage check:** the owner works on Opus 5.5 medium and wants to
   learn when another model or effort would do. At the end of a long session (several tasks,
   e.g. code + Linear + docs), remind the owner to run the `explain-usage` skill, then add one
   row to `docs/model-usage-log.md` with what it showed. After about five rows, review the log
@@ -206,8 +220,12 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 ## Tools available to Claude
 
 - **Skills:** `claude-api` (read before writing any Claude API code; do not rely on
-  memory), `ponytail` (keep changes minimal), `impeccable` (builds and polishes the
-  UI) plus the anti-slop principles of `design-taste-frontend` (not its company-site gate), `code-review`, `security-review`, `run`.
+  memory), `ponytail` (keep changes minimal), `code-review-skill` (the review to use; not
+  the other code-review skills), `security-review`, `run`.
+  UI: `hallmark` (new pages and design directions; named here, so it may also redesign
+  existing ones) and `impeccable` (critique, polish, animation, hardening), plus the
+  anti-slop principles of `design-taste-frontend` (not its company-site gate). Do not use
+  `ui-ux-pro-max`.
   Compliance and discoverability: `accessibility-engineering` (WCAG 2.2 AA audit and fixes),
   `privacy-policy` (drafts the privacy notice; flags clauses that need legal review),
   `seo-geo` (search and AI-answer visibility; mainly before the public deploy, since the
@@ -221,8 +239,15 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 
 ## Roadmap
 
-1. Research: agent approach (done: Claude API + server-side tools), which event sources are readable
-2. Setup: repo, tooling, this file
-3. Agent pipeline runnable from the CLI
-4. Server + web UI
+Linear has the detailed status; this is the big picture.
+
+1. Research: agent approach and readable event sources (done)
+2. Setup: repo, tooling, this file (done)
+3. Agent pipeline runnable from the CLI (done: ELIA-8, ELIA-25; now tuning cost and results)
+4. Server + web UI (walking skeleton done: ELIA-20)
 5. Polish: replay cache, cost guards, demo mode, design, deploy
+
+## Open questions
+
+- UI tagline (see Name and brand).
+- Extra sorts beyond day and time (recommended, most followed).
