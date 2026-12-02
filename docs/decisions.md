@@ -15,7 +15,8 @@ the `explain-usage` skill. After about five rows we look at them together.
 The first real run cost about $1.46, too much for a button friends click for fun. So:
 
 - Our code reads the known pages, follows the event links in their listings (Hot Dog, Main
-  Club) and the event pages the Researcher names. Plain HTTP costs no tokens.
+  Club) and the event pages the Researcher names. Plain HTTP costs no tokens. Listing
+  events are kept only when their schema.org date falls in the window.
 - Checks that need no judgement (time window, proof of the date, duplicates, links) moved
   from the Reviewer to code (`checks.ts`). The Reviewer now answers with short verdicts.
 - Fixed places and weekly nights live in code (`places.ts`, `weekly-nights.ts`) instead of
@@ -27,10 +28,10 @@ The first real run cost about $1.46, too much for a button friends click for fun
 
 ## 2026-11-26: Stack and hosting
 
-- **Hono** for the server: small, standard, runs the same locally and on Vercel.
-- **Plain HTML, CSS and TypeScript with Vite**, no UI framework: there is one screen, and a
-  framework would add weight without solving a real problem.
-- **Vercel Hobby**: free, no card, a preview URL for every branch. Google Cloud Run was
+- The server uses Hono. It is small and runs the same locally and on Vercel.
+- The page is plain HTML, CSS and TypeScript built with Vite. There is one screen, so a UI
+  framework would only add weight.
+- Hosting is Vercel Hobby: free, no card, a preview URL for every branch. Google Cloud Run was
   dropped because it needed prepayment and more setup. Hobby functions stop after 300 s,
   which is why runs aim for 1–3 minutes.
 
@@ -55,4 +56,4 @@ keep our function light and cheap to host.
 
 Agreed with the owner: gay male (or strongly gay-friendly) nights where people dance, in
 Milan and the hinterland, from the click to Sunday. Uncertain events are shown with a
-label rather than hidden, because a missed night is worse than a doubtful one.
+label rather than hidden: the owner would rather check a doubtful night than miss it.

@@ -13,6 +13,8 @@ otherwise.
 
 The reasons behind the rules below, with their dates, are in `docs/decisions.md`. Read it
 before changing a rule; add an entry when we decide something not obvious from the code.
+Decisions made in chat go into this file or `docs/decisions.md` in the same session:
+otherwise the next session cannot know them.
 
 ## Language rules
 
@@ -51,9 +53,9 @@ before changing a rule; add an entry when we decide something not obvious from t
   or Sunday it also covers the following week, shown as two sections ("this weekend is
   almost over" / "next week").
 - **Sources:** free web search and page reads only. The Researcher starts from a seed list
-  of known nights and readable sources (`src/agents/prompts/known-sources.md`) but must also look beyond it. Instagram and Facebook need a login,
-  so the pipeline does not use them; Linktree pages, venue and organiser sites, ARCO club
-  pages, Patroc, Xceed, ticket pages and public Telegram channels (`t.me/s/...`) work.
+  of known nights and readable sources (`src/agents/prompts/known-sources.md`) but must
+  also look beyond it. Instagram and Facebook need a login, so the pipeline does not use
+  them; Linktree pages, venue and organiser sites, ARCO club pages, Patroc, Xceed, ticket pages and public Telegram channels (`t.me/s/...`) work.
 - **Event data:** name, venue, town, day and start time, price, one image if found, short
   Italian description, source link. Expanded view: more images, DJs, vibe tags (crowd,
   music, dress code) and other details. Everything is collected in the same run.
@@ -87,6 +89,10 @@ before changing a rule; add an entry when we decide something not obvious from t
 
 ## Architecture
 
+Status: the pipeline runs end to end from the CLI. On the server and page only a walking
+skeleton exists (the API returns placeholder events); streaming, replay, cost guards and
+the real cards are still to build.
+
 ```
 [Web page] --click--> [server] --> agent pipeline (Claude API, server-side tools)
                                      0. Our code reads the known pages (plain HTTP, no tokens)
@@ -103,7 +109,9 @@ before changing a rule; add an entry when we decide something not obvious from t
   read (agentic), while our code orchestrates the outer loop (workflow): order of roles,
   `max_uses` per tool, one research round.
 - **Tokens are spent only on judgement.** Whatever code can do, code does: reading known
-  pages and the event pages they or the Researcher link to (`pages.ts`), fixed places
+  pages and the event pages they or the Researcher link to (`pages.ts`; event pages from
+  listings such as Hot Dog and Main Club are kept only when their schema.org date falls
+  in the window), fixed places
   (`places.ts`), weekly nights (`weekly-nights.ts`), checks on window, date proof,
   duplicates and links (`checks.ts`). The Reviewer answers with short verdicts that
   `review.ts` applies. Each agent has its own model (`models.ts`). A failed run can be
@@ -122,7 +130,7 @@ before changing a rule; add an entry when we decide something not obvious from t
 - TypeScript in `strict` mode, ES modules, Node.js 24 (pinned as `24.x` in `package.json`
   so Vercel does not jump to a new major on its own).
 - ESLint (`typescript-eslint`) for linting, Prettier for formatting. `npm run check` runs
-  them with the typecheck and tests; run it before committing.
+  them with the typecheck and tests (see Commands).
 - Naming: `camelCase` for variables and functions, `PascalCase` for types, classes and
   components, `UPPER_SNAKE_CASE` for constants and env vars, `kebab-case` for file names.
 - **Tests:** every new feature or bug fix comes with its tests, in the same commit. They use
@@ -133,9 +141,10 @@ before changing a rule; add an entry when we decide something not obvious from t
 - **Server:** Hono. Routes live under `/api`.
 - **Frontend:** plain HTML, CSS and TypeScript, no UI framework, built with Vite.
   Animations use CSS, the Web Animations API and canvas. Fonts are self-hosted.
-- **Hosting:** Vercel Hobby (free, no card), deployed from GitHub; every branch gets a
-  preview URL. No Docker. Vercel builds the Vite page as static files and runs the Hono app as one
-  Vercel Function. Hobby functions stop after **300 s**, so a pipeline run must finish well
+- **Hosting:** Vercel Hobby (free, no card), deployed from GitHub: every push to `main`
+  updates https://chessiballa.vercel.app, every branch gets a preview URL. No Docker. Vercel
+  builds the Vite page as static files and runs the Hono app as one Vercel Function.
+  Hobby functions stop after **300 s**, so a pipeline run must finish well
   before that (target 1-3 minutes).
 - **Local dev:** `npm run dev` starts Vite, which also runs the Hono app in the same process
   (`@hono/vite-dev-server`), so page and API share one localhost URL.
@@ -166,7 +175,8 @@ at it at phone width (375 px) first, then desktop.
   a rough cost estimate, even for `--redo`); `-- --model <id>` picks the
   Researcher's and Reviewer's model (`--reviewer-model` the Reviewer's only), `-- --effort
 low` how much they think, `-- --resume runs/<file>.json` continues a failed run, and
-  `--redo reviewer` runs a saved run again from the Reviewer on (cheap way to compare)
+  `--resume <file> --redo reviewer|formatter` runs a saved run again from that agent on
+  (cheap way to compare)
 - `npm run build` – production build of the page (what Vercel runs)
 - `npm test` – all tests (free: fake Claude and fake network)
 - `npm run typecheck` – TypeScript check
@@ -194,16 +204,21 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   without asking: creates issues for new work (and for follow-ups found along the way),
   moves them to In Progress when work starts and to Done when it is merged, and comments
   on them with what changed. PR descriptions say `Fixes ELIA-<n>` so Linear links them.
-- **Done** means: tests written, `npm run check` passes, review done (see below), this
-  file and `docs/decisions.md` updated if a rule or decision changed, Linear issue closed.
+- **Done** means: tests written, the "Before merging" checks below passed, this file and
+  `docs/decisions.md` updated if a rule or decision changed, Linear issue closed.
 - Git: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`), small
   focused commits. **Always ask before committing**, even small changes, and commit only
   the files the task touched.
-  - Small, quick changes (docs, minor config or tooling tweaks): commit on `main`.
+  - Small, quick changes (docs, minor config or tooling tweaks): commit on `main`, after asking.
   - Features and larger changes: one branch per Linear issue (e.g. `elia-12-agent-pipeline`),
     merged via PR.
 - Do not push or open PRs unless the user asks. The GitHub repo is public:
   `signorpipo/chessiballa`.
+- **Parallel sessions:** side work (design explorations, checks with another model) runs
+  in its own session, often in a worktree under `.claude/worktrees/`. A worktree starts
+  from `main`, so commit what the new session needs first. Its brief says what to read
+  (this file first) and what "done" looks like; its results reach `main` only through a
+  merge or PR.
 - Before merging: `npm run check` must pass; use the `code-review-skill` skill (checks
   standards and the Linear issue's spec), and
   `security-review` for anything touching the server, secrets or user input. For UI changes
@@ -228,7 +243,7 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   `ui-ux-pro-max`.
   Compliance and discoverability: `accessibility-engineering` (WCAG 2.2 AA audit and fixes),
   `privacy-policy` (drafts the privacy notice; flags clauses that need legal review),
-  `seo-geo` (search and AI-answer visibility; mainly before the public deploy, since the
+  `seo-geo` (search and AI-answer visibility; mainly before sharing the link, since the
   link spreads on WhatsApp and Open Graph tags matter more than ranking).
 - **Compliance basics:** the site is about gay nights, so a visitor's data can reveal sexual
   orientation (a GDPR special category). No third-party trackers or analytics, self-host
@@ -245,9 +260,11 @@ Linear has the detailed status; this is the big picture.
 2. Setup: repo, tooling, this file (done)
 3. Agent pipeline runnable from the CLI (done: ELIA-8, ELIA-25; now tuning cost and results)
 4. Server + web UI (walking skeleton done: ELIA-20)
-5. Polish: replay cache, cost guards, demo mode, design, deploy
+5. Polish: replay cache, cost guards, demo mode, design (deploy already works)
 
 ## Open questions
 
-- UI tagline (see Name and brand).
-- Extra sorts beyond day and time (recommended, most followed).
+Besides the tagline and the extra sorts, marked "to be decided" where they belong:
+
+- Cache: keep only the per-browser replay, or also share one saved run on the server
+  (e.g. a JSON in Vercel Blob) so friends do not each pay for a run.
