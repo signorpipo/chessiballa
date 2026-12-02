@@ -71,7 +71,8 @@ const EVENT_LINKS = [
   // The date is in the address too, e.g. ".../il-padre-xxl-blackout-2026-12-05".
   /^https:\/\/www\.mainclub\.it\/eventi\/[\w-]+$/,
 ];
-const MAX_LISTED_PAGES = 20;
+/** Hot Dog alone links over 20 pages. */
+const MAX_LISTED_PAGES = 30;
 
 /** Event pages linked from the known pages, skipping those dated outside the window. */
 export function listedEventUrls(
@@ -107,6 +108,12 @@ export async function readEventPages(
   const seen = new Set([
     ...knownPageUrls().map(sameUrl),
     ...pages.filter((page) => page.eventPage).map((page) => sameUrl(page.url)),
+    // Images of read pages, which may have no file extension ("…/poster?v=1").
+    ...pages.flatMap((page) =>
+      [...page.text.matchAll(/^Image: (\S+)$/gm)].map(([, url]) =>
+        sameUrl(url!),
+      ),
+    ),
   ]);
   const perEvent = findings.map(({ block }) =>
     urlsIn(block).filter((url) => {
@@ -292,13 +299,21 @@ function textOf(value: unknown, key: string): string | null {
   return null;
 }
 
-/** Lowest price in the offers, or null. */
-function lowestPrice(offers: unknown): number | null {
+/** Lowest price in the offers with its currency, e.g. "25 CHF" (euro if not given). */
+function lowestPrice(offers: unknown): string | null {
   const prices = [offers]
     .flat()
-    .map((offer) => Number((offer as Record<string, unknown>)?.price))
-    .filter((price) => Number.isFinite(price) && price > 0);
-  return prices.length > 0 ? Math.min(...prices) : null;
+    .map((offer) => offer as Record<string, unknown> | null)
+    .map((offer) => ({
+      price: Number(offer?.price),
+      currency: offer?.priceCurrency,
+    }))
+    .filter(({ price }) => Number.isFinite(price) && price > 0)
+    .sort((a, b) => a.price - b.price);
+  const [lowest] = prices;
+  if (!lowest) return null;
+  const { price, currency } = lowest;
+  return `${price} ${typeof currency === "string" && currency !== "EUR" ? currency : "€"}`;
 }
 
 type EventData = { lines: string[]; days: string[]; image: string | null };
@@ -309,6 +324,7 @@ type EventData = { lines: string[]; days: string[]; image: string | null };
  */
 function readEventData(blocks: string[]): EventData {
   const data: EventData = { lines: [], days: [], image: null };
+  const images: (string | null)[] = [];
   for (const block of blocks) {
     let events: Record<string, unknown>[];
     try {
@@ -324,17 +340,25 @@ function readEventData(blocks: string[]): EventData {
       const description = textOf(event.description, "text");
       const image = textOf(event.image, "url");
       if (start) data.days.push(start.slice(0, 10));
-      if (image?.startsWith("https:")) data.image ??= image;
+      images.push(image?.startsWith("https:") ? image : null);
+      const name = textOf(event.name, "name");
+      const venue = textOf(event.location, "name");
       const parts = [
-        textOf(event.name, "name"),
+        name && decodeEntities(name),
         start && `${start}${end ? ` to ${end}` : ""} (Milan time)`,
-        textOf(event.location, "name"),
-        price && `from ${price} €`,
-        description?.replace(/\s+/g, " ").slice(0, MAX_EVENT_DESCRIPTION),
+        venue && decodeEntities(venue),
+        price && `from ${price}`,
+        // Decoded before the cut, which could otherwise split "&#232;".
+        description &&
+          decodeEntities(description)
+            .replace(/\s+/g, " ")
+            .slice(0, MAX_EVENT_DESCRIPTION),
       ];
-      data.lines.push(decodeEntities(parts.filter(Boolean).join(" | ")));
+      data.lines.push(parts.filter(Boolean).join(" | "));
     }
   }
+  // On a page with several events, the image of one isn't the page's.
+  if (images.length === 1) data.image = images[0]!;
   return data;
 }
 

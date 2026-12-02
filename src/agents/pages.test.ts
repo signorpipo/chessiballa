@@ -105,11 +105,11 @@ test("pageText sums up schema.org events in Milan time", () => {
     [
       "Event data: The Original è qui | 2026-12-04 22:30 to 2026-12-05 03:30 (Milan time) | Hot Dog Club | from 15 € | Serata live",
       "Event data: Il Padre | 2026-12-05 23:00 (Milan time)",
-      "Image: https://a.it/p.jpg",
     ].join("\n"),
   );
   assert.deepEqual(eventDays, ["2026-12-04", "2026-12-05"]);
-  assert.equal(image, "https://a.it/p.jpg");
+  // Two events: neither image is the page's.
+  assert.equal(image, null);
 });
 
 test("pageText keeps dates without a time zone as written, and broken data as it is", () => {
@@ -121,6 +121,31 @@ test("pageText keeps dates without a time zone as written, and broken data as it
   assert.match(text, /Event data: A \| 2026-12-05 23:00 \(Milan time\)/);
   assert.match(text, /Event data: \{"@type": "Event", "name": "B",/);
   assert.deepEqual(eventDays, ["2026-12-05"]);
+});
+
+test("pageText takes an event's image only when the page has one event", () => {
+  const event = (name: string) =>
+    ldJson({ "@type": "Event", name, image: `https://a.it/${name}.jpg` });
+  assert.equal(
+    pageText(event("a"), "https://a.it/").image,
+    "https://a.it/a.jpg",
+  );
+  const { text, image } = pageText(event("a") + event("b"), "https://a.it/");
+  assert.equal(image, null);
+  assert.doesNotMatch(text, /Image:/);
+});
+
+test("pageText cuts a description after decoding it, and gives the price's currency", () => {
+  const { text } = pageText(
+    ldJson({
+      "@type": "Event",
+      name: "A",
+      description: `${"x".repeat(296)}&#232;&#232;&#232;`,
+      offers: { price: 25, priceCurrency: "CHF" },
+    }),
+    "https://a.it/",
+  );
+  assert.ok(text.endsWith(`from 25 CHF | ${"x".repeat(296)}èèè`), text);
 });
 
 test("pageText prefers the shared image to the event's", () => {
@@ -262,6 +287,26 @@ test("listedEventUrls follows event links of listings, once, within the window",
     "https://www.hotdogclubmilano.it/evento/the-original/",
     "https://www.mainclub.it/eventi/il-padre-2026-12-05",
   ]);
+});
+
+test("listedEventUrls follows a long listing", () => {
+  const links = Array.from(
+    { length: 25 },
+    (_, i) => `(https://www.hotdogclubmilano.it/evento/e${i}/)`,
+  );
+  const listing = page(links.join(" "), { url: "https://a.it/" });
+  assert.equal(listedEventUrls([listing], TUESDAY_WINDOW).length, 25);
+});
+
+test("readEventPages doesn't open the images of pages already read", async () => {
+  const requested = fakeNetwork(() => html("ciao"));
+  const poster = "https://club.it/poster?v=1";
+  await readEventPages(
+    [named(poster, "https://club.it/serata")],
+    [page(`Event data: X\nImage: ${poster}`, { url: "https://club.it/x" })],
+    quiet,
+  );
+  assert.deepEqual(requested, ["https://club.it/serata"]);
 });
 
 test("readKnownPages adds the listed event pages of this window", async () => {
