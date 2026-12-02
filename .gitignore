@@ -26,3 +26,6 @@ CLAUDE.local.md
 
 # Saved pipeline runs (may hold scraped data)
 runs/
+
+# Claude Code worktrees of parallel sessions
+.claude/worktrees/
