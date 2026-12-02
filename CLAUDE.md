@@ -196,6 +196,12 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   also run `accessibility-engineering` (WCAG 2.2 AA). If a change adds cookies, storage,
   logging, analytics or any third-party resource (fonts, CDNs, embeds), update the privacy
   notice with `privacy-policy`.
+- **Model usage check (since 2026-12-02):** the owner works on Opus 5.5 medium and wants to
+  learn when another model or effort would do. At the end of a long session (several tasks,
+  e.g. code + Linear + docs), remind the owner to run the `explain-usage` skill, then add one
+  row to `docs/model-usage-log.md` with what it showed. After about five rows, review the log
+  and suggest whether to change the default (separate Sonnet sessions for docs and Linear,
+  subagents on a cheaper model for heavy reading, or nothing).
 
 ## Tools available to Claude
 
