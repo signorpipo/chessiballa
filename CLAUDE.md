@@ -110,9 +110,9 @@ the real cards are still to build.
   `max_uses` per tool, one research round.
 - **Tokens are spent only on judgement.** Whatever code can do, code does: reading known
   pages and the event pages they or the Researcher link to (`pages.ts`; event pages from
-  listings such as Hot Dog and Main Club are kept only when their schema.org date falls
-  in the window), fixed places
-  (`places.ts`), weekly nights (`weekly-nights.ts`), checks on window, date proof,
+  listings such as Hot Dog, Main Club and The Beach are kept only when their date, from
+  schema.org or The Beach's guest list link, falls in the window; at most 30 per listing
+  and 60 in all), fixed places (`places.ts`), weekly nights (`weekly-nights.ts`), checks on window, date proof,
   duplicates and links (`checks.ts`). The Reviewer answers with short verdicts that
   `review.ts` applies. Each agent has its own model (`models.ts`). A failed run can be
   resumed from its file in `runs/`.

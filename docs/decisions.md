@@ -15,8 +15,9 @@ the `explain-usage` skill. After about five rows we look at them together.
 The first real run cost about $1.46, too much for a button friends click for fun. So:
 
 - Our code reads the known pages, follows the event links in their listings (Hot Dog, Main
-  Club) and the event pages the Researcher names. Plain HTTP costs no tokens. Listing
-  events are kept only when their schema.org date falls in the window.
+  Club, The Beach) and the event pages the Researcher names. Plain HTTP costs no tokens.
+  Listing events are kept only when their date, from schema.org or The Beach's guest list
+  link, falls in the window.
 - Checks that need no judgement (time window, proof of the date, duplicates, links) moved
   from the Reviewer to code (`checks.ts`). The Reviewer now answers with short verdicts.
 - Fixed places and weekly nights live in code (`places.ts`, `weekly-nights.ts`) instead of
