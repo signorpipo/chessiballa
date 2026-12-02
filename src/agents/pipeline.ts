@@ -221,7 +221,9 @@ async function runSteps(
   onProgress({ type: "stage", role: "researcher" });
   const isSaved = (step: string) =>
     options.resume?.some((item) => item.step === step);
-  const known = isSaved("researcher") ? [] : await readKnownPages(onProgress);
+  const known = isSaved("researcher")
+    ? []
+    : await readKnownPages(onProgress, window);
   const research = await runStep(
     "researcher",
     {

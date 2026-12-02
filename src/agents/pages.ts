@@ -7,10 +7,12 @@ import type { AgentRole, ProgressListener } from "./progress.js";
 import { knownSources } from "./prompts.js";
 import { isPublicUrl, leadsToPublicHost } from "./public-url.js";
 import type { Finding } from "./review.js";
+import type { TimeWindow } from "./time-window.js";
 
 const TIMEOUT_MS = 8_000;
 /** Longer pages are cut to this many characters (about 3-4k tokens). */
 const MAX_PAGE_CHARS = 12_000;
+const MAX_EVENT_DATA = 3_000;
 const MAX_LINK_LENGTH = 200;
 /** Bytes read from one page at most. */
 const MAX_BODY_BYTES = 3_000_000;
@@ -31,12 +33,65 @@ export function knownPageUrls(sources: string = knownSources): string[] {
   );
 }
 
-/** Reads all known pages in parallel. A page that fails has `opened: false`. */
+/**
+ * Reads all known pages in parallel. A page that fails has `opened: false`. Then follows
+ * the links of listings that have one page per event, and keeps the events of this window.
+ */
 export async function readKnownPages(
   onProgress: ProgressListener,
+  window: TimeWindow,
 ): Promise<ReadPage[]> {
   const read = await readPages(knownPageUrls(), "researcher", onProgress);
-  return read.map(({ url, text, opened }) => ({ url, text, opened }));
+  const known = read.map(({ url, text, opened }) => ({ url, text, opened }));
+  const listed = await readPages(
+    listedEventUrls(known, window),
+    "researcher",
+    onProgress,
+  );
+  const inWindow = (day: string) =>
+    day >= window.startDate && day <= window.endDate;
+  const thisWeek = listed
+    .filter((page) => page.opened && page.eventDays.some(inWindow))
+    .map(({ url, text, title, image }) => ({
+      url,
+      text,
+      opened: true,
+      shownToResearcher: true,
+      eventPage: { title, image },
+    }));
+  return [...known, ...thisWeek];
+}
+
+/**
+ * Listings whose links lead to one page per event, with the date in the page's
+ * schema.org data. The Researcher used to spend its own page reads on them.
+ */
+const EVENT_LINKS = [
+  /^https:\/\/www\.hotdogclubmilano\.it\/evento\/[\w-]+\/?$/,
+  // The date is in the address too, e.g. ".../il-padre-xxl-blackout-2026-12-05".
+  /^https:\/\/www\.mainclub\.it\/eventi\/[\w-]+$/,
+];
+const MAX_LISTED_PAGES = 20;
+
+/** Event pages linked from the known pages, skipping those dated outside the window. */
+export function listedEventUrls(
+  pages: ReadPage[],
+  window: TimeWindow,
+): string[] {
+  const seen = new Set(pages.map((page) => sameUrl(page.url)));
+  const urls = pages
+    .filter((page) => page.opened)
+    .flatMap((page) => urlsIn(page.text))
+    .filter((url) => {
+      const dated = /(\d{4}-\d{2}-\d{2})\/?$/.exec(url)?.[1];
+      const isNew =
+        EVENT_LINKS.some((pattern) => pattern.test(url)) &&
+        !seen.has(sameUrl(url)) &&
+        (!dated || (dated >= window.startDate && dated <= window.endDate));
+      seen.add(sameUrl(url));
+      return isNew;
+    });
+  return urls.slice(0, MAX_LISTED_PAGES);
 }
 
 /**
@@ -81,7 +136,13 @@ export async function readEventPages(
   );
 }
 
-type PageContent = { title: string | null; text: string; image: string | null };
+type PageContent = {
+  title: string | null;
+  text: string;
+  image: string | null;
+  /** Start days of the page's schema.org events, in Milan time. */
+  eventDays: string[];
+};
 
 async function readPages(
   urls: string[],
@@ -105,7 +166,14 @@ async function readPages(
           target: url,
           errorCode,
         });
-        return { url, text: "", opened: false, title: null, image: null };
+        return {
+          url,
+          text: "",
+          opened: false,
+          title: null,
+          image: null,
+          eventDays: [],
+        };
       }
     }),
   );
@@ -180,9 +248,105 @@ export function describePages(pages: ReadPage[]): string {
     .join("\n\n");
 }
 
+/** "2026-12-05 23:00": Swedish dates are written the ISO way. */
+const MILAN_TIME = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Rome",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+const MAX_EVENT_DESCRIPTION = 300;
+
+/** A date as Milan time: some sites write it in UTC ("22:00+00:00" is 23:00 here). */
+function milanTime(value: unknown): string | null {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(value))
+    return null;
+  const date = new Date(value);
+  return /T\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$/.test(value) &&
+    !Number.isNaN(date.getTime())
+    ? MILAN_TIME.format(date)
+    : value.replace("T", " ").slice(0, 16);
+}
+
+/** schema.org events in a JSON-LD block, also inside lists and "@graph". */
+function eventsIn(json: unknown): Record<string, unknown>[] {
+  if (Array.isArray(json)) return json.flatMap(eventsIn);
+  if (!json || typeof json !== "object") return [];
+  const item = json as Record<string, unknown>;
+  const type = [item["@type"]].flat().join(" ");
+  return [
+    ...(/Event\b/.test(type) ? [item] : []),
+    ...eventsIn(item["@graph"] ?? []),
+  ];
+}
+
+/** First text found in a value that may be text, a list or an object with `key`. */
+function textOf(value: unknown, key: string): string | null {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return textOf(value[0], key);
+  if (value && typeof value === "object")
+    return textOf((value as Record<string, unknown>)[key], key);
+  return null;
+}
+
+/** Lowest price in the offers, or null. */
+function lowestPrice(offers: unknown): number | null {
+  const prices = [offers]
+    .flat()
+    .map((offer) => Number((offer as Record<string, unknown>)?.price))
+    .filter((price) => Number.isFinite(price) && price > 0);
+  return prices.length > 0 ? Math.min(...prices) : null;
+}
+
+type EventData = { lines: string[]; days: string[]; image: string | null };
+
+/**
+ * One short line per event in the page's JSON-LD blocks, with times in Milan time. A block
+ * that isn't valid JSON is kept as it is, as before.
+ */
+function readEventData(blocks: string[]): EventData {
+  const data: EventData = { lines: [], days: [], image: null };
+  for (const block of blocks) {
+    let events: Record<string, unknown>[];
+    try {
+      events = eventsIn(JSON.parse(block));
+    } catch {
+      data.lines.push(block);
+      continue;
+    }
+    for (const event of events) {
+      const start = milanTime(event.startDate);
+      const end = milanTime(event.endDate);
+      const price = lowestPrice(event.offers);
+      const description = textOf(event.description, "text");
+      const image = textOf(event.image, "url");
+      if (start) data.days.push(start.slice(0, 10));
+      if (image?.startsWith("https:")) data.image ??= image;
+      const parts = [
+        textOf(event.name, "name"),
+        start && `${start}${end ? ` to ${end}` : ""} (Milan time)`,
+        textOf(event.location, "name"),
+        price && `from ${price} €`,
+        description?.replace(/\s+/g, " ").slice(0, MAX_EVENT_DESCRIPTION),
+      ];
+      data.lines.push(decodeEntities(parts.filter(Boolean).join(" | ")));
+    }
+  }
+  return data;
+}
+
 /** Visible text of an HTML page, keeping link targets, post dates and the main image. */
 export function pageText(html: string, url: string): PageContent {
-  const { text: body, title, image, eventData } = scan(html, url);
+  const scanned = scan(html, url);
+  const { text: body, title } = scanned;
+  const events = readEventData(scanned.eventData);
+  const image = scanned.image ?? events.image;
+  const eventData = events.lines
+    .map((line) => `Event data: ${line}`)
+    .join("\n");
   const text = decodeEntities(body)
     .replace(/[^\S\n]+/g, " ")
     .replace(/\s*\n\s*/g, "\n")
@@ -194,10 +358,15 @@ export function pageText(html: string, url: string): PageContent {
     : text.slice(0, MAX_PAGE_CHARS);
   const parts = [
     cut,
-    eventData && `Event data: ${eventData.slice(0, 3000)}`,
+    eventData.slice(0, MAX_EVENT_DATA),
     image && `Image: ${image}`,
   ];
-  return { title, text: parts.filter(Boolean).join("\n"), image };
+  return {
+    title,
+    text: parts.filter(Boolean).join("\n"),
+    image,
+    eventDays: events.days,
+  };
 }
 
 const BLOCK_TAGS = new Set(
@@ -293,7 +462,7 @@ function scan(html: string, url: string) {
       out.push(date ? ` [${date}] ` : BLOCK_TAGS.has(name) ? "\n" : " ");
     }
   }
-  return { text: out.join(""), title, image, eventData: eventData.join("\n") };
+  return { text: out.join(""), title, image, eventData };
 }
 
 /** Value of an attribute in an opening tag, in double or single quotes. */

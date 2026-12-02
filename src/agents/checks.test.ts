@@ -152,6 +152,9 @@ test("checkFindings flags pages claimed as checked but not opened", () => {
   // Our code read it, the agent didn't.
   const eventPage = { title: "X", image: null };
   assert.match(notesOf(claim, [page("", { url, eventPage })]).join(), note);
+  // Our code read it from a listing and gave it to the Researcher.
+  const shown = page("", { url, eventPage, shownToResearcher: true });
+  assert.doesNotMatch(notesOf(claim, [shown]).join(), note);
 });
 
 test("checkFindings flags duplicates, and dates that can't be read", () => {

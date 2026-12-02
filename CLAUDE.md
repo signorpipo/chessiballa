@@ -102,8 +102,9 @@ briefly when they are not obvious.
   Code subprocess (~1 GiB RAM, 1 CPU per run) and brings file and shell tools we do not
   need; server-side tools keep our server light and cheap to host.
 - **Cost rules (decided 2026-12-01, after the first real run cost about $1.46):** our code
-  reads the known pages and the event pages named by the Researcher or linked there
-  (`pages.ts`), adds the fixed places (`places.ts`) and weekly nights
+  reads the known pages, the event pages their listings link to (Hot Dog, Main Club: kept
+  when their schema.org date falls in the window), and the event pages named by the
+  Researcher or linked there (`pages.ts`), adds the fixed places (`places.ts`) and weekly nights
   (`weekly-nights.ts`), and checks what needs no judgement (`checks.ts`: window, proof of
   the date on pages really read, duplicates, links); the Reviewer answers with short
   verdicts that `review.ts` applies; each agent has its own model (`models.ts`; Haiku 5.5
