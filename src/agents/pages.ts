@@ -51,7 +51,7 @@ export async function readKnownPages(
   const inWindow = (day: string) =>
     day >= window.startDate && day <= window.endDate;
   const thisWeek = listed
-    .filter((page) => page.opened && page.eventDays.some(inWindow))
+    .filter((page) => page.opened && eventDaysOf(page).some(inWindow))
     .map(({ url, text, title, image }) => ({
       url,
       text,
@@ -70,9 +70,32 @@ const EVENT_LINKS = [
   /^https:\/\/www\.hotdogclubmilano\.it\/evento\/[\w-]+\/?$/,
   // The date is in the address too, e.g. ".../il-padre-xxl-blackout-2026-12-05".
   /^https:\/\/www\.mainclub\.it\/eventi\/[\w-]+$/,
+  // No schema.org data: the date is in the guest list link (see eventDaysOf).
+  /^https:\/\/www\.thebeachmilano\.it\/event\/[\w-]+$/,
 ];
-/** Hot Dog alone links over 20 pages. */
+/** The Beach's guest list link, e.g. "booking?action=guest&date=2026-12-06&nid=5283". */
+const BEACH_GUEST_LIST =
+  /^https:\/\/www\.thebeachmilano\.it\/booking\?action=guest&date=(\d{4}-\d{2}-\d{2})/;
+
+/**
+ * Days of a listed event page: its schema.org dates, or for The Beach the date of the
+ * first guest list link (the page's own; later ones may belong to related events).
+ */
+function eventDaysOf(page: { url: string; text: string; eventDays: string[] }) {
+  if (
+    page.eventDays.length > 0 ||
+    new URL(page.url).hostname !== "www.thebeachmilano.it"
+  )
+    return page.eventDays;
+  const day = urlsIn(page.text)
+    .map((url) => BEACH_GUEST_LIST.exec(url)?.[1])
+    .find((found) => found !== undefined);
+  return day ? [day] : [];
+}
+/** Per listing, so a long one can't crowd out the next. Hot Dog alone links over 20. */
 const MAX_LISTED_PAGES = 30;
+/** In all: the pages are read at the same time, and a site may block a burst. */
+const MAX_LISTED_TOTAL = 60;
 
 /** Event pages linked from the known pages, skipping those dated outside the window. */
 export function listedEventUrls(
@@ -80,19 +103,27 @@ export function listedEventUrls(
   window: TimeWindow,
 ): string[] {
   const seen = new Set(pages.map((page) => sameUrl(page.url)));
-  const urls = pages
-    .filter((page) => page.opened)
-    .flatMap((page) => urlsIn(page.text))
-    .filter((url) => {
-      const dated = /(\d{4}-\d{2}-\d{2})\/?$/.exec(url)?.[1];
-      const isNew =
-        EVENT_LINKS.some((pattern) => pattern.test(url)) &&
-        !seen.has(sameUrl(url)) &&
-        (!dated || (dated >= window.startDate && dated <= window.endDate));
+  const isEvent = (url: string) => {
+    const dated = /(\d{4}-\d{2}-\d{2})\/?$/.exec(url)?.[1];
+    return (
+      EVENT_LINKS.some((pattern) => pattern.test(url)) &&
+      (!dated || (dated >= window.startDate && dated <= window.endDate))
+    );
+  };
+  const urls: string[] = [];
+  for (const page of pages.filter((item) => item.opened)) {
+    let fromPage = 0;
+    for (const url of urlsIn(page.text)) {
+      if (fromPage === MAX_LISTED_PAGES || urls.length === MAX_LISTED_TOTAL)
+        break;
+      // Only links actually followed are marked: a link cut here can come from another page.
+      if (!isEvent(url) || seen.has(sameUrl(url))) continue;
       seen.add(sameUrl(url));
-      return isNew;
-    });
-  return urls.slice(0, MAX_LISTED_PAGES);
+      urls.push(url);
+      fromPage++;
+    }
+  }
+  return urls;
 }
 
 /**

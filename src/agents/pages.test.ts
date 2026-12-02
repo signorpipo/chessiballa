@@ -298,6 +298,45 @@ test("listedEventUrls follows a long listing", () => {
   assert.equal(listedEventUrls([listing], TUESDAY_WINDOW).length, 25);
 });
 
+test("listedEventUrls doesn't let a long listing crowd out the next one", () => {
+  const links = Array.from(
+    { length: 40 },
+    (_, i) => `(https://www.hotdogclubmilano.it/evento/e${i}/)`,
+  );
+  const hotDog = page(links.join(" "), { url: "https://a.it/" });
+  const mainClub = page(
+    "(https://www.mainclub.it/eventi/il-padre-2026-12-05)",
+    {
+      url: "https://b.it/",
+    },
+  );
+  assert.ok(
+    listedEventUrls([hotDog, mainClub], TUESDAY_WINDOW).includes(
+      "https://www.mainclub.it/eventi/il-padre-2026-12-05",
+    ),
+  );
+});
+
+const hotDogLinks = (from: number, count: number) =>
+  Array.from(
+    { length: count },
+    (_, i) => `(https://www.hotdogclubmilano.it/evento/e${from + i}/)`,
+  ).join(" ");
+
+test("listedEventUrls still follows a link cut from one listing if another has it", () => {
+  const long = page(hotDogLinks(0, 31), { url: "https://a.it/" });
+  const other = page(hotDogLinks(30, 1), { url: "https://b.it/" });
+  const urls = listedEventUrls([long, other], TUESDAY_WINDOW);
+  assert.ok(urls.includes("https://www.hotdogclubmilano.it/evento/e30/"));
+});
+
+test("listedEventUrls follows 60 pages at most in all", () => {
+  const listings = [0, 30, 60].map((from, i) =>
+    page(hotDogLinks(from, 30), { url: `https://l${i}.it/` }),
+  );
+  assert.equal(listedEventUrls(listings, TUESDAY_WINDOW).length, 60);
+});
+
 test("readEventPages doesn't open the images of pages already read", async () => {
   const requested = fakeNetwork(() => html("ciao"));
   const poster = "https://club.it/poster?v=1";
@@ -344,6 +383,33 @@ test("readKnownPages adds the listed event pages of this window", async () => {
     ],
   );
   assert.match(added[0]!.text, /Event data: Serata \| 2026-12-04 22:30/);
+});
+
+test("readKnownPages dates The Beach's event pages by their guest list link", async () => {
+  const [first] = knownPageUrls();
+  const beach = "https://www.thebeachmilano.it/event/";
+  const link = (date: string) =>
+    `<a href="https://www.thebeachmilano.it/booking?action=guest&amp;date=${date}&amp;nid=1">GUESTLIST</a>`;
+  const guestList = (...dates: string[]) =>
+    html(`<title>Party</title>${dates.map(link).join("")}`);
+  fakeNetwork((url) => {
+    if (url === first)
+      return html(
+        ["sunday-party-57", "next-sunday-58", "related-59", "no-list-60"]
+          .map((path) => `<a href="${beach}${path}">x</a>`)
+          .join(""),
+      );
+    if (url.endsWith("-57")) return guestList("2026-12-06");
+    if (url.endsWith("-58")) return guestList("2026-12-13");
+    // Only the page's own guest list counts, not those of related events.
+    if (url.endsWith("-59")) return guestList("2026-12-13", "2026-12-06");
+    return html("<title>Capodanno</title><p>biglietti</p>");
+  });
+  const pages = await readKnownPages(quiet, TUESDAY_WINDOW);
+  assert.deepEqual(
+    pages.filter((item) => item.eventPage).map(({ url }) => url),
+    [`${beach}sunday-party-57`],
+  );
 });
 
 const named = (...urls: string[]) =>
