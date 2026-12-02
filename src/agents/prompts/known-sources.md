@@ -60,7 +60,8 @@ Bar, Lecco Milano, Sui Generis, Red Cafè, LOLA, Pop, NoLoSo, Don't Tell Mama, E
 
 The Original / Enjoy Together (themed nights at Hot Dog and Depot), Company Club (bear
 events), Il Padre XXL, COX, Queer Events Milano (RebelNight, SuperQueens, Queer House),
-Toilet Club (specials at Black Hole, Base Milano). Search for their names together with
+Toilet Club (specials at Black Hole, Base Milano), Hotparty Italy (cruising parties at
+Depot and Hot Dog: https://t.me/s/hotpartyItaly). Search for their names together with
 "Milano" and the month.
 
 ## Mainstream venues that sometimes host queer nights

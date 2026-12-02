@@ -3,6 +3,7 @@ import { afterEach, mock, test } from "node:test";
 import {
   describePages,
   knownPageUrls,
+  listedEventUrls,
   pageText,
   readEventPages,
   readKnownPages,
@@ -14,6 +15,7 @@ import {
   page,
   redirect,
   restoreNetwork,
+  TUESDAY_WINDOW,
 } from "./test-helpers.js";
 
 afterEach(restoreNetwork);
@@ -68,6 +70,91 @@ test("pageText keeps schema.org events and no other data", () => {
   );
   assert.match(text, /Event data: .*Angels/);
   assert.doesNotMatch(text, /Altro/);
+});
+
+const ldJson = (data: unknown) =>
+  `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+
+test("pageText sums up schema.org events in Milan time", () => {
+  const { text, eventDays, image } = pageText(
+    ldJson({
+      "@graph": [
+        { "@type": "WebPage", name: "Pagina" },
+        {
+          "@type": "Event",
+          name: "The Original &#232; qui",
+          startDate: "2026-12-04T22:30:00+01:00",
+          endDate: "2026-12-05T03:30:00+01:00",
+          location: { "@type": "NightClub", name: "Hot Dog Club" },
+          offers: [{ price: 500 }, { price: "15" }, { price: 0 }],
+          image: ["https://a.it/p.jpg"],
+          description: "Serata\n\n live",
+        },
+      ],
+    }) +
+      // Some sites write the time in UTC.
+      ldJson({
+        "@type": "MusicEvent",
+        name: "Il Padre",
+        startDate: "2026-12-05T22:00:00+00:00",
+      }),
+    "https://a.it/",
+  );
+  assert.equal(
+    text,
+    [
+      "Event data: The Original è qui | 2026-12-04 22:30 to 2026-12-05 03:30 (Milan time) | Hot Dog Club | from 15 € | Serata live",
+      "Event data: Il Padre | 2026-12-05 23:00 (Milan time)",
+    ].join("\n"),
+  );
+  assert.deepEqual(eventDays, ["2026-12-04", "2026-12-05"]);
+  // Two events: neither image is the page's.
+  assert.equal(image, null);
+});
+
+test("pageText keeps dates without a time zone as written, and broken data as it is", () => {
+  const { text, eventDays } = pageText(
+    ldJson({ "@type": "Event", name: "A", startDate: "2026-12-05T23:00" }) +
+      `<script type="application/ld+json">{"@type": "Event", "name": "B",</script>`,
+    "https://a.it/",
+  );
+  assert.match(text, /Event data: A \| 2026-12-05 23:00 \(Milan time\)/);
+  assert.match(text, /Event data: \{"@type": "Event", "name": "B",/);
+  assert.deepEqual(eventDays, ["2026-12-05"]);
+});
+
+test("pageText takes an event's image only when the page has one event", () => {
+  const event = (name: string) =>
+    ldJson({ "@type": "Event", name, image: `https://a.it/${name}.jpg` });
+  assert.equal(
+    pageText(event("a"), "https://a.it/").image,
+    "https://a.it/a.jpg",
+  );
+  const { text, image } = pageText(event("a") + event("b"), "https://a.it/");
+  assert.equal(image, null);
+  assert.doesNotMatch(text, /Image:/);
+});
+
+test("pageText cuts a description after decoding it, and gives the price's currency", () => {
+  const { text } = pageText(
+    ldJson({
+      "@type": "Event",
+      name: "A",
+      description: `${"x".repeat(296)}&#232;&#232;&#232;`,
+      offers: { price: 25, priceCurrency: "CHF" },
+    }),
+    "https://a.it/",
+  );
+  assert.ok(text.endsWith(`from 25 CHF | ${"x".repeat(296)}èèè`), text);
+});
+
+test("pageText prefers the shared image to the event's", () => {
+  const { image } = pageText(
+    '<meta property="og:image" content="https://a.it/og.jpg">' +
+      ldJson({ "@type": "Event", name: "A", image: "https://a.it/ev.jpg" }),
+    "https://a.it/",
+  );
+  assert.equal(image, "https://a.it/og.jpg");
 });
 
 for (const tag of [
@@ -172,11 +259,91 @@ test("readKnownPages goes on when a page fails", async () => {
   const errors: string[] = [];
   const pages = await readKnownPages((event) => {
     if (event.type === "tool_error") errors.push(event.target);
-  });
+  }, TUESDAY_WINDOW);
   assert.deepEqual(errors, [first]);
   assert.equal(pages.filter((item) => !item.opened).length, 1);
   // Known pages aren't about one event.
   assert.ok(pages.every((item) => !item.eventPage));
+});
+
+test("listedEventUrls follows event links of listings, once, within the window", () => {
+  const listing = page(
+    [
+      "https://www.hotdogclubmilano.it/evento/the-original/",
+      "https://www.hotdogclubmilano.it/evento/the-original/",
+      "https://www.hotdogclubmilano.it/eventi-serate/",
+      "https://www.mainclub.it/eventi/il-padre-2026-12-05",
+      "https://www.mainclub.it/eventi/trap-2026-12-11",
+      "https://a.it/evento/x/",
+    ]
+      .map((url) => `(${url})`)
+      .join(" "),
+    { url: "https://www.hotdogclubmilano.it/eventi-serate/" },
+  );
+  const closed = page("(https://www.mainclub.it/eventi/altro)", {
+    opened: false,
+  });
+  assert.deepEqual(listedEventUrls([listing, closed], TUESDAY_WINDOW), [
+    "https://www.hotdogclubmilano.it/evento/the-original/",
+    "https://www.mainclub.it/eventi/il-padre-2026-12-05",
+  ]);
+});
+
+test("listedEventUrls follows a long listing", () => {
+  const links = Array.from(
+    { length: 25 },
+    (_, i) => `(https://www.hotdogclubmilano.it/evento/e${i}/)`,
+  );
+  const listing = page(links.join(" "), { url: "https://a.it/" });
+  assert.equal(listedEventUrls([listing], TUESDAY_WINDOW).length, 25);
+});
+
+test("readEventPages doesn't open the images of pages already read", async () => {
+  const requested = fakeNetwork(() => html("ciao"));
+  const poster = "https://club.it/poster?v=1";
+  await readEventPages(
+    [named(poster, "https://club.it/serata")],
+    [page(`Event data: X\nImage: ${poster}`, { url: "https://club.it/x" })],
+    quiet,
+  );
+  assert.deepEqual(requested, ["https://club.it/serata"]);
+});
+
+test("readKnownPages adds the listed event pages of this window", async () => {
+  const [first] = knownPageUrls();
+  const event = (date: string) =>
+    html(
+      `<title>Serata</title>${ldJson({ "@type": "Event", name: "Serata", startDate: date })}`,
+    );
+  const requested = fakeNetwork((url) => {
+    if (url === first)
+      return html(
+        '<a href="https://www.hotdogclubmilano.it/evento/a/">a</a>' +
+          '<a href="https://www.hotdogclubmilano.it/evento/b/">b</a>' +
+          '<a href="https://www.hotdogclubmilano.it/evento/c/">c</a>',
+      );
+    if (url.endsWith("/a/")) return event("2026-12-04T22:30:00+01:00");
+    if (url.endsWith("/b/")) return event("2026-12-11T22:30:00+01:00");
+    return html("<p>niente</p>");
+  });
+  const pages = await readKnownPages(quiet, TUESDAY_WINDOW);
+  assert.ok(requested.includes("https://www.hotdogclubmilano.it/evento/b/"));
+  const added = pages.filter((item) => item.eventPage);
+  assert.deepEqual(
+    added.map(({ url, shownToResearcher, eventPage }) => ({
+      url,
+      shownToResearcher,
+      eventPage,
+    })),
+    [
+      {
+        url: "https://www.hotdogclubmilano.it/evento/a/",
+        shownToResearcher: true,
+        eventPage: { title: "Serata", image: null },
+      },
+    ],
+  );
+  assert.match(added[0]!.text, /Event data: Serata \| 2026-12-04 22:30/);
 });
 
 const named = (...urls: string[]) =>

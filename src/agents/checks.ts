@@ -21,6 +21,8 @@ export type ReadPage = {
     /** The image the page shows when shared (og:image). */
     image: string | null;
   };
+  /** An event page our code followed from a listing and gave to the Researcher. */
+  shownToResearcher?: boolean;
 };
 
 // --- Time window ---
@@ -332,7 +334,9 @@ export function checkFindings(
   // Only what the agents had in front of them: they can't claim pages read by our code.
   const opened = new Set(
     pages
-      .filter((page) => page.opened && !page.eventPage)
+      .filter(
+        (page) => page.opened && (!page.eventPage || page.shownToResearcher),
+      )
       .map((page) => sameUrl(page.url)),
   );
   const results = new Map<number, string[]>();
