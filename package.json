@@ -18,7 +18,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "pipeline": "tsx --env-file=.env src/agents/cli.ts"
+    "pipeline": "tsx --env-file=.env src/agents/cli.ts",
+    "runs": "tsx src/agents/runs-cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

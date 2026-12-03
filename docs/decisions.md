@@ -4,6 +4,27 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-02: Project skills and an ask rule for paid runs
+
+Looking back at the chats, three procedures kept coming back: real pipeline runs (estimate,
+ask, run, then "what did it cost, what changed?"), taking an issue to Done, and saving a
+session's decisions before closing it. They became skills in `.claude/skills/`
+(`pipeline-run`, `finish-issue`, `wrap-session`). A skill loads only when used, while
+`CLAUDE.md` sits in every request, so step-by-step procedures go in skills and rules stay
+here.
+
+- Comparing runs is mechanical, so a script does it (`npm run runs`) and the skill spends
+  tokens only on judging the new and missing nights.
+- "Ask before a paid run" was only a line in `CLAUDE.md`, which Claude can forget in a long
+  session. `ask` permission rules in `.claude/settings.json` make the app ask, even in auto
+  mode. Rules are per tool, so there is one set for Bash and one for PowerShell, covering
+  `npm run pipeline` and `tsx ... agents/cli.ts` (either slash). They match the command
+  text only: a command written some other way would slip past, so they are a safety net,
+  not a lock. The prompt shows no cost either, so the skill still gives the estimate.
+- Not made, for now: a `sources` skill (source work is mostly done until ELIA-22/23/24), a
+  brand-voice skill (waits for the tagline, ELIA-15, and the design direction, ELIA-14),
+  a UI-check skill (waits for ELIA-16).
+
 ## 2026-12-02: Model usage log
 
 The owner works on Opus 5.5 at medium effort and wants to learn when a cheaper model or a

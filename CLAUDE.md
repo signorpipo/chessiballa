@@ -162,7 +162,8 @@ docs/       decisions.md (why things are this way), model-usage-log.md
 runs/       saved pipeline runs (git-ignored: may hold scraped data)
 index.html  page entry for Vite
 public/     static files copied as-is (icons, fonts)
-.claude/    launch.json: the `dev` server for the built-in browser preview
+.claude/    launch.json (the `dev` preview), settings.json (permission rules),
+            skills/ (project skills, see Tools)
 ```
 
 To check a UI change, start the `dev` preview (port 5173) in the built-in browser and look
@@ -176,7 +177,13 @@ at it at phone width (375 px) first, then desktop.
   Researcher's and Reviewer's model (`--reviewer-model` the Reviewer's only), `-- --effort
 low` how much they think, `-- --resume runs/<file>.json` continues a failed run, and
   `--resume <file> --redo reviewer|formatter` runs a saved run again from that agent on
-  (cheap way to compare)
+  (cheap way to compare). Follow the `pipeline-run` skill. `ask` rules in
+  `.claude/settings.json` make the app ask too when the command (Bash or PowerShell)
+  starts the pipeline the usual ways; they match command text, so they are a safety net,
+  not a lock
+- `npm run runs` – free: one line per saved run (events, cost, time, models);
+  `-- latest` or `-- runs/<file>.json [--against <file>]` reports a run against an
+  earlier one (new, gone and relabelled nights)
 - `npm run build` – production build of the page (what Vercel runs)
 - `npm test` – all tests (free: fake Claude and fake network)
 - `npm run typecheck` – TypeScript check
@@ -205,7 +212,8 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   moves them to In Progress when work starts and to Done when it is merged, and comments
   on them with what changed. PR descriptions say `Fixes ELIA-<n>` so Linear links them.
 - **Done** means: tests written, the "Before merging" checks below passed, this file and
-  `docs/decisions.md` updated if a rule or decision changed, Linear issue closed.
+  `docs/decisions.md` updated if a rule or decision changed, Linear issue closed. The
+  `finish-issue` skill walks through it in order.
 - Git: Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`), small
   focused commits. **Always ask before committing**, even small changes, and commit only
   the files the task touched.
@@ -227,13 +235,18 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   notice with `privacy-policy`.
 - **Model usage check:** the owner works on Opus 5.5 medium and wants to
   learn when another model or effort would do. At the end of a long session (several tasks,
-  e.g. code + Linear + docs), remind the owner to run the `explain-usage` skill, then add one
+  e.g. code + Linear + docs), use the `wrap-session` skill: it saves the chat's decisions
+  and follow-ups, and reminds the owner to run the `explain-usage` skill, then add one
   row to `docs/model-usage-log.md` with what it showed. After about five rows, review the log
   and suggest whether to change the default (separate Sonnet sessions for docs and Linear,
   subagents on a cheaper model for heavy reading, or nothing).
 
 ## Tools available to Claude
 
+- **Project skills** (`.claude/skills/`, in the repo): `pipeline-run` (any paid pipeline
+  run, from estimate to report), `finish-issue` (from written code to Done),
+  `wrap-session` (end of a long session). They are public: nothing from
+  `CLAUDE.local.md` goes in them.
 - **Skills:** `claude-api` (read before writing any Claude API code; do not rely on
   memory), `ponytail` (keep changes minimal), `code-review-skill` (the review to use; not
   the other code-review skills), `security-review`, `run`.

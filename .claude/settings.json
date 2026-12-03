@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(npm run pipeline *)",
+      "Bash(*tsx*agents*cli.ts*)",
+      "PowerShell(npm run pipeline)",
+      "PowerShell(npm run pipeline *)",
+      "PowerShell(*tsx*agents*cli.ts*)"
+    ]
+  }
+}
