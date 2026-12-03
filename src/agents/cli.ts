@@ -21,6 +21,7 @@ import {
   type TranscriptStep,
 } from "./pipeline.js";
 import type { Usage } from "./run-agent.js";
+import { RUNS_DIR } from "./run-report.js";
 
 const startedAt = Date.now();
 const log: (ProgressEvent & { ms: number })[] = [];
@@ -111,8 +112,8 @@ function finish(usage: Usage, details: Record<string, unknown>): void {
       `cache read ${usage.cacheReadTokens}, out ${usage.outputTokens}) | ` +
       `${usage.webSearches} searches, ${usage.webFetches} fetches | ~$${usage.costUsd.toFixed(2)}`,
   );
-  mkdirSync("runs", { recursive: true });
-  const file = `runs/${new Date(startedAt).toISOString().replace(/[:.]/g, "-")}.json`;
+  mkdirSync(RUNS_DIR, { recursive: true });
+  const file = `${RUNS_DIR}/${new Date(startedAt).toISOString().replace(/[:.]/g, "-")}.json`;
   const run = { now, ...details, usage, seconds, log };
   writeFileSync(file, JSON.stringify(run, null, 2));
   console.error(`Saved ${file}\n`);
