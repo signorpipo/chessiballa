@@ -4,6 +4,40 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-03: CI, repo settings and a Prettier hook
+
+`npm run check` ran only when Claude remembered to. Now something runs it every time
+(ELIA-27).
+
+- **CI on GitHub Actions** (`.github/workflows/check.yml`): `npm run check` plus the
+  production build, on PRs and pushes to `main`. Free on public repos. Node comes from
+  `engines` in `package.json`, so CI and Vercel use the same major. CI reports, it does
+  not gate deploys: a push to `main` reaches Vercel even when CI is red.
+- **Ruleset on `main`** with one rule: the `check` status, pinned to the GitHub Actions
+  app so no other app can satisfy it. The repo admin (the owner) can bypass it, otherwise
+  every docs tweak would need a PR; so it is a brake on merging a red PR, not a lock.
+  Rules against force pushes and deleting `main` were dropped: with the bypass they
+  would never stop anyone.
+- **Dependabot alerts on, Dependabot PRs off:** two runtime dependencies do not justify a
+  stream of update PRs, but a known vulnerability on a public server should be visible.
+  Secret scanning and push protection were already on.
+- **Delete branches after merge**, so `elia-n-...` branches do not pile up.
+- **Prettier hook** (PostToolUse on Edit/Write, `.claude/hooks/format-file.ts`): saves the
+  "format check failed, run format, check again" round. Uses the Prettier API on the one
+  file rather than `npx prettier`, which is slower to start. Skips files outside the
+  project and those in `.gitignore` / `.prettierignore` (`runs/` stays untouched). The
+  script is TypeScript run by plain `node` (Node 24 strips types natively): no build step
+  and no `tsx` startup cost. That is why `tsconfig.json` allows `.ts` imports and sets
+  `erasableSyntaxOnly` (no `enum` or `namespace`, which `node` cannot strip). It uses
+  `import.meta.main`, so it needs Node 24.2 or later; `24.x` resolves to the latest 24 in
+  CI and on Vercel.
+- **Rejected: a hook that blocked commits mentioning the hidden debug switch.** It was
+  built, then dropped in review. Once ELIA-11 implements the switch, its name is in the
+  page code, which is public in the repo and in the browser; and it grants nothing a
+  private window or cleared site data does not, since the budget cap is the real
+  safety net. If a private way to force a real run is ever needed, it should be a secret
+  token checked by the server (an env var), so the repo has nothing to hide.
+
 ## 2026-12-02: Project skills and an ask rule for paid runs
 
 Looking back at the chats, three procedures kept coming back: real pipeline runs (estimate,
