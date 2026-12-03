@@ -39,7 +39,7 @@ to fix:
 - cookies, storage, logging, analytics or any third-party resource: update the privacy
   notice with `privacy-policy`.
 
-Run `npm run check` again after the fixes.
+After the fixes, the `verify` skill runs `npm run check` again before the commit.
 
 ## 5. Docs
 

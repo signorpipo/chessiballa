@@ -4,6 +4,57 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-03: What we took from other people's Claude Code setups
+
+A search of how others work with Claude Code, then a second pass against the official docs
+and this repo to drop whatever costs money or adds risk (ELIA-28).
+
+- **`verify` skill** (`.claude/skills/verify/`). Since v2.1.286, Claude Code tells Claude
+  to run a project skill named `verify` right before each commit, except for changes to
+  docs or tests. This only works while Claude may invoke the skill (no
+  `disable-model-invocation`) and `includeGitInstructions` is on. Ours runs
+  `npm run check`, about 25 s per commit, so `finish-issue` no longer repeats it after the
+  review fixes. It also replaces the bundled `/verify`, which builds and drives the app;
+  the `run` skill and the `dev` preview still cover that. Claude Code reads the skill when
+  a session starts, and the docs do not say whether the desktop app does this.
+- **`deny` rules for `Read(./.env)` and `Edit(./.env)`**, so the key cannot end up in a
+  transcript by accident. They cover Read, `@` mentions and `cat`-like Bash commands; on
+  Grep and Glob they are best-effort. There is no `.env.*` pattern, which would also block
+  `.env.example`. Node's `--env-file` opens the file itself, so the pipeline still gets
+  the key (tested).
+- **Vercel connector read-only by rule:** it has over 200 tools, including deleting
+  projects and editing env vars.
+- **CodeQL default setup** on the GitHub repo: free on public repos, Actions minutes
+  included. It matters most for the server, which takes requests from anyone. The ruleset
+  still requires only `check`, so alerts show in the Security tab without blocking a
+  merge.
+- **Evals** for prompt changes are filed as ELIA-29 and a weekly source check as ELIA-30,
+  with their costs and pitfalls.
+- **Dropped:**
+  - `REVIEW.md`: the local `/code-review` does not read it. Only the managed Code Review
+    on GitHub does, which needs a Team or Enterprise plan and is billed on top.
+  - Linear's coding agent: it runs on Linear AI credits or an API key, not on the Claude
+    subscription. The desktop app already does the same work.
+  - Cloud scheduled tasks: they run in auto mode with write access to every connector by
+    default, and an agent that reads arbitrary event sites with that access is open to
+    prompt injection.
+  - Batch API for the pipeline: it would save cents, and it needs extra code and waits up
+    to 24 hours.
+  - Path-scoped rules (`.claude/rules/` with `paths:`): they load only when Claude touches
+    matching files, not when a rule comes up in chat, and can drop out after `/compact`.
+    Product rules stay in `CLAUDE.md`.
+  - Explanatory output style (longer replies, overlaps the "Da sapere" line), the
+    `typescript-lsp` plugin (global install, `tsc` already runs in `npm run check`),
+    Context7, and the "You Should Know" mod (extra tokens, desktop support unclear).
+- **Later:** subagents on a cheaper model after five rows of the model usage log, as
+  planned. `/claude-api harness-audit` and `latency-optimize` once the CLI reaches 2.1.335
+  and 2.1.319; their proposals must be checked against this file, since dynamic filtering
+  and a second research round were dropped on purpose.
+- **Shared cache, if it comes:** a daily Vercel cron would pay for a run every day, about
+  $5–6 a month, even when nobody clicks. Cheaper: the first click of the day pays, the run
+  goes to Vercel Blob and later clicks replay it. On Hobby, Blob over quota is blocked for
+  30 days instead of billed, so the code must fall back to a real run when Blob fails.
+
 ## 2026-12-03: CI, repo settings and a Prettier hook
 
 `npm run check` ran only when Claude remembered to. Now something runs it every time

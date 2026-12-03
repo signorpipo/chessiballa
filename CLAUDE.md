@@ -190,13 +190,15 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 - `npm run typecheck` – TypeScript check
 - `npm run lint` – ESLint
 - `npm run format` / `npm run format:check` – Prettier
-- `npm run check` – typecheck, lint, format check and tests in one go (run before every
-  commit)
+- `npm run check` – typecheck, lint, format check and tests in one go (the `verify` skill
+  runs it before every commit)
 
 ## Secrets and cost safety
 
 - The Anthropic API key goes only in `.env` (git-ignored). `.env.example` lists the variables
   with no values. Never ask the user to paste the key in chat; they paste it into `.env`.
+  `deny` rules in `.claude/settings.json` stop Claude from reading or editing `.env`;
+  scripts that load it (`tsx --env-file=.env`) still work.
 - The key belongs to a dedicated Anthropic Console workspace with a spend limit
   and prepaid credit with auto-reload off.
 - The server enforces cost guards, configurable via env: total budget cap (computed from
@@ -230,7 +232,9 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   merge or PR.
 - **CI:** GitHub Actions runs `npm run check` and `npm run build` on every PR and push to
   `main`. A ruleset on `main` requires that check; the owner can bypass it, so small
-  changes still go straight to `main`. Merged branches are deleted on GitHub.
+  changes still go straight to `main`. Merged branches are deleted on GitHub. CodeQL
+  (GitHub's default setup) also scans every PR, push to `main` and once a week; its alerts
+  are in the Security tab and do not block merging.
 - Before merging: `npm run check` must pass (locally and in CI); use the `code-review-skill`
   skill (checks standards and the Linear issue's spec), and
   `security-review` for anything touching the server, secrets or user input. For UI changes
@@ -249,8 +253,9 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 
 - **Project skills** (`.claude/skills/`, in the repo): `pipeline-run` (any paid pipeline
   run, from estimate to report), `finish-issue` (from written code to Done),
-  `wrap-session` (end of a long session). They are public: nothing from
-  `CLAUDE.local.md` goes in them.
+  `wrap-session` (end of a long session), `verify` (`npm run check`; Claude Code runs it
+  by itself before each commit that is not only docs or tests). They are public: nothing
+  from `CLAUDE.local.md` goes in them.
 - **Project hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`, run with plain
   `node`): after every Edit/Write, Prettier formats the file. Hooks only see Claude's own
   tool calls, not the owner's terminal.
@@ -271,6 +276,8 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   their source instead of re-hosting them.
 - **MCP / CLI:** GitHub connector and `gh` CLI (logged in as `signorpipo`), Linear connector,
   Playwright and the built-in browser for checking the UI, Mobbin and Figma for references.
+  Vercel connector: read-only use (deployments, build and runtime logs, docs search); ask
+  before any other action, since it can also change env vars, domains and projects.
 
 ## Roadmap
 
@@ -287,4 +294,6 @@ Linear has the detailed status; this is the big picture.
 Besides the tagline and the extra sorts, marked "to be decided" where they belong:
 
 - Cache: keep only the per-browser replay, or also share one saved run on the server
-  (e.g. a JSON in Vercel Blob) so friends do not each pay for a run.
+  (e.g. a JSON in Vercel Blob) so friends do not each pay for a run. If shared, the first
+  click of the day should pay for the run, not a daily cron (see `docs/decisions.md`,
+  2026-12-03).
