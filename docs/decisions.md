@@ -4,6 +4,17 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-03: npm overrides for the dev server
+
+Dependabot flagged four alerts, all in dev-only dependencies. `npm audit fix` updated
+`cross-spawn`. The other three came from `@hono/vite-dev-server` 0.26.1 (the latest),
+which still asks for `@hono/node-server` 1.x and `minimatch` 9, with no patched release in
+those majors. `npm audit fix --force` would have downgraded the dev server to 0.25.0, so
+`overrides` in `package.json` give it `@hono/node-server` 2.x and `minimatch` 11 instead.
+The dev server only uses `getRequestListener`, `conninfo` and `minimatch()`, which work
+the same; checked with `npm run check`, the build and a click in the `dev` preview. Drop
+the overrides once a new `@hono/vite-dev-server` asks for those versions itself.
+
 ## 2026-12-03: What we took from other people's Claude Code setups
 
 A search of how others work with Claude Code, then a second pass against the official docs
