@@ -162,8 +162,9 @@ docs/       decisions.md (why things are this way), model-usage-log.md
 runs/       saved pipeline runs (git-ignored: may hold scraped data)
 index.html  page entry for Vite
 public/     static files copied as-is (icons, fonts)
-.claude/    launch.json (the `dev` preview), settings.json (permission rules),
-            skills/ (project skills, see Tools)
+.claude/    launch.json (the `dev` preview), settings.json (permission rules and hooks),
+            hooks/ (hook scripts, see Tools), skills/ (project skills, see Tools)
+.github/    workflows/check.yml (CI)
 ```
 
 To check a UI change, start the `dev` preview (port 5173) in the built-in browser and look
@@ -227,8 +228,11 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   from `main`, so commit what the new session needs first. Its brief says what to read
   (this file first) and what "done" looks like; its results reach `main` only through a
   merge or PR.
-- Before merging: `npm run check` must pass; use the `code-review-skill` skill (checks
-  standards and the Linear issue's spec), and
+- **CI:** GitHub Actions runs `npm run check` and `npm run build` on every PR and push to
+  `main`. A ruleset on `main` requires that check; the owner can bypass it, so small
+  changes still go straight to `main`. Merged branches are deleted on GitHub.
+- Before merging: `npm run check` must pass (locally and in CI); use the `code-review-skill`
+  skill (checks standards and the Linear issue's spec), and
   `security-review` for anything touching the server, secrets or user input. For UI changes
   also run `accessibility-engineering` (WCAG 2.2 AA). If a change adds cookies, storage,
   logging, analytics or any third-party resource (fonts, CDNs, embeds), update the privacy
@@ -247,6 +251,9 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   run, from estimate to report), `finish-issue` (from written code to Done),
   `wrap-session` (end of a long session). They are public: nothing from
   `CLAUDE.local.md` goes in them.
+- **Project hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`, run with plain
+  `node`): after every Edit/Write, Prettier formats the file. Hooks only see Claude's own
+  tool calls, not the owner's terminal.
 - **Skills:** `claude-api` (read before writing any Claude API code; do not rely on
   memory), `ponytail` (keep changes minimal), `code-review-skill` (the review to use; not
   the other code-review skills), `security-review`, `run`.

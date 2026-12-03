@@ -7,5 +7,19 @@
       "PowerShell(npm run pipeline *)",
       "PowerShell(*tsx*agents*cli.ts*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-file.ts\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }
