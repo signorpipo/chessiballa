@@ -39,7 +39,8 @@ to fix:
 - cookies, storage, logging, analytics or any third-party resource: update the privacy
   notice with `privacy-policy`.
 
-After the fixes, the `verify` skill runs `npm run check` again before the commit.
+Run `npm run check` again after the fixes. The `verify` skill skips its own run at commit
+time if nothing changed since.
 
 ## 5. Docs
 

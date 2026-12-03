@@ -13,8 +13,9 @@ and this repo to drop whatever costs money or adds risk (ELIA-28).
   to run a project skill named `verify` right before each commit, except for changes to
   docs or tests. This only works while Claude may invoke the skill (no
   `disable-model-invocation`) and `includeGitInstructions` is on. Ours runs
-  `npm run check`, about 25 s per commit, so `finish-issue` no longer repeats it after the
-  review fixes. It also replaces the bundled `/verify`, which builds and drives the app;
+  `npm run check`, about 25 s per commit, and skips it when a check in the same turn
+  already passed. Commits of only tests skip `verify`, yet they can break the typecheck or
+  lint, so the rule "run `npm run check` before every commit" stays. It also replaces the bundled `/verify`, which builds and drives the app;
   the `run` skill and the `dev` preview still cover that. Claude Code reads the skill when
   a session starts, and the docs do not say whether the desktop app does this.
 - **`deny` rules for `Read(./.env)` and `Edit(./.env)`**, so the key cannot end up in a

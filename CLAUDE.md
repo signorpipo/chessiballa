@@ -190,8 +190,8 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 - `npm run typecheck` – TypeScript check
 - `npm run lint` – ESLint
 - `npm run format` / `npm run format:check` – Prettier
-- `npm run check` – typecheck, lint, format check and tests in one go (the `verify` skill
-  runs it before every commit)
+- `npm run check` – typecheck, lint, format check and tests in one go (run before every
+  commit; the `verify` skill does it by itself, except for docs-only or tests-only commits)
 
 ## Secrets and cost safety
 
