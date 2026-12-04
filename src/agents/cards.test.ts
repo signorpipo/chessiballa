@@ -31,7 +31,7 @@ const fields = {
   date: "2026-12-04",
   start: "23:30",
   end: "05:00",
-  arco_card: "no",
+  card: "no",
   sources: "https://list.it/\nhttps://angels.it/",
   details: "biglietti: https://tickets.it/angels",
 };
@@ -56,13 +56,38 @@ test("buildCard takes the facts from the finding and the texts from the agent", 
   assert.equal(event.startsAt, "2026-12-04T23:30");
   assert.equal(event.endsAt, "2026-12-05T05:00");
   assert.equal(event.address, null);
-  assert.equal(event.needsArcoCard, false);
+  assert.equal(event.cardNeeded, false);
+  assert.equal(event.cardName, null);
   assert.equal(event.certainty, "confirmed");
   assert.equal(event.certaintyNote, "Annunciata.");
   assert.equal(event.description, "Bella serata.");
   assert.equal(event.openingHours, null);
   assert.deepEqual(event.details.djs, ["DJ X"]);
   assert.equal(event.details.notes, "Due sale.");
+});
+
+test("buildCard shows the card a night needs and how to get it", () => {
+  const { event } = build({ card: "tessera ARCI 2026" })!;
+  assert.equal(event.cardNeeded, true);
+  assert.equal(event.cardName, "ARCI");
+  assert.match(event.cardNote ?? "", /circolo/);
+});
+
+test("buildCard keeps a members-only night whose card is not named", () => {
+  const { event } = build({ card: "yes (riservato ai soci)" })!;
+  assert.equal(event.cardNeeded, true);
+  assert.equal(event.cardName, null);
+});
+
+test("buildCard reads an old run's arco_card as unknown", () => {
+  const old = Object.fromEntries(
+    Object.entries({ ...fields, arco_card: "yes" }).filter(
+      ([key]) => key !== "card",
+    ),
+  );
+  const { event } = buildCard(finding(old), text, TUESDAY_WINDOW, [])!;
+  assert.equal(event.cardNeeded, null);
+  assert.equal(event.cardName, null);
 });
 
 test("buildCard drops a ticket link the agents never reported", () => {

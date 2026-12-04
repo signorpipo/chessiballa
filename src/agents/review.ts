@@ -24,7 +24,8 @@ const FIELDS = [
   "start",
   "end",
   "price",
-  "arco_card",
+  "card",
+  "card_note",
   "evidence",
   "sources",
   "checked",
@@ -121,7 +122,7 @@ export function fieldsOf(block: string): Partial<Record<string, string>> {
   for (const key of ["name", "venue"])
     if (fields[key]) fields[key] = cleanName(fields[key]);
   // Keep the value when an agent adds a comment: "yes (bar)", "2026-12-05 (Saturday)".
-  for (const key of ["kind", "place", "arco_card", "evidence"])
+  for (const key of ["kind", "place", "evidence"])
     if (fields[key]) fields[key] = /^\w*/.exec(fields[key].toLowerCase())![0];
   const date = /\d{4}-\d{2}-\d{2}/.exec(fields.date ?? "");
   if (date) fields.date = date[0];

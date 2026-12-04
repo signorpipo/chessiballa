@@ -31,7 +31,7 @@ trust the first part where they differ and take missing details from the rest.
   "drag", "naked"), only if the block says so.
 - `dressCode`, `notes`: short Italian text or null. `notes` is for practical things:
   shuttle, cloakroom, free before a time. No phone numbers, emails or organisers' personal
-  names. Never mention sources or how the data was
+  names, and nothing about a membership card: the card shows it. Never mention sources or how the data was
   checked.
 
 ---

@@ -44,8 +44,12 @@ export type DanceEvent = {
   endsAt: string | null;
   /** Free text, e.g. "15 € con drink" or "gratis"; null if unknown. */
   price: string | null;
-  /** Entry needs an ARCO membership card; null if unknown. */
-  needsArcoCard: boolean | null;
+  /** Entry needs a membership card (members-only club); null if unknown. */
+  cardNeeded: boolean | null;
+  /** The card, e.g. "ARCO" or "ARCI"; null if unknown or the source only says "soci". */
+  cardName: string | null;
+  /** How to get the card, in Italian; null if unknown. */
+  cardNote: string | null;
   /** Short Italian description, at most ~200 characters. */
   description: string;
   /** Main image URL (https:// only), or null. */

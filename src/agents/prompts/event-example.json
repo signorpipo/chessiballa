@@ -12,7 +12,9 @@
       "startsAt": "2026-11-27T23:30",
       "endsAt": "2026-11-28T05:00",
       "price": "15-25 € con drink",
-      "needsArcoCard": false,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
       "description": "La serata queer del venerdì all'Amnesia: due piste tra pop, disco ed elettronica, con drag e club kid.",
       "imageUrl": null,
       "sourceUrl": "https://toiboy.it/",
@@ -41,7 +43,9 @@
       "startsAt": "2026-12-05T21:00",
       "endsAt": null,
       "price": null,
-      "needsArcoCard": true,
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "(from the table in src/agents/membership-cards.ts)",
       "description": "Serata cruising itinerante al Depot, con live show.",
       "imageUrl": null,
       "sourceUrl": "https://www.depotmilano.com/",
@@ -55,7 +59,7 @@
         "crowd": [],
         "music": [],
         "dressCode": "libero",
-        "notes": "Serve la tessera ARCO."
+        "notes": null
       }
     }
   ]
