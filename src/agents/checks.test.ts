@@ -215,6 +215,7 @@ const event = (links: Partial<DanceEvent>) =>
   ({
     sourceUrl: "https://a.it/ok",
     ticketUrl: null,
+    signupUrl: null,
     imageUrl: null,
     ...links,
   }) as DanceEvent;
@@ -238,6 +239,15 @@ test("dropBrokenLinks drops dead links and replaces a dead source", async () => 
   assert.equal(result.sourceUrl, "https://b.it/ok");
   assert.equal(result.ticketUrl, null);
   assert.equal(result.imageUrl, null);
+});
+
+test("dropBrokenLinks drops a dead sign-up link", async () => {
+  fakeNetwork(answer);
+  const result = await dropBrokenLinks(
+    event({ signupUrl: "https://a.it/gone" }),
+    [],
+  );
+  assert.equal(result.signupUrl, null);
 });
 
 test("dropBrokenLinks keeps links it can't judge", async () => {

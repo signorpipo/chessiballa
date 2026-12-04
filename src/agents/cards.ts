@@ -3,8 +3,10 @@
 
 import type { Certainty, DanceEvent, EventKind } from "../shared/event.js";
 import {
+  EVENT_LIST,
   findProof,
   ownImage,
+  ownPages,
   ownUrl,
   urlsIn,
   type ReadPage,
@@ -12,7 +14,20 @@ import {
 import { isDate, nightTimes } from "./dates.js";
 import { cardFields } from "./membership-cards.js";
 import { fieldsOf, type Finding } from "./review.js";
-import { midnightNote, plain, sameName, slug } from "./text.js";
+import {
+  signupFields,
+  signupFromPage,
+  venueSignup,
+  type SignupFields,
+} from "./signup.js";
+import {
+  hasContact,
+  midnightNote,
+  plain,
+  sameName,
+  slug,
+  withoutContacts,
+} from "./text.js";
 import type { TimeWindow } from "./time-window.js";
 import type { DatedEvent } from "./weekly-nights.js";
 
@@ -30,29 +45,6 @@ export type CardText = {
   dressCode: string | null;
   notes: string | null;
 };
-
-// Contacts on the organisers' pages are often private people's.
-const DATE = /\b[0-3]?\d[./-][01]?\d[./-]20\d{2}\b/g;
-const EMAIL = /\S+@\S+\.\w/;
-/** A foreign number ("+44 ..."), or an Italian one: mobiles start with 3, others with 0. */
-const PHONE =
-  /(?:\+|\b00)\d[\d .-]{7,}\d|(?<![\d:.,/-])(?:3\d{2}|0\d{1,3})(?:[ .-]?\d{2,8}){1,4}(?![\d:€/])/g;
-
-function hasContact(text: string): boolean {
-  const phones = text.replace(DATE, "").match(PHONE) ?? [];
-  return (
-    EMAIL.test(text) ||
-    phones.some((phone) => phone.replace(/\D/g, "").length >= 8)
-  );
-}
-
-/** The text without the sentences that hold a phone number or an email address. */
-function withoutContacts(text: string): string {
-  return text
-    .split(/(?<=[.;!?])\s+/)
-    .filter((sentence) => !hasContact(sentence))
-    .join(" ");
-}
 
 function safeList(items: string[] = []): string[] {
   return items.filter((item) => !hasContact(item));
@@ -73,10 +65,6 @@ const NO_PRICE =
 function knownPrice(price: string | null | undefined): string | null {
   return price && !hasContact(price) && !NO_PRICE.test(price) ? price : null;
 }
-
-/** Pages that list many events: not a link to this one's tickets. */
-const EVENT_LIST =
-  /^https:\/\/(www\.)?(ticketnation\.it\/\w+\/?$|xceed\.me\/\w+\/\w+\/(events|club\/)|patroc\.com|arco\.lgbt|gaytravel4u\.com|t\.me)/;
 
 const KINDS: string[] = ["dance", "cruising", "sauna", "bar"];
 const CERTAINTIES: string[] = ["confirmed", "recurring", "unverified"];
@@ -150,6 +138,28 @@ function reportedImage(field = ""): string | null {
   return /\p{L}/u.test(comment) ? null : (urlsIn(field)[0] ?? null);
 }
 
+/**
+ * The sign-up fields: what the event's own page says (read by code), else what the
+ * Researcher reported, else what is fixed for the venue.
+ */
+function signupOf(
+  finding: Finding,
+  pages: ReadPage[],
+  venue: string,
+): SignupFields {
+  const fields = fieldsOf(finding.block);
+  const fromPage = ownPages(finding, pages)
+    .map((page) => signupFromPage(page.text, page.url))
+    .find((found) => found !== null);
+  if (fromPage) return fromPage;
+  const reported = signupFields(
+    fields.signup,
+    fields.signup_url,
+    withoutContacts(fields.signup_note ?? ""),
+  );
+  return reported.signup ? reported : venueSignup(venue);
+}
+
 /** Card of one finding, or null if it has no name or no usable date. */
 export function buildCard(
   finding: Finding,
@@ -204,6 +214,7 @@ export function buildCard(
     endsAt: times.endsAt,
     price: knownPrice(text?.price),
     ...cardFields(fields.card, withoutContacts(fields.card_note ?? "")),
+    ...signupOf(finding, pages, venue),
     description:
       withoutContacts(text?.description ?? "") || `${name}, ${venue}.`,
     imageUrl: image,

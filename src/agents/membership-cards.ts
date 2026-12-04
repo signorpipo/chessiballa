@@ -6,9 +6,10 @@
 // AICS and ACSI publish no rules for single members, so they have no note.
 
 import type { DanceEvent } from "../shared/event.js";
-import { plain } from "./text.js";
+import { EMPTY_NOTE, plain, UNSURE_ANSWER } from "./text.js";
 
-export type KnownCardName = "ARCO" | "Arcigay" | "ARCI" | "AICS" | "ACSI";
+export type KnownCardName =
+  "ARCO" | "Arcigay" | "ARCI" | "AICS" | "ACSI" | "ARCA";
 
 type KnownCard = {
   name: KnownCardName;
@@ -40,6 +41,15 @@ const KNOWN_CARDS: KnownCard[] = [
   },
   { name: "AICS", aliases: ["aics"], note: null },
   { name: "ACSI", aliases: ["acsi"], note: null },
+  {
+    // One club, not a network: Arca Milano, Via Rimini 38 (Le Orrende). Not ARCO.
+    // zero.eu: "tessera Arca obbligatoria (vedi sito)"; Techno Airlines: applications online
+    // in advance, not at the door. The form (app.arcamilano.eu/onboarding) is linked from
+    // https://linktr.ee/arcamilano. Checked 2026-12-04 (ELIA-33).
+    name: "ARCA",
+    aliases: ["arca"],
+    note: "Si chiede online sul sito di Arca prima della serata: alla porta non si fa.",
+  },
 ];
 
 export type CardFields = Pick<
@@ -76,9 +86,6 @@ function fromTable(cards: KnownCard[], ownNote: string | null): CardFields {
 }
 
 // The Researcher's values, in plain lower case (see `plain`), English or Italian.
-/** Unknown, or a guess: "unknown (probably ARCO)", "ARCO?", "not stated". */
-const UNSURE =
-  /^\W*(?:(?:unknown|none|n\/a|n\.?\s?a|sconosciut\w*)\b|$)|\b(?:probabl\w*|probabil\w*|maybe|forse|unclear|depends|dipende|not (?:stated|mentioned|specified|clear)|non (?:specificat|indicat|chiar)\w*)\b|\?/;
 /** A source said entry is open to all. */
 const OPEN =
   /^\W*(?:no|nope|nessun[ao]?|not (?:needed|required)|non (?:serve|necessari\w*|richiest\w*)|open to (?:all|everyone)|aperto a tutti|free entry|ingresso libero)\b/;
@@ -87,8 +94,6 @@ const MEMBERS = /^\W*(?:yes|si|members?)\b/;
 /** Words that say "members only" without naming a card. */
 const MEMBERS_ONLY =
   /\b(?:soci|members?|riservat[oa]|only|solo|associativ[oa])\b/;
-/** A note that says nothing: "none", "none (nothing unusual)", "-". */
-const EMPTY_NOTE = /^\W*(?:(?:unknown|none|nessun[ao]?|n\/a)\b|$)/;
 
 /** The name after "tessera" ("tessera Komplex 2026"), or null. */
 function otherCardName(card: string): string | null {
@@ -107,7 +112,7 @@ function otherCardName(card: string): string | null {
  */
 export function cardFields(card = "", note = ""): CardFields {
   const text = plain(card);
-  if (UNSURE.test(text)) return UNKNOWN_CARD;
+  if (UNSURE_ANSWER.test(text)) return UNKNOWN_CARD;
   if (OPEN.test(text)) return OPEN_TO_ALL;
   const ownNote = EMPTY_NOTE.test(plain(note)) ? null : note.trim();
   const known = cardsIn(card);

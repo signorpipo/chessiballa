@@ -65,6 +65,13 @@ otherwise the next session cannot know them.
   table in `src/agents/membership-cards.ts`, checked on the official sites; the Researcher
   writes one only when the night's page says something unusual. "No" only when a source
   says entry is open to everyone: never guessed.
+- **Guest list / sign-up:** some nights need your name on a list or an online sign-up
+  first. Each card has `signup` (required / optional / no / unknown), `signupUrl` (the form
+  or list page, never a chat or social link) and `signupNote`. The code reads it from the
+  event's own page where it can (Hot Dog's "Per entrare" box) and keeps what is fixed per
+  venue in `src/agents/signup.ts`, `weekly-nights.ts` and `places.ts`; otherwise the
+  Researcher reports what the night's page says. "No" only when a source says there is no
+  list. A ticket bought ahead is not a sign-up: `ticketUrl` is for tickets only.
 - **Certainty label:** `confirmed` (announced for that date), `recurring` (usually on that
   day), `unverified` (weak evidence). Uncertain events are shown, never hidden
   (doubt about the date; a dance night with no sign that it is gay is dropped).
