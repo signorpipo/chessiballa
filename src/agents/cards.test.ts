@@ -90,6 +90,37 @@ test("buildCard reads an old run's arco_card as unknown", () => {
   assert.equal(event.cardName, null);
 });
 
+test("buildCard takes the list from the event's own page before the Researcher's word", () => {
+  // A home page is about the whole venue, so the event's own page needs a path.
+  const url = "https://angels.it/serata";
+  const own = page("Toilet Angels\nPer entrare\nNessuna lista\nDove", {
+    url,
+    eventPage: { title: "Toilet Angels", image: null },
+  });
+  const sources = `${fields.sources}\n${url}`;
+  const { event } = build({ signup: "required", sources }, text, [own])!;
+  assert.equal(event.signup, "no");
+  assert.equal(event.signupUrl, null);
+});
+
+test("buildCard uses the Researcher's sign-up when the page says nothing", () => {
+  const { event } = build({
+    signup: "optional",
+    signup_url: "https://angels.it/lista",
+    signup_note: "In lista sconto di 5 €. Info al 333 123 4567.",
+  })!;
+  assert.equal(event.signup, "optional");
+  assert.equal(event.signupUrl, "https://angels.it/lista");
+  assert.equal(event.signupNote, "In lista sconto di 5 €.");
+});
+
+test("buildCard falls back to the venue's fixed sign-up, else unknown", () => {
+  assert.equal(build()!.event.signup, null);
+  const { event } = build({ venue: "Main Club" })!;
+  assert.equal(event.signup, "optional");
+  assert.equal(event.signupUrl, "https://www.mainclub.it/");
+});
+
 test("buildCard drops a ticket link the agents never reported", () => {
   assert.equal(build()!.event.ticketUrl, "https://tickets.it/angels");
   const invented = { ...text, ticketUrl: "https://invented.it/" };

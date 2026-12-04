@@ -138,3 +138,10 @@ test("fixedCard turns the hand-written values into fields", () => {
   assert.deepEqual(fixedCard(false), OPEN_TO_ALL);
   assert.deepEqual(fixedCard("ARCO"), cardFields("ARCO"));
 });
+
+test("Arca's card is its own, with how to get it", () => {
+  const fields = cardFields("tessera Arca obbligatoria");
+  assert.equal(fields.cardName, "ARCA");
+  assert.match(fields.cardNote ?? "", /online/);
+  assert.equal(cardFields("ARCO").cardName, "ARCO");
+});

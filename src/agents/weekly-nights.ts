@@ -5,6 +5,7 @@
 import type { DanceEvent } from "../shared/event.js";
 import { addDays, isInWindow, nightTimes, weekdayOf } from "./dates.js";
 import { fixedCard, type KnownCardName } from "./membership-cards.js";
+import { UNKNOWN_SIGNUP, type SignupFields } from "./signup.js";
 import { midnightNote, slug } from "./text.js";
 import type { TimeWindow } from "./time-window.js";
 
@@ -20,6 +21,8 @@ type WeeklyNight = {
   price: string | null;
   /** The card needed to enter; false if open to all, null if we don't know. */
   card: KnownCardName | false | null;
+  /** Guest list or sign-up, only where a source says; unknown if left out. */
+  signup?: SignupFields;
   description: string;
   music: string[];
   dressCode?: string;
@@ -41,6 +44,14 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     end: "03:00",
     price: null,
     card: false,
+    // Instagram @alvarieta (the Thursday's organiser), 2026-12-04: "Accrediti in bio",
+    // and the bio links to the club's Linktree, where the form appears before the night.
+    signup: {
+      signup: "optional",
+      signupUrl: "https://linktr.ee/armanipriveclub",
+      signupNote:
+        "Gli accrediti si fanno online dal Linktree del club, di solito nei giorni prima della serata.",
+    },
     description:
       "Il giovedì dell'Armani/Privé è una serata mista ed elegante, per abitudine molto frequentata dai gay.",
     music: [],
@@ -118,6 +129,8 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     end: "05:00",
     price: "20 € con 1 drink",
     card: null,
+    // Instagram @rebelnight_milano, post for 21 Nov 2026: "NO liste".
+    signup: { signup: "no", signupUrl: null, signupNote: null },
     description:
       "Festa gay e lesbica su due sale: pop in una, reggaeton e hip hop nell'altra.",
     music: ["pop", "reggaeton", "hip hop"],
@@ -134,6 +147,14 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     end: "02:00",
     price: "gratis",
     card: false,
+    // The Beach's home page has a GUESTLIST button per Sunday; its form says staff confirm
+    // on WhatsApp. "Nessun obbligo di prenotazione" for the aperitivo.
+    signup: {
+      signup: "optional",
+      signupUrl: "https://www.thebeachmilano.it/",
+      signupNote:
+        "Ci si può mettere in lista dal sito (GUESTLIST della domenica); per l'aperitivo non serve prenotare.",
+    },
     description:
       "Domenica queer: aperitivo e poi festa con DJ set, drag e karaoke.",
     music: [],
@@ -170,6 +191,7 @@ export function weeklyNights(window: TimeWindow): DatedEvent[] {
         endsAt: times.endsAt,
         price: night.price,
         ...fixedCard(night.card),
+        ...(night.signup ?? UNKNOWN_SIGNUP),
         description: night.description,
         imageUrl: null,
         sourceUrl: night.sourceUrl,

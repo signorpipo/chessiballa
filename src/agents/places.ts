@@ -7,6 +7,7 @@
 
 import type { DanceEvent } from "../shared/event.js";
 import { fixedCard, type KnownCardName } from "./membership-cards.js";
+import { UNKNOWN_SIGNUP } from "./signup.js";
 import { slug } from "./text.js";
 
 type Place = Pick<
@@ -228,6 +229,8 @@ export function placeEvents(startsAt: string): DanceEvent[] {
     endsAt: null,
     price: place.price ?? null,
     ...fixedCard(place.card),
+    // Lists change night by night (Hot Dog, Depot): the dated events carry them.
+    ...UNKNOWN_SIGNUP,
     description: place.description,
     imageUrl: null,
     sourceUrl: place.sourceUrl,

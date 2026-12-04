@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { DanceEvent } from "../shared/event.js";
 import { UNKNOWN_CARD } from "./membership-cards.js";
+import { UNKNOWN_SIGNUP } from "./signup.js";
 import {
   diffEvents,
   formatList,
@@ -25,6 +26,7 @@ function event(name: string, fields: Partial<DanceEvent> = {}): DanceEvent {
     endsAt: null,
     price: null,
     ...UNKNOWN_CARD,
+    ...UNKNOWN_SIGNUP,
     description: "",
     imageUrl: null,
     sourceUrl: "https://a.it/",

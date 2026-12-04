@@ -192,7 +192,7 @@ function compareRanks(a: number[], b: number[]): number {
  * Pages about this event only: named in its block, with the event's name in their title.
  * Home pages and the known pages are about a whole venue or organiser, so they don't count.
  */
-function ownPages(finding: Finding, pages: ReadPage[]): ReadPage[] {
+export function ownPages(finding: Finding, pages: ReadPage[]): ReadPage[] {
   const { words } = nameWords(fieldsOf(finding.block).name ?? "");
   const urls = new Set(urlsIn(finding.block).map(sameUrl));
   return pages.filter(({ url, eventPage }) => {
@@ -220,11 +220,16 @@ export function ownUrl(finding: Finding, pages: ReadPage[]): string | null {
   return own.find((page) => findProof(finding, [page]))?.url ?? null;
 }
 
+/** Pages that list many events: not a link to this one's tickets. */
+export const EVENT_LIST =
+  /^https:\/\/(www\.)?(ticketnation\.it\/\w+\/?$|xceed\.me\/\w+\/\w+\/(events|club\/)|patroc\.com|arco\.lgbt|gaytravel4u\.com|t\.me)/;
+
 const MAX_OWN_LINKS = 2;
 /** A date this close to a link is about it (in characters). */
 const LINK_DATE_DISTANCE = 120;
-const NOT_A_PAGE =
-  /^https:\/\/([\w-]+\.)*(instagram|facebook|whatsapp|twitter|x|tiktok|youtube|spotify|google)\.com\/|^https:\/\/(www\.)?(t|wa|telegram)\.me\/|\.(jpe?g|png|webp|gif|avif|pdf)\b/i;
+/** Social, chat and map links, and files: not a page about an event. */
+export const NOT_A_PAGE =
+  /^https:\/\/([\w-]+\.)*(instagram|facebook|whatsapp|twitter|x|tiktok|youtube|spotify|google)\.com\/|^https:\/\/([\w-]+\.)*goo\.gl\/|^https:\/\/(www\.)?(t|wa|telegram)\.me\/|\.(jpe?g|png|webp|gif|avif|pdf)\b/i;
 
 /** Dates written in an address, as YYYY-MM-DD. */
 function datesInAddress(path: string): string[] {
@@ -441,11 +446,13 @@ export async function dropBrokenLinks(
 ): Promise<DanceEvent> {
   const isBroken = async (url: string | null, image = false) =>
     url !== null && (await linkState(url, image)) === "broken";
-  const [sourceBroken, ticketBroken, imageBroken] = await Promise.all([
-    isBroken(event.sourceUrl || null),
-    isBroken(event.ticketUrl),
-    isBroken(event.imageUrl, true),
-  ]);
+  const [sourceBroken, ticketBroken, signupBroken, imageBroken] =
+    await Promise.all([
+      isBroken(event.sourceUrl || null),
+      isBroken(event.ticketUrl),
+      isBroken(event.signupUrl),
+      isBroken(event.imageUrl, true),
+    ]);
   let sourceUrl = sourceBroken ? "" : event.sourceUrl;
   for (const url of sourceBroken ? otherSources : []) {
     if (url !== event.sourceUrl && !(await isBroken(url))) {
@@ -457,6 +464,7 @@ export async function dropBrokenLinks(
     ...event,
     sourceUrl,
     ticketUrl: ticketBroken ? null : event.ticketUrl,
+    signupUrl: signupBroken ? null : event.signupUrl,
     imageUrl: imageBroken ? null : event.imageUrl,
   };
 }

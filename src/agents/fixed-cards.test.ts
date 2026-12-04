@@ -115,3 +115,12 @@ test("fixed cards say which card they need and how to get it", () => {
     "ARCO",
   );
 });
+
+test("fixed cards carry a sign-up only where a source says so", () => {
+  const nights = weeklyNights(TUESDAY_WINDOW).map(({ event }) => event);
+  const named = (name: string) => nights.find((night) => night.name === name)!;
+  assert.equal(named("RebelNight").signup, "no");
+  assert.equal(named("Il Borgo delle Perse").signup, "optional");
+  assert.equal(named("Contatto").signup, null);
+  assert.ok(placeEvents("2026-12-01").every(({ signup }) => signup === null));
+});

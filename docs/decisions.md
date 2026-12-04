@@ -4,6 +4,34 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-04: Guest lists and online sign-ups
+
+Some nights only let you in if your name is on a list, and a few need an online sign-up
+days ahead. The owner's example was Armani/Privé's Thursday. Before this, it showed up only
+in free text, sometimes in the card note (ELIA-33).
+
+- **Same approach as the card.** Three fields (`signup`, `signupUrl`, `signupNote`),
+  `unknown` unless a source says otherwise, and `no` only when a page says there is no
+  list. `optional` covers the common case: a list exists, isn't said to be needed, and
+  often buys a drink or a lower price.
+- **Code first.** Hot Dog's event pages, which our code already reads, have a fixed "Per
+  entrare" box, so the code reads "Nessuna lista", "Lista obbligatoria" and "in lista"
+  lines itself. What is fixed per venue (Main Club's account, The Beach's Sunday guest
+  list, RebelNight's "NO liste", Armani's "accrediti") is written in code. The Researcher
+  fills the rest, and its answer is read with the same "any doubt is unknown" rule.
+- **No chat or social links.** WhatsApp and Telegram links are often a private person's
+  number, and Instagram needs a login; the note says how instead, and the link points to
+  the night's page.
+- **Instagram, once, by hand.** Many venues post the sign-up link only in their Instagram
+  bio for a day or two. The owner logged in a new account and we looked at about ten
+  profiles by hand (about 25 page views, read only). The pipeline still never reads
+  Instagram: automated reads break its terms and get accounts blocked, and Vercel's servers
+  are blocked faster than a home connection. What we learned went into code: the links
+  usually lead to a Linktree, which plain HTTP can read.
+- **Arca's card.** Le Orrende's venue, Arca, has its own card, requested online before the
+  night. It went into the card table, with its sources, though they are not Arca's own site
+  (the form there is JavaScript-only).
+
 ## 2026-12-04: Any membership card, with how to get it
 
 The cards used to say only whether a night needs an ARCO card. Many Milan venues are

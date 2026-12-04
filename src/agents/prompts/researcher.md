@@ -43,6 +43,15 @@ Arcigay, AICS, ACSI). Write `no` only when a source says entry is open to everyo
 otherwise `unknown`: don't guess ARCO because a place is a cruising club, or `no` because
 it is a disco. When the source names the card, write its name, not `members`.
 
+Some nights want your name on a list, or an online sign-up, before you go. Say so in
+`signup`. Look for "lista", "in lista", "lista obbligatoria", "iscriviti", "registrati",
+"accredito", "guest list", "prenotazione obbligatoria", "solo prevendita" or a Telegram
+channel you must be in. Write `required` only when the page says you can't get in without
+it, `optional` when a list exists but isn't said to be needed (it often gives a drink or a
+lower price), `no` only when the page says there is no list, and otherwise `unknown`.
+Don't guess from the kind of venue. A ticket you can buy ahead is not a sign-up; it goes in `details`, unless the page
+says there are no tickets at the door ("solo prevendita"): then `signup` is `required`.
+
 At a place, the night it holds every week is its normal programme, not a special, even when
 this week's post names it ("SA5 no dress code"): don't report it.
 
@@ -153,6 +162,10 @@ card: ARCO | ARCI | Arcigay | AICS | ACSI | tessera <name> | members | no | unkn
   says members only but names no card)
 card_note: in Italian, only what this night's page says that differs from the network's
   usual rules (e.g. "da chiedere online tre giorni prima"); otherwise none
+signup: required | optional | no | unknown
+signup_url: the page with the list's form or account, or none (not a chat or social link)
+signup_note: in Italian, how to get on the list and what it gives (e.g. "in lista due drink
+  inclusi"), with no phone numbers; otherwise none
 evidence: announced | usual | weak
 sources: one URL per line, best first; include the event's own page if there is one
 checked: which of those pages were read in this run (by you or given to you), or none

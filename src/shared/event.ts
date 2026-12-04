@@ -11,6 +11,13 @@ export type Certainty = "confirmed" | "recurring" | "unverified";
  */
 export type EventKind = "dance" | "cruising" | "sauna" | "bar";
 
+/**
+ * A guest list or online sign-up before the night: `required` if a source says you can't
+ * get in without it, `optional` if one exists but isn't said to be needed (it often buys a
+ * drink or a lower price), `no` if a source says there is no list.
+ */
+export type Signup = "required" | "optional" | "no";
+
 /** Extra information for the expanded card. */
 export type EventDetails = {
   /** More image URLs (https:// only). */
@@ -50,13 +57,19 @@ export type DanceEvent = {
   cardName: string | null;
   /** How to get the card, in Italian; null if unknown. */
   cardNote: string | null;
+  /** Guest list or online sign-up before the night; null if unknown (see `Signup`). */
+  signup: Signup | null;
+  /** The form, account or list page (https:// only), or null. */
+  signupUrl: string | null;
+  /** How to sign up, in Italian, e.g. "In lista due drink inclusi"; null if none. */
+  signupNote: string | null;
   /** Short Italian description, at most ~200 characters. */
   description: string;
   /** Main image URL (https:// only), or null. */
   imageUrl: string | null;
   /** Page that supports the certainty label; must start with https://. */
   sourceUrl: string;
-  /** Ticket or guest-list page, or null. */
+  /** Page that sells tickets, or null. A guest list goes in `signupUrl`. */
   ticketUrl: string | null;
   certainty: Certainty;
   /** One short Italian sentence explaining the certainty label. */
