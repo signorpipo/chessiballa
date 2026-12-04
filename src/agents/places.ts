@@ -13,8 +13,8 @@ type Place = Pick<
   DanceEvent,
   "name" | "kind" | "address" | "openingHours" | "description" | "sourceUrl"
 > & {
-  /** The card needed to enter; none if open to all. */
-  card?: KnownCardName;
+  /** The card needed to enter; false if open to all, null if we don't know. */
+  card: KnownCardName | false | null;
   price?: string;
   notes?: string;
   certainty?: DanceEvent["certainty"];
@@ -27,6 +27,7 @@ const PLACES: Place[] = [
     kind: "dance",
     address: "Via Sammartini 25, Milano",
     openingHours: "Mer, gio e dom 21:30-02, ven-sab 21:30-04",
+    card: false,
     price: "ven e sab ingresso gratis, drink e guardaroba 7 € prima delle 23",
     description:
       "Disco bar dove si balla: Sexy Bar il giovedì, DJ e go-go il venerdì, discobar il sabato.",
@@ -129,11 +130,13 @@ const PLACES: Place[] = [
     kind: "bar",
     address: "Via Lecco 6, Milano",
     openingHours: "Mar-gio 18-01:30, ven-sab 18-02, dom 18-01",
+    card: false,
     description: "Bar queer di via Lecco, buono per l'aperitivo.",
     sourceUrl: "https://www.instagram.com/monobarmilano/",
   },
   {
     name: "Lecco Milano",
+    card: false,
     kind: "bar",
     address: "Via Lecco 5, Milano",
     openingHours: "Mar-sab 17-02",
@@ -143,6 +146,7 @@ const PLACES: Place[] = [
   },
   {
     name: "Sui Generis",
+    card: false,
     kind: "bar",
     address: "Via Panfilo Castaldi 31, Milano",
     openingHours: "Tutti i giorni 17-02",
@@ -151,6 +155,7 @@ const PLACES: Place[] = [
   },
   {
     name: "Red Cafè",
+    card: false,
     kind: "bar",
     address: "Via Lecco 5, Milano",
     openingHours: "Tutti i giorni 17-02",
@@ -159,6 +164,7 @@ const PLACES: Place[] = [
   },
   {
     name: "LOLA",
+    card: false,
     kind: "bar",
     address: "Via Alessandro Tadino 6, Milano",
     openingHours: "Mer 18-01, gio 18-02, ven-sab 18-03, dom 17-01",
@@ -168,6 +174,7 @@ const PLACES: Place[] = [
   },
   {
     name: "Pop",
+    card: false,
     kind: "bar",
     address: "Via Alessandro Tadino 5, Milano",
     openingHours: "Mar-mer e dom 18-00, gio 18-00:30, ven-sab 18-02",
@@ -176,6 +183,7 @@ const PLACES: Place[] = [
   },
   {
     name: "NoLoSo",
+    card: false,
     kind: "bar",
     address: "Via Luigi Varanini 5, Milano",
     openingHours: "Dom-gio 17:30-01, ven-sab 17:30-02",
@@ -185,6 +193,7 @@ const PLACES: Place[] = [
   },
   {
     name: "Don't Tell Mama",
+    card: false,
     kind: "bar",
     address: "Via Pietro Crespi 10, Milano",
     openingHours: "Mer-gio 19-02, ven-sab 19-03, dom 19-01",
@@ -196,6 +205,7 @@ const PLACES: Place[] = [
     kind: "bar",
     address: "Piazzale Lavater, Milano",
     openingHours: null,
+    card: false,
     description: "Bar e ristorante queer con spettacoli drag.",
     sourceUrl: "https://www.euforiabar.it/",
     certainty: "unverified",
@@ -217,7 +227,7 @@ export function placeEvents(startsAt: string): DanceEvent[] {
     startsAt,
     endsAt: null,
     price: place.price ?? null,
-    ...fixedCard(place.card ?? false),
+    ...fixedCard(place.card),
     description: place.description,
     imageUrl: null,
     sourceUrl: place.sourceUrl,

@@ -53,6 +53,8 @@ export const UNKNOWN_CARD: CardFields = {
   cardNote: null,
 };
 
+export const OPEN_TO_ALL: CardFields = { ...UNKNOWN_CARD, cardNeeded: false };
+
 /** The table's cards named in a text, in table order. */
 function cardsIn(text: string): KnownCard[] {
   // " arci gay " for "Arci-Gay": words between spaces, so aliases match whole words.
@@ -64,49 +66,67 @@ function cardsIn(text: string): KnownCard[] {
   });
 }
 
-/** The table's card for a name as sources write it ("tessera ARCI 2026"), or null. */
-export function knownCard(name: string): KnownCard | null {
-  return cardsIn(name)[0] ?? null;
-}
-
-/** A value that says nothing, even with a comment: "unknown (probably ARCO)". */
-const NOTHING = /^\W*(?:(?:unknown|none|n\/a)\b|-|$)/i;
-const NO = /^\W*(no|not)\b/i;
-const YES = /^\W*yes\b\W*/i;
-/** Words that say "members only" without naming a card. */
-const MEMBERS_ONLY =
-  /\b(soci|members?|riservat[oa]|only|solo|associativ[oa])\b/i;
-/** Words around a card's name that are not the name. */
-const FILLER = /\b(tessera|card|membership)\b|\b20\d{2}\b|[()]/gi;
-
-/**
- * The card fields from the Researcher's `card` and `card_note` values: "no", "unknown",
- * "yes" (members only, no card named) or the card's name.
- */
-export function cardFields(card = "", note = ""): CardFields {
-  if (NOTHING.test(card)) return UNKNOWN_CARD;
-  if (NO.test(card)) return { ...UNKNOWN_CARD, cardNeeded: false };
-  const ownNote = NOTHING.test(note) ? null : note.trim();
-  const known = cardsIn(card);
-  if (known.length > 0)
-    return {
-      cardNeeded: true,
-      cardName: known.map(({ name }) => name).join(" o "),
-      // Two possible cards: no single note fits.
-      cardNote: ownNote ?? (known.length === 1 ? known[0]!.note : null),
-    };
-  // A name the source gave; "riservato ai soci" names no card.
-  const name = card.replace(YES, "").replace(FILLER, "").replace(/\s+/g, " ");
+/** One known card, or several that may apply ("ARCO o ARCI"): then no single note fits. */
+function fromTable(cards: KnownCard[], ownNote: string | null): CardFields {
   return {
     cardNeeded: true,
-    cardName: MEMBERS_ONLY.test(name) ? null : name.trim() || null,
-    cardNote: ownNote,
+    cardName: cards.map(({ name }) => name).join(" o "),
+    cardNote: ownNote ?? (cards.length === 1 ? cards[0]!.note : null),
   };
+}
+
+// The Researcher's values, in plain lower case (see `plain`), English or Italian.
+/** Unknown, or a guess: "unknown (probably ARCO)", "ARCO?", "not stated". */
+const UNSURE =
+  /^\W*(?:(?:unknown|none|n\/a|n\.?\s?a|sconosciut\w*)\b|$)|\b(?:probabl\w*|probabil\w*|maybe|forse|unclear|depends|dipende|not (?:stated|mentioned|specified|clear)|non (?:specificat|indicat|chiar)\w*)\b|\?/;
+/** A source said entry is open to all. */
+const OPEN =
+  /^\W*(?:no|nope|nessun[ao]?|not (?:needed|required)|non (?:serve|necessari\w*|richiest\w*)|open to (?:all|everyone)|aperto a tutti|free entry|ingresso libero)\b/;
+/** Members only, with or without a card's name. */
+const MEMBERS = /^\W*(?:yes|si|members?)\b/;
+/** Words that say "members only" without naming a card. */
+const MEMBERS_ONLY =
+  /\b(?:soci|members?|riservat[oa]|only|solo|associativ[oa])\b/;
+/** A note that says nothing: "none", "none (nothing unusual)", "-". */
+const EMPTY_NOTE = /^\W*(?:(?:unknown|none|nessun[ao]?|n\/a)\b|$)/;
+
+/** The name after "tessera" ("tessera Komplex 2026"), or null. */
+function otherCardName(card: string): string | null {
+  const name = (/\btessera\s+(.+)/i.exec(card)?.[1] ?? "")
+    .replace(/\b20\d{2}\b|[()[\]{}]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/[\s.,;:-]+$/, "")
+    .trim();
+  return name && !MEMBERS_ONLY.test(plain(name)) ? name : null;
+}
+
+/**
+ * The card fields from the Researcher's `card` and `card_note` values: a known card's
+ * name, "tessera <name>" for another card, "members" (no card named), "no" or "unknown".
+ * Anything else, or any doubt, is unknown: "no" and a card's name are never guessed.
+ */
+export function cardFields(card = "", note = ""): CardFields {
+  const text = plain(card);
+  if (UNSURE.test(text)) return UNKNOWN_CARD;
+  if (OPEN.test(text)) return OPEN_TO_ALL;
+  const ownNote = EMPTY_NOTE.test(plain(note)) ? null : note.trim();
+  const known = cardsIn(card);
+  if (known.length > 0) return fromTable(known, ownNote);
+  const other = otherCardName(card);
+  if (other) return { cardNeeded: true, cardName: other, cardNote: ownNote };
+  if (!MEMBERS.test(text) && !MEMBERS_ONLY.test(text)) return UNKNOWN_CARD;
+  // "members", and the note names the card: the note was only there to name it.
+  const inNote = cardsIn(ownNote ?? "");
+  if (inNote.length === 1) return fromTable(inNote, null);
+  return { cardNeeded: true, cardName: null, cardNote: ownNote };
 }
 
 /** Fields for the hand-written data: a card's name, false if open to all, null if unknown. */
 export function fixedCard(card: KnownCardName | false | null): CardFields {
   if (card === null) return UNKNOWN_CARD;
-  if (card === false) return { ...UNKNOWN_CARD, cardNeeded: false };
-  return cardFields(card);
+  if (card === false) return OPEN_TO_ALL;
+  return fromTable(
+    KNOWN_CARDS.filter(({ name }) => name === card),
+    null,
+  );
 }

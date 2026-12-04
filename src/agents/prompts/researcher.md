@@ -41,7 +41,7 @@ A place or a club may be open to members only. That is fine; say so in `card`. L
 words such as "tessera", "soci", "riservato ai soci" or a network's name (ARCO, ARCI,
 Arcigay, AICS, ACSI). Write `no` only when a source says entry is open to everyone, and
 otherwise `unknown`: don't guess ARCO because a place is a cruising club, or `no` because
-it is a disco.
+it is a disco. When the source names the card, write its name, not `members`.
 
 At a place, the night it holds every week is its normal programme, not a special, even when
 this week's post names it ("SA5 no dress code"): don't report it.
@@ -148,10 +148,11 @@ date: YYYY-MM-DD, the evening it belongs to; for a place, its first opening in t
 start: HH:MM; "HH:MM (usual)" if only the usual time is known; or unknown
 end: HH:MM or unknown
 price: as written on the source, or unknown
-card: the membership card needed to enter, as the source names it (ARCO, ARCI...); yes if
-  the source says members only but names no card; no; or unknown
-card_note: only if the event's own page says something unusual about the card (e.g. to
-  request it online days ahead); otherwise none
+card: ARCO | ARCI | Arcigay | AICS | ACSI | tessera <name> | members | no | unknown
+  (the card the source names; "tessera <name>" for another card; members if the source
+  says members only but names no card)
+card_note: in Italian, only what this night's page says that differs from the network's
+  usual rules (e.g. "da chiedere online tre giorni prima"); otherwise none
 evidence: announced | usual | weak
 sources: one URL per line, best first; include the event's own page if there is one
 checked: which of those pages were read in this run (by you or given to you), or none

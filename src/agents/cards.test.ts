@@ -79,6 +79,17 @@ test("buildCard keeps a members-only night whose card is not named", () => {
   assert.equal(event.cardName, null);
 });
 
+test("buildCard reads an old run's arco_card as unknown", () => {
+  const old = Object.fromEntries(
+    Object.entries({ ...fields, arco_card: "yes" }).filter(
+      ([key]) => key !== "card",
+    ),
+  );
+  const { event } = buildCard(finding(old), text, TUESDAY_WINDOW, [])!;
+  assert.equal(event.cardNeeded, null);
+  assert.equal(event.cardName, null);
+});
+
 test("buildCard drops a ticket link the agents never reported", () => {
   assert.equal(build()!.event.ticketUrl, "https://tickets.it/angels");
   const invented = { ...text, ticketUrl: "https://invented.it/" };

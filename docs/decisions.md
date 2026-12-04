@@ -14,9 +14,15 @@ requested ahead, so finding out at the door can mean not getting in (ELIA-31).
   "riservato ai soci", which is "needed, name unknown", not a guess.
 - **"No" only from a source.** Before, a disco with no word on cards became "no" and a
   cruising club "ARCO". Now the Researcher writes `no` only when a page says entry is open
-  to all, else `unknown`. The code reads the value the same careful way: "unknown
-  (probably ARCO)" stays unknown, and "riservato ai soci" or "members only" is "needed,
-  name unknown", never a card called "riservato ai".
+  to all, else `unknown`. The code reads the value the same careful way: anything it does not
+  recognise, or any doubt ("unknown (probably ARCO)", "not stated", "ARCO?"), is
+  unknown; "riservato ai soci" is "needed, name unknown", never a card called "riservato
+  ai". English and Italian answers both count.
+- **The first paid run (2026-12-04) wrote `card: yes` and put ARCO in an English note.**
+  The format offered `yes` as the only literal value, so the model took it. Now the
+  format lists the card names, `tessera <name>` and `members`; `card_note` must be in
+  Italian, since it goes to the page without the Formatter; and if `card` names no card
+  but the note does, the code takes the name from the note.
 - **The note comes from code.** The same note on every ARCO card would cost output tokens
   each run, and a model could get it wrong. `membership-cards.ts` maps the spellings
   ("Arci", "tessera ARCI 2026") onto a table; the Researcher's `card_note` only carries
