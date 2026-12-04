@@ -4,6 +4,7 @@
 
 import type { DanceEvent } from "../shared/event.js";
 import { addDays, isInWindow, nightTimes, weekdayOf } from "./dates.js";
+import { fixedCard, type KnownCardName } from "./membership-cards.js";
 import { midnightNote, slug } from "./text.js";
 import type { TimeWindow } from "./time-window.js";
 
@@ -17,8 +18,8 @@ type WeeklyNight = {
   start: string;
   end: string | null;
   price: string | null;
-  /** Null if we don't know. */
-  arco: boolean | null;
+  /** The card needed to enter; false if open to all, null if we don't know. */
+  card: KnownCardName | false | null;
   description: string;
   music: string[];
   dressCode?: string;
@@ -39,7 +40,7 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     start: "23:30",
     end: "03:00",
     price: null,
-    arco: false,
+    card: false,
     description:
       "Il giovedì dell'Armani/Privé è una serata mista ed elegante, per abitudine molto frequentata dai gay.",
     music: [],
@@ -70,7 +71,7 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     start: "23:00",
     end: null,
     price: null,
-    arco: true,
+    card: "ARCO",
     description: "Discoteca gay di Sesto: serate a tema, pop e drag.",
     music: ["pop"],
     sourceUrl: "https://www.arco.lgbt/en/club/one-way/",
@@ -85,7 +86,7 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     start: "23:55",
     end: "09:00",
     price: null,
-    arco: true,
+    card: "ARCO",
     description: "Afterhour gay fino alle nove di domenica mattina.",
     music: ["tech house", "house"],
     sourceUrl: "https://www.botoxmatinee.com/",
@@ -100,7 +101,7 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     start: "23:30",
     end: "05:00",
     price: "circa 15 € più tessera",
-    arco: true,
+    card: "ARCO",
     description: "Storico club gay di corso Sempione, riservato ai soci.",
     music: [],
     notes: "Il programma è solo su Instagram: @contatto.club.",
@@ -116,7 +117,7 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     start: "00:00",
     end: "05:00",
     price: "20 € con 1 drink",
-    arco: null,
+    card: null,
     description:
       "Festa gay e lesbica su due sale: pop in una, reggaeton e hip hop nell'altra.",
     music: ["pop", "reggaeton", "hip hop"],
@@ -132,7 +133,7 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     start: "19:30",
     end: "02:00",
     price: "gratis",
-    arco: false,
+    card: false,
     description:
       "Domenica queer: aperitivo e poi festa con DJ set, drag e karaoke.",
     music: [],
@@ -168,7 +169,7 @@ export function weeklyNights(window: TimeWindow): DatedEvent[] {
         startsAt: times.startsAt,
         endsAt: times.endsAt,
         price: night.price,
-        needsArcoCard: night.arco,
+        ...fixedCard(night.card),
         description: night.description,
         imageUrl: null,
         sourceUrl: night.sourceUrl,

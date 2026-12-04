@@ -59,6 +59,12 @@ otherwise the next session cannot know them.
 - **Event data:** name, venue, town, day and start time, price, one image if found, short
   Italian description, source link. Expanded view: more images, DJs, vibe tags (crowd,
   music, dress code) and other details. Everything is collected in the same run.
+- **Membership card:** many venues are members-only circoli (ARCO, ARCI, Arcigay, AICS,
+  ACSI). Each card has `cardNeeded` (yes / no / unknown), `cardName` (null when the page
+  only says "riservato ai soci") and `cardNote` (how to get it). The note comes from the
+  table in `src/agents/membership-cards.ts`, checked on the official sites; the Researcher
+  writes one only when the night's page says something unusual. "No" only when a source
+  says entry is open to everyone: never guessed.
 - **Certainty label:** `confirmed` (announced for that date), `recurring` (usually on that
   day), `unverified` (weak evidence). Uncertain events are shown, never hidden
   (doubt about the date; a dance night with no sign that it is gay is dropped).

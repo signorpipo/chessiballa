@@ -6,13 +6,15 @@
 // Where they disagree, the venue or ARCO comes first.
 
 import type { DanceEvent } from "../shared/event.js";
+import { fixedCard, type KnownCardName } from "./membership-cards.js";
 import { slug } from "./text.js";
 
 type Place = Pick<
   DanceEvent,
   "name" | "kind" | "address" | "openingHours" | "description" | "sourceUrl"
 > & {
-  arco?: boolean;
+  /** The card needed to enter; none if open to all. */
+  card?: KnownCardName;
   price?: string;
   notes?: string;
   certainty?: DanceEvent["certainty"];
@@ -36,7 +38,7 @@ const PLACES: Place[] = [
     kind: "cruising",
     address: "Via Oropa 3, Milano",
     openingHours: "Mar-mer 21-02, gio-sab 21-04",
-    arco: true,
+    card: "ARCO",
     description:
       "Cruising club con una serata diversa ogni giorno, dal Labyrinth Mask al Naked & Underwear.",
     notes:
@@ -48,7 +50,7 @@ const PLACES: Place[] = [
     kind: "cruising",
     address: "Via dei Valtorta 19, Milano",
     openingHours: "Mar 21-02, gio 22-02, ven-sab 22-04, dom 15-21",
-    arco: true,
+    card: "ARCO",
     description: "Cruising club leather con serate a tema.",
     notes:
       "Martedì Senza Identità, giovedì aperto a tutti i generi, venerdì e sabato a tema, domenica pomeriggio naked.",
@@ -59,7 +61,7 @@ const PLACES: Place[] = [
     kind: "cruising",
     address: "Via Napo Torriani 12, Milano",
     openingHours: "Sempre aperto",
-    arco: true,
+    card: "ARCO",
     description: "Cruising club aperto giorno e notte, vicino alla Centrale.",
     sourceUrl: "https://www.arco.lgbt/en/club/mos/",
   },
@@ -68,7 +70,7 @@ const PLACES: Place[] = [
     kind: "cruising",
     address: "Via Calabria 5, Milano",
     openingHours: "Mar 22-02:30, gio-ven 22-02, sab 22-03",
-    arco: true,
+    card: "ARCO",
     description: "Cruising club con serate a tema.",
     notes:
       "Martedì Open Mind (bisex, tutti i generi), giovedì NoFace (solo uomini), venerdì naked o intimo (solo uomini), sabato a tema.",
@@ -79,7 +81,7 @@ const PLACES: Place[] = [
     kind: "bar",
     address: "Via Benadir 14, Milano",
     openingHours: "Gio 21-03, ven 21-05, sab 21-04, dom 19-02",
-    arco: true,
+    card: "ARCO",
     description: "Il bar degli orsi. Organizza serate bear anche altrove.",
     notes: "Per Google il sabato apre alle 21:30 e chiude alle 05.",
     sourceUrl: "https://www.arco.lgbt/en/club/company-milano/",
@@ -89,7 +91,7 @@ const PLACES: Place[] = [
     kind: "sauna",
     address: "Via Plezzo 16, Milano",
     openingHours: "Lun-ven 11-23, da sab alle 11 no-stop fino a dom alle 23",
-    arco: true,
+    card: "ARCO",
     description:
       "Sauna aperta tutti i giorni dell'anno, no-stop nel weekend. Il venerdì c'è la Spa Lounge.",
     sourceUrl: "https://www.arco.lgbt/en/club/royal-hammam/",
@@ -99,7 +101,7 @@ const PLACES: Place[] = [
     kind: "sauna",
     address: "Via Oropa 3, Milano",
     openingHours: "Lun-sab 13-21, dom 12-21",
-    arco: true,
+    card: "ARCO",
     description: "Sauna con area cruising.",
     notes: "Per Google chiude alle 20.",
     sourceUrl: "https://www.fenixsauna.it/",
@@ -109,7 +111,7 @@ const PLACES: Place[] = [
     kind: "sauna",
     address: "Via Schiaparelli 1, Milano",
     openingHours: "Tutti i giorni 12-24",
-    arco: true,
+    card: "ARCO",
     description: "Sauna aperta tutti i giorni fino a mezzanotte.",
     sourceUrl: "https://www.arco.lgbt/en/club/metro-sauna-milano/",
   },
@@ -118,7 +120,7 @@ const PLACES: Place[] = [
     kind: "sauna",
     address: "Via E. Breda 158, Milano",
     openingHours: "Tutti i giorni 13-21",
-    arco: true,
+    card: "ARCO",
     description: "Sauna aperta tutti i pomeriggi.",
     sourceUrl: "https://www.arco.lgbt/en/club/tblue-sauna/",
   },
@@ -215,7 +217,7 @@ export function placeEvents(startsAt: string): DanceEvent[] {
     startsAt,
     endsAt: null,
     price: place.price ?? null,
-    needsArcoCard: place.arco ?? false,
+    ...fixedCard(place.card ?? false),
     description: place.description,
     imageUrl: null,
     sourceUrl: place.sourceUrl,

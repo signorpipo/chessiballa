@@ -10,6 +10,7 @@ import {
   type ReadPage,
 } from "./checks.js";
 import { isDate, nightTimes } from "./dates.js";
+import { cardFields } from "./membership-cards.js";
 import { fieldsOf, type Finding } from "./review.js";
 import { midnightNote, plain, sameName, slug } from "./text.js";
 import type { TimeWindow } from "./time-window.js";
@@ -202,12 +203,7 @@ export function buildCard(
     startsAt: times.startsAt,
     endsAt: times.endsAt,
     price: knownPrice(text?.price),
-    needsArcoCard:
-      fields.arco_card === "yes"
-        ? true
-        : fields.arco_card === "no"
-          ? false
-          : null,
+    ...cardFields(fields.card, withoutContacts(fields.card_note ?? "")),
     description:
       withoutContacts(text?.description ?? "") || `${name}, ${venue}.`,
     imageUrl: image,

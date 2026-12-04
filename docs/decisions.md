@@ -4,6 +4,34 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-04: Any membership card, with how to get it
+
+The cards used to say only whether a night needs an ARCO card. Many Milan venues are
+members-only circoli on other networks (ARCI, Arcigay, AICS, ACSI), and some cards must be
+requested ahead, so finding out at the door can mean not getting in (ELIA-31).
+
+- **Three fields, not one.** `cardNeeded`, `cardName` and `cardNote`: pages often say only
+  "riservato ai soci", which is "needed, name unknown", not a guess.
+- **"No" only from a source.** Before, a disco with no word on cards became "no" and a
+  cruising club "ARCO". Now the Researcher writes `no` only when a page says entry is open
+  to all, else `unknown`. The code reads the value the same careful way: "unknown
+  (probably ARCO)" stays unknown, and "riservato ai soci" or "members only" is "needed,
+  name unknown", never a card called "riservato ai".
+- **The note comes from code.** The same note on every ARCO card would cost output tokens
+  each run, and a model could get it wrong. `membership-cards.ts` maps the spellings
+  ("Arci", "tessera ARCI 2026") onto a table; the Researcher's `card_note` only carries
+  what a night's own page says, and wins over the table.
+- **Checked on 2026-12-04, official sites only.** ARCO (arco.lgbt/en/cards and its
+  statute): issued on the spot at a club after a form and the fee, price set by the club,
+  AllClubs valid a year in all ARCO clubs. ARCI (arci.it/diventa-socio): asked to the
+  circolo's board, sometimes online but picked up at the circolo, no temporary cards,
+  valid 1 October to 30 September. Arcigay (arcigay.it/tesseramento): online or at a
+  branch, at least 10 € a year, valid 365 days, usually valid at ARCI circoli too. AICS
+  and ACSI publish no rules for single members, so they have a name but no note.
+- The hand-written places and weekly nights are all on ARCO's Milan list, or open to all;
+  none needs another card. Runs saved before this change come out as "unknown" on
+  `--resume`; no conversion.
+
 ## 2026-12-03: npm overrides for the dev server
 
 Dependabot flagged four alerts, all in dev-only dependencies. `npm audit fix` updated

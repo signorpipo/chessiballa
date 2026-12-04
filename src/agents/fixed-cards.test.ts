@@ -95,3 +95,23 @@ test("RebelNight is in the night between Saturday and Sunday", () => {
   assert.equal(night.certainty, "recurring");
   assert.match(night.details.notes!, /^Notte tra sabato e domenica\./);
 });
+
+test("fixed cards say which card they need and how to get it", () => {
+  const places = placeEvents("2026-12-01");
+  const hotDog = places.find(({ name }) => name === "Hot Dog Club")!;
+  assert.equal(hotDog.cardNeeded, true);
+  assert.equal(hotDog.cardName, "ARCO");
+  assert.ok(hotDog.cardNote);
+  const afterline = places.find(({ name }) => name === "Afterline")!;
+  assert.equal(afterline.cardNeeded, false);
+  assert.equal(afterline.cardName, null);
+  const nights = weeklyNights(TUESDAY_WINDOW).map(({ event }) => event);
+  assert.equal(
+    nights.find(({ name }) => name === "RebelNight")!.cardNeeded,
+    null,
+  );
+  assert.equal(
+    nights.find(({ name }) => name === "Contatto")!.cardName,
+    "ARCO",
+  );
+});
