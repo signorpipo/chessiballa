@@ -228,19 +228,23 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   the files the task touched.
   - Small, quick changes (docs, minor config or tooling tweaks): commit on `main`, after asking.
   - Features and larger changes: one branch per Linear issue (e.g. `elia-12-agent-pipeline`),
-    merged via PR.
+    merged via PR with a merge commit, not squash, so every commit stays in `main`'s
+    history. Then the branch can be deleted: its commits are not lost.
 - Do not push or open PRs unless the user asks. The GitHub repo is public:
   `signorpipo/chessiballa`.
 - **Parallel sessions:** side work (design explorations, checks with another model) runs
   in its own session, often in a worktree under `.claude/worktrees/`. A worktree starts
   from `main`, so commit what the new session needs first. Its brief says what to read
   (this file first) and what "done" looks like; its results reach `main` only through a
-  merge or PR.
+  merge or PR. A worktree has no `.env` or `runs/` (git-ignored): to run the pipeline on
+  its code, run `npx tsx --env-file=<main folder>/.env src/agents/cli.ts` inside it (Node
+  opens the key file, Claude never reads it), then copy the run file to the main `runs/`.
 - **CI:** GitHub Actions runs `npm run check` and `npm run build` on every PR and push to
   `main`. A ruleset on `main` requires that check; the owner can bypass it, so small
   changes still go straight to `main`. Merged branches are deleted on GitHub. CodeQL
   (GitHub's default setup) also scans every PR, push to `main` and once a week; its alerts
-  are in the Security tab and do not block merging.
+  are in the Security tab and do not block merging. The app's Auto-fix stays off: when
+  a PR's CI ends, tell the owner the result and decide together what to fix.
 - Before merging: `npm run check` must pass (locally and in CI); use the `code-review-skill`
   skill (checks standards and the Linear issue's spec), and
   `security-review` for anything touching the server, secrets or user input. For UI changes
