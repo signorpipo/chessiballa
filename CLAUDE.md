@@ -79,14 +79,25 @@ otherwise the next session cannot know them.
   followed) to be explored later. No filters in v1.
 - **Live progress:** stream the agents' real actions ("searching 'X'", "reading site Y",
   "discarding Z: drag show only").
-- **Per-browser replay cache:** each user's first click runs the real pipeline. Within 12
-  hours, further clicks replay the recorded progress and results with the same timing, in
-  the user's browser, without new API calls and with no visible difference. A hidden
-  debug switch forces a real run; its details live in `CLAUDE.local.md` (git-ignored) and
-  must never appear in public docs.
-- **Demo mode:** when the key is expired or the budget is spent, show a message, fake
-  progress and invented but plausible events (generated from a saved real run), clearly
-  labelled as examples.
+- **Shared weekly cache:** one saved run per week, shared by everyone, in Vercel Blob. The
+  week (cycle) starts on Thursday at 00:00 Rome time; the first click of a cycle pays for
+  the real run, later clicks replay it. The run searches from the click to the end of the
+  Sunday after the cycle (about 11 days from a Thursday); the page shows each visitor only
+  their time window and drops past events. Only completed runs are saved (zero events only
+  if enough pages were read). A `PIPELINE_VERSION` in the cache key, bumped by hand when
+  prompts or the event shape change, makes old runs unused. While a run is going, a marker
+  in Blob makes later clicks wait and watch its progress instead of paying again.
+- **Replay:** the saved progress log, sped up to 5-10 s in all, then the cards. Only the
+  first click of a cycle shows the real pace.
+- **Forcing a real run:** a hidden debug switch forces a real run even when the cache is
+  full and shows what the cache holds. Its details live in `CLAUDE.local.md`
+  (git-ignored) and must never appear in public docs. Forced runs still pass the cost
+  guards.
+- **Fallback:** when a run can't happen (error, guard tripped, Blob down), show the
+  previous cycle's run labelled as past (with past events kept), else a synthetic sample
+  run committed in the repo, labelled as an example: invented nights modelled on a real
+  run, no real venue, DJ or organiser names, no source links, our own flyer-style images.
+  The same sample is what `npm run dev` shows unless a real run is asked for.
 - **No results:** a playful Italian message (e.g. "mi sa che stasera resti a casa").
 - **Run limits:** keep runs short; a per-run token cap is tuned by testing.
 
@@ -135,8 +146,10 @@ the real cards are still to build.
 - Agents output **JSON, not HTML**. The frontend renders it with a fixed template and
   inserts values with `textContent` (no `innerHTML` with model output). Links must start
   with `https://`.
-- Stream progress to the page so the user sees the agents work; record it so the browser
-  can replay it.
+- Stream progress to the page so the user sees the agents work; record it (with timings)
+  in the shared cache so later visitors get a replay.
+- The cache in Blob holds only what could be public: progress log, events, cost. Raw pages
+  and transcripts stay in local `runs/` files.
 
 ## Stack and conventions
 
@@ -217,9 +230,9 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   and prepaid credit with auto-reload off.
 - The server enforces cost guards, configurable via env: total budget cap (computed from
   token usage in API responses), expiry date and a per-run token cap. When a guard trips,
-  the page switches to demo mode. Repeated clicks are absorbed by the per-browser replay
-  cache (see Product behaviour); since anyone can bypass it, the budget cap is the real
-  safety net.
+  the page shows the fallback (see Product behaviour). Repeated clicks are absorbed by the
+  shared weekly cache; if Blob fails (on Hobby it is blocked for 30 days when over quota)
+  every click could pay, so the budget cap is the real safety net.
 - The repo is public: never commit keys, tokens, `.env`, or personal data.
 
 ## Workflow
@@ -349,8 +362,11 @@ only where it makes a difference.
   link spreads on WhatsApp and Open Graph tags matter more than ranking).
 - **Compliance basics:** the site is about gay nights, so a visitor's data can reveal sexual
   orientation (a GDPR special category). No third-party trackers or analytics, self-host
-  fonts and scripts instead of loading them from Google or CDNs, and link event images from
-  their source instead of re-hosting them.
+  fonts and scripts instead of loading them from Google or CDNs. Event images are linked
+  from their source, never copied or proxied (copyright), and load only in the expanded
+  card or on tap (each one sends the visitor's IP to that site). Flyers and logos only:
+  never crowd photos or recognisable people, since being at a gay night can reveal
+  orientation. Reasons in `docs/decisions.md` (2026-12-05, shared cache).
 - **MCP / CLI:** GitHub connector and `gh` CLI (logged in as `signorpipo`), Linear connector,
   Playwright and the built-in browser for checking the UI, Mobbin and Figma for references.
   Vercel connector: read-only use (deployments, build and runtime logs, docs search); ask
@@ -364,7 +380,7 @@ Linear has the detailed status; this is the big picture.
 2. Setup: repo, tooling, this file (done)
 3. Agent pipeline runnable from the CLI (done: ELIA-8, ELIA-25; now tuning cost and results)
 4. Server + web UI (walking skeleton done: ELIA-20)
-5. Polish: replay cache, cost guards, demo mode, design (deploy already works)
+5. Polish: shared weekly cache, cost guards, fallback sample, design (deploy already works)
 6. Free models check (remind the owner when step 5 is nearly done): look up which
    providers offer free model APIs with daily, weekly or monthly quotas, and whether any
    is good enough for the Researcher or Reviewer. Weigh what a switch costs: our pipeline
@@ -373,9 +389,4 @@ Linear has the detailed status; this is the big picture.
 
 ## Open questions
 
-Besides the tagline and the extra sorts, marked "to be decided" where they belong:
-
-- Cache: keep only the per-browser replay, or also share one saved run on the server
-  (e.g. a JSON in Vercel Blob) so friends do not each pay for a run. If shared, the first
-  click of the day should pay for the run, not a daily cron (see `docs/decisions.md`,
-  2026-12-03).
+The tagline and the extra sorts, marked "to be decided" where they belong.

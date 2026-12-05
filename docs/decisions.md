@@ -4,6 +4,53 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-05: Shared weekly cache instead of the per-browser replay
+
+Discussed in a side session from 2026-12-02 to 2026-12-05. A run costs real money and the
+owner cannot afford many, so one saved run is shared by everyone for a week.
+
+- **A week, not a day or 12 hours.** Few new nights appear midweek, and cost matters more
+  than freshness. Nights announced after the run show up the next week; recurring ones
+  are usually there already.
+- **The cycle starts on Thursday.** A Friday reset was the first idea (weekend flyers come
+  out late in the week), but then Monday–Thursday visitors would see the coming weekend
+  from a run made 7-9 days earlier. With Thursday the weekend data are 1-3 days old.
+- **The run searches up to the Sunday after the cycle,** about 11 days from a Thursday,
+  because a visitor on Wednesday still wants that weekend. The page filters by each
+  visitor's window, so the product rule ("from now until Sunday") does not change. More
+  days may cost more per run: the token cap gets retuned after a real run.
+- **First click pays, no cron** (see 2026-12-03). A Blob marker stops simultaneous first
+  clicks from paying twice; it is best effort (two functions can both start), which is
+  fine at this scale. The most likely double click is when the link lands in a WhatsApp
+  group.
+- **Only completed runs are cached, and zero events only if enough pages were read:** a
+  run where most fetches failed would otherwise block the whole week with "resti a casa".
+- **`PIPELINE_VERSION` in the key:** a prompt change midweek would otherwise leave the old
+  run, and an old event shape would break the page.
+- **Replay sped up to 5-10 s.** Replaying the real 1-3 minutes on every visit gets tiring;
+  a few messages are enough to show the agents at work.
+- **Fallback with real past data, then a synthetic sample**, instead of the old "demo mode"
+  with invented events. The previous cycle is honest when labelled as past. The sample is
+  invented (not a real run) because the repo is public: no real venue, DJ or organiser
+  names, so nobody goes to a real place for a fake night.
+- **Blob holds only public data:** Blob files have public URLs, and raw pages are other
+  people's content. So `--redo reviewer` works only on local CLI runs.
+- **Image rules, from an informal legal check** (not legal advice):
+  - Event facts are not copyrighted; the database right (art. 102-bis L. 633/1941, CJEU
+    C-762/19) is a low risk for a few nights.
+  - Reading pages to extract data is covered by the text and data mining exception
+    (art. 70-quater, D.Lgs. 177/2021), unless a site opts out in machine-readable form.
+  - Copying or proxying flyers and photos is reproduction and needs permission; linking
+    to an image already public is generally lawful (CJEU Svensson, GS Media, VG
+    Bild-Kunst C-392/19).
+  - A recognisable person at a gay night can reveal sexual orientation (GDPR art. 9,
+    image rights arts. 96-97): that is the serious risk, so no crowd photos at all.
+  - A linked image sends the visitor's IP to a third party (cf. LG München I, January
+    2022, Google Fonts), so images load only on demand.
+  - The owner sees the app as a test for friends, so the real risk is low; the rules are
+    cheap to follow.
+- **A service worker** (open the page offline) was accepted as an edge case, last in line.
+
 ## 2026-12-05: Sonnet by default, Opus when a task needs it
 
 Until now every session ran on Opus 5.5 medium, including long stretches of discussion,
