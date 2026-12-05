@@ -52,8 +52,13 @@ export function App() {
         {status}
       </p>
 
-      {/* A new key per search resets the boundary, so a failed render can be retried. */}
-      <ErrorBoundary key={searchCount} fallback={<p>{ERROR_MESSAGE}</p>}>
+      {/* A new key per search resets the boundary, so a failed render can be retried.
+          The error goes to the status line, which screen readers announce. */}
+      <ErrorBoundary
+        key={searchCount}
+        fallback={null}
+        onError={() => setStatus(ERROR_MESSAGE)}
+      >
         <ul id="events">
           {/* The index makes the key unique even if two events share an id. */}
           {events.map((event, index) => (

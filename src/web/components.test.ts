@@ -50,6 +50,18 @@ describe("ErrorBoundary", () => {
     boundary.state = { failed: true };
     assert.equal(boundary.render(), "errore");
   });
+
+  it("reports the error so the status line can announce it", (t) => {
+    t.mock.method(console, "error", () => {});
+    let reported = 0;
+    const boundary = new ErrorBoundary({
+      fallback: null,
+      children: "schede",
+      onError: () => reported++,
+    });
+    boundary.componentDidCatch(new Error("bad card"));
+    assert.equal(reported, 1);
+  });
 });
 
 describe("App", () => {
