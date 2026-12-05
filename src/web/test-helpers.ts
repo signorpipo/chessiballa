@@ -24,6 +24,9 @@ export function sampleEvent(more: Partial<DanceEvent> = {}): DanceEvent {
     imageUrl: null,
     sourceUrl: "https://example.com/velluto",
     ticketUrl: null,
+    links: [],
+    lastEntry: null,
+    organizer: null,
     certainty: "confirmed",
     certaintyNote: "Annunciata sul sito.",
     details: {
