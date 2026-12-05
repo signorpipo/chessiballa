@@ -177,6 +177,7 @@ index.html  page entry for Vite
 public/     static files copied as-is (icons, fonts)
 .claude/    launch.json (the `dev` preview), settings.json (permission rules and hooks),
             hooks/ (hook scripts, see Tools), skills/ (project skills, see Tools)
+.githooks/  git hooks (pre-commit: Prettier check on staged files)
 .github/    workflows/check.yml (CI)
 ```
 
@@ -280,7 +281,12 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   from `CLAUDE.local.md` goes in them.
 - **Project hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`, run with plain
   `node`): after every Edit/Write, Prettier formats the file. Hooks only see Claude's own
-  tool calls, not the owner's terminal.
+  tool calls, not the owner's terminal, and skip files outside the session's folder (a
+  worktree session editing the main folder).
+- **Git pre-commit hook** (`.githooks/pre-commit`, enabled by `npm install` through the
+  `prepare` script): every commit, from any session or terminal, stops if a file being
+  committed is not Prettier-formatted (checked as it is on disk, so stage the formatted
+  version). The hook prints the fix; never skip it with `--no-verify`.
 - **Skills:** `claude-api` (read before writing any Claude API code; do not rely on
   memory), `ponytail` (keep changes minimal), `code-review-skill` (the review to use; not
   the other code-review skills), `security-review`, `run`.

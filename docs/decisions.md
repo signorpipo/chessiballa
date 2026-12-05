@@ -4,6 +4,22 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-05: Git pre-commit hook for formatting
+
+CI on `main` failed twice on `prettier --check` for `docs/model-usage-log.md`. A session
+working in a worktree wrote that file in the main folder after merging; the Claude Code
+format hook skips files outside the session's own folder, and `verify` does not run for
+docs-only commits, so nothing caught it before the push. That path is the normal end of
+a worktree session, so it would happen again. A git pre-commit hook covers every commit
+whoever makes it. It lives in `.githooks/` and `npm install` points `core.hooksPath` at
+it through the `prepare` script: no dependency such as husky. It checks only the files
+being committed (about a second). `prepare` also runs in CI's `npm ci` and on Vercel,
+where it is harmless; `|| exit 0` keeps the install working where there is no git
+folder. Without `node_modules` the hook stops with "run npm install" rather than letting
+the commit through. The script has no automated test: a test would need real git and
+npx, which our tests avoid; it was checked by hand (unformatted file blocked, formatted
+files and deletions pass).
+
 ## 2026-12-05: One yes for commit and push
 
 Claude used to ask "commit?", then "push?", and the owner answered yes each time. Every

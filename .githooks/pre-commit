@@ -1,0 +1,20 @@
+#!/bin/sh
+# Git pre-commit hook: stops the commit when a file being committed is not formatted with
+# Prettier, so `npm run format:check` cannot fail later in CI. It runs for every commit
+# (Claude in any worktree, or the owner's terminal). Enabled by `npm install` through the
+# "prepare" script, which sets core.hooksPath to this folder.
+# It checks the files as they are on disk, which is what was staged unless they changed since.
+
+# Nothing added, changed or renamed (e.g. only deletions): nothing to check.
+git diff --cached --quiet --diff-filter=ACMR && exit 0
+
+if ! npx --no-install prettier --version >/dev/null 2>&1; then
+  echo "pre-commit: Prettier not found. Run 'npm install' in this folder, then commit again." >&2
+  exit 1
+fi
+
+git diff --cached --name-only --diff-filter=ACMR -z |
+  xargs -0 npx --no-install prettier --check --ignore-unknown || {
+  echo "pre-commit: run 'npm run format', stage the result and commit again." >&2
+  exit 1
+}
