@@ -38,8 +38,10 @@ covers commit and push, unless something is off (see "One yes covers the whole s
 ## 4. Model usage (long sessions only)
 
 If the session covered several tasks (e.g. code + Linear + docs), remind the owner to run
-`explain-usage`, then add one row to `docs/model-usage-log.md` with what it showed. When
-the log has about five rows, read them together and suggest whether to change the default.
+`explain-usage`, then add one row to `docs/model-usage-log.md` with what it showed, which
+model did which part, and whether the switches proposed (see "Model choice" in
+`CLAUDE.md`) were right in hindsight. When the log has about five rows, read them
+together and suggest changes to the switch signals.
 
 ## 5. Close
 

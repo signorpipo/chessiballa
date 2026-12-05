@@ -264,13 +264,62 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   also run `accessibility-engineering` (WCAG 2.2 AA). If a change adds cookies, storage,
   logging, analytics or any third-party resource (fonts, CDNs, embeds), update the privacy
   notice with `privacy-policy`.
-- **Model usage check:** the owner works on Opus 5.5 medium and wants to
-  learn when another model or effort would do. At the end of a long session (several tasks,
+- **Model usage check:** the owner wants to learn when another model or effort would do
+  (rules in "Model choice" below). At the end of a long session (several tasks,
   e.g. code + Linear + docs), use the `wrap-session` skill: it saves the chat's decisions
   and follow-ups, and reminds the owner to run the `explain-usage` skill, then add one
-  row to `docs/model-usage-log.md` with what it showed. After about five rows, review the log
-  and suggest whether to change the default (separate Sonnet sessions for docs and Linear,
-  subagents on a cheaper model for heavy reading, or nothing).
+  row to `docs/model-usage-log.md` with what it showed, including which model did which
+  part and whether the switches proposed were right in hindsight. After about five rows,
+  review the log and suggest changes to the thresholds below.
+
+## Model choice
+
+Trial started 2026-12-05 (reasons in `docs/decisions.md`). The goal is to pay for Opus
+only where it makes a difference.
+
+- **Default: Sonnet, medium effort.** Sessions start on Sonnet. It covers discussion,
+  questions, Linear, docs, routine commits and PRs, small edits, `npm run check` and
+  reading run reports.
+- **Switch signals.** On Sonnet, before starting each request, check this list; one is
+  enough to propose Opus (on Opus there is nothing to check: never switch down
+  mid-feature):
+  1. a feature or change touching 3+ source files (tests not counted), or a new module;
+  2. pipeline logic or agent prompts (`prompts/`, `review.ts`, `checks.ts`, `pages.ts`):
+     mistakes there cost money on every run;
+  3. a choice that is hard to undo (shapes in `shared/`, caching, how streaming works);
+  4. security and cost: server, cost guards, user input, secrets;
+  5. design direction or complex animation on the real page (`hallmark`, `impeccable`);
+  6. a stubborn bug: the owner reports that a fix did not work, or a test fails for no
+     clear reason. Mid-task it fires after two failed tries at the same thing on Sonnet:
+     stop and propose the switch instead of insisting.
+- **Stays on Sonnet** even when it is code: edits to 1-2 files where the change is clear,
+  renames, one test, an entry in `weekly-nights.ts` or `places.ts`, lint and format fixes.
+- **How to propose.** One line before reading files or writing code: model, effort,
+  which signal, and "until the end of this feature". Saying nothing means the current
+  model is fine; do not comment on the model at every message. On the owner's yes,
+  change the session's model (or ask the owner to, from the model picker). Opus effort:
+  medium; high only for signals 3 and 6. Opus at low effort is not used: such a task fits
+  Sonnet.
+- **Switch early and stay.** Changing model drops the prompt cache: the next message
+  sends the whole chat again at full price. So switch at the start of a block of work,
+  never back down mid-feature. When a feature is merged and the owner moves to other
+  work, propose a new Sonnet session instead of going on in the Opus one.
+  `wrap-session` stays in the session it closes: it needs that context.
+- **Opus subagent instead of a switch.** When the chat stays light and only one piece is
+  hard and fits in a short brief (e.g. "rewrite this function in `checks.ts`, these are
+  the cases"), run it in an Opus subagent and review its diff, staying on Sonnet. If the
+  brief would have to retell half the chat, switch instead. Heavy reading (many files,
+  long web pages) can go to a cheaper subagent that returns only a summary.
+- **Closing a feature in a subagent.** After a long session, the mechanical part of
+  `finish-issue` (check, commit, push, PR, then merge, branch deletion and Linear) runs in
+  a Sonnet subagent with a short brief, so the big context is not resent on every tool
+  call. Judgement stays in the session: asking the owner, reviews, docs and decisions.
+  Not worth it for a short session or a single commit on `main`. Details in the skill.
+- **Subagent model and effort** (set them as written here, and tell the owner which):
+  Opus subagent: medium effort, high for signals 3 and 6. Closing subagent: Sonnet,
+  default effort. Heavy reading: Haiku or Sonnet, low effort.
+- **The owner decides.** "Passa a Opus" or "resta su Sonnet" beats these rules. A
+  declined proposal is not repeated for the same task, unless signal 6 fires.
 
 ## Tools available to Claude
 

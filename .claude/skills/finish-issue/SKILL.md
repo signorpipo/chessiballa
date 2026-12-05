@@ -11,6 +11,28 @@ commit, push and opening the PR) and once before step 7 (the yes covers merge, b
 deletion and Linear). Stop and ask anyway when something is off: checks or CI fail,
 unexpected files or possible secrets in the diff, a conflict.
 
+## Long session? Hand the mechanical steps to a subagent
+
+Steps 1-5 and both questions to the owner always stay in this session: they need the
+chat's context and judgement. If the session is long (several tasks, or a big feature on
+Opus), steps 6-8 run in a Sonnet subagent instead (see "Model choice" in `CLAUDE.md`), so
+the whole context is not resent on every git, `gh` and Linear call. For a short session
+or a single commit on `main`, do them here: writing the brief would cost more.
+
+- After the owner's yes to commit, start the subagent (`model: sonnet`) with: the issue
+  (ELIA-n), the branch, the exact files to commit, the commit message, the points of the
+  PR description, the owner's yes quoted, and "read `CLAUDE.md` and this skill, then do
+  step 6". It reports the PR link and stops.
+- The subagent may not have the app's PR tools, so bind the PR here: `get_status`, and
+  `bind_pr` if it does not show the PR. Then tell the owner the CI result when the app
+  reports it. After their yes to merge, send
+  the same subagent (SendMessage, so it keeps its small context) "do steps 7 and 8",
+  with any follow-ups to file.
+- The subagent stops and reports, without fixing code, whenever this skill says to stop
+  and ask: failed checks or CI, unexpected files, possible secrets, conflicts. Fixes come
+  back to this session.
+- Check its report (the PR, the Linear issue) before telling the owner it is done.
+
 ## 1. Know the issue
 
 Find the issue from the branch name (`elia-<n>-...`) or ask. Read it on Linear: its

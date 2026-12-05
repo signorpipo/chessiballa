@@ -4,6 +4,35 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-05: Sonnet by default, Opus when a task needs it
+
+Until now every session ran on Opus 5.5 medium, including long stretches of discussion,
+Linear and docs that Sonnet handles well for much less. The new rule (CLAUDE.md, "Model
+choice") starts sessions on Sonnet and switches to Opus when a task hits one of six
+written signals.
+
+- The signals are written down because the model deciding is Sonnet, and a model tends to
+  underestimate what it cannot see. Fixed criteria make the call less a matter of mood,
+  and the owner can always override it.
+- Claude proposes a switch only when one is needed, not at every message: a comment on
+  the model in each reply would be noise and cost tokens.
+- Switch early and do not go back mid-feature: changing model drops the prompt cache, so
+  the next message resends the whole chat at full price. Going back to Sonnet happens
+  through a new session.
+- Delegating a whole feature to a subagent was considered and rejected: it starts cold,
+  cannot ask the owner questions, loses the reasons discussed in chat, and its diff has
+  to be reviewed anyway. Subagents are kept for bounded pieces: heavy reading, reviews, a
+  hard but self-contained function.
+- Closing a feature (commit, PR, CI, merge, Linear) is often more than ten tool calls, and each one
+  resends the whole context. At the end of a long Opus session that adds up, so the
+  mechanical part goes to a Sonnet subagent with a short brief. Sonnet rather than Haiku:
+  a mistake in git or a merge costs more than the tokens saved, and PR descriptions are
+  read by people. Asking the owner, reviews and docs stay in the session, which is the
+  only place that knows what was decided.
+
+This is a trial: `docs/model-usage-log.md` records which model did what and whether the
+switches were right. After about five rows, the thresholds get reviewed.
+
 ## 2026-12-05: Git pre-commit hook for formatting
 
 CI on `main` failed twice on `prettier --check` for `docs/model-usage-log.md`. A session
