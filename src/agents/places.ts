@@ -3,9 +3,10 @@
 // copy them. The agents only look for nights and for places that are not listed here.
 //
 // Hours come from each venue, its ARCO page or Google Maps, checked by hand on 2026-12-01.
-// Where they disagree, the venue or ARCO comes first.
+// Where they disagree, the venue or ARCO comes first. Links are the venues' own Instagram
+// pages and sites given here, plus Hot Dog's Telegram channel (2026-12-05).
 
-import type { DanceEvent } from "../shared/event.js";
+import type { DanceEvent, EventLink } from "../shared/event.js";
 import { fixedCard, type KnownCardName } from "./membership-cards.js";
 import { UNKNOWN_SIGNUP } from "./signup.js";
 import { slug } from "./text.js";
@@ -20,6 +21,8 @@ type Place = Pick<
   notes?: string;
   certainty?: DanceEvent["certainty"];
   certaintyNote?: string;
+  /** Profiles and site, from the venue's own pages (see `EventLink`). */
+  links?: EventLink[];
 };
 
 const PLACES: Place[] = [
@@ -34,6 +37,7 @@ const PLACES: Place[] = [
       "Disco bar dove si balla: Sexy Bar il giovedì, DJ e go-go il venerdì, discobar il sabato.",
     notes: "Il giovedì si entra con 5 €, drink incluso.",
     sourceUrl: "https://www.afterline.it/le-iniziative-del-mese/",
+    links: [{ kind: "website", url: "https://www.afterline.it/" }],
   },
   {
     name: "Hot Dog Club",
@@ -46,6 +50,10 @@ const PLACES: Place[] = [
     notes:
       "Martedì Labyrinth Mask, mercoledì serata sauna, giovedì Naked & Underwear, venerdì e sabato secondo il programma. Aperto il lunedì solo nei prefestivi.",
     sourceUrl: "https://www.hotdogclubmilano.it/eventi-serate/",
+    links: [
+      { kind: "telegram", url: "https://t.me/hotdogclubmilano" },
+      { kind: "website", url: "https://www.hotdogclubmilano.it/" },
+    ],
   },
   {
     name: "Depot",
@@ -57,6 +65,7 @@ const PLACES: Place[] = [
     notes:
       "Martedì Senza Identità, giovedì aperto a tutti i generi, venerdì e sabato a tema, domenica pomeriggio naked.",
     sourceUrl: "https://www.depotmilano.com/",
+    links: [{ kind: "website", url: "https://www.depotmilano.com/" }],
   },
   {
     name: "Illumined",
@@ -107,6 +116,7 @@ const PLACES: Place[] = [
     description: "Sauna con area cruising.",
     notes: "Per Google chiude alle 20.",
     sourceUrl: "https://www.fenixsauna.it/",
+    links: [{ kind: "website", url: "https://www.fenixsauna.it/" }],
   },
   {
     name: "Metrò",
@@ -134,6 +144,9 @@ const PLACES: Place[] = [
     card: false,
     description: "Bar queer di via Lecco, buono per l'aperitivo.",
     sourceUrl: "https://www.instagram.com/monobarmilano/",
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/monobarmilano/" },
+    ],
   },
   {
     name: "Lecco Milano",
@@ -144,6 +157,9 @@ const PLACES: Place[] = [
     description:
       "Cocktail bar queer, gli stessi che organizzano Il Borgo delle Perse.",
     sourceUrl: "https://www.instagram.com/leccomilano/",
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/leccomilano/" },
+    ],
   },
   {
     name: "Sui Generis",
@@ -153,6 +169,9 @@ const PLACES: Place[] = [
     openingHours: "Tutti i giorni 17-02",
     description: "Bar gay in zona Porta Venezia.",
     sourceUrl: "https://www.instagram.com/suigenerismilano/",
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/suigenerismilano/" },
+    ],
   },
   {
     name: "Red Cafè",
@@ -172,6 +191,9 @@ const PLACES: Place[] = [
     description:
       "Bar queer con pubblico misto. A volte drag, karaoke o DJ set.",
     sourceUrl: "https://www.instagram.com/lola.bar.milano/",
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/lola.bar.milano/" },
+    ],
   },
   {
     name: "Pop",
@@ -181,6 +203,9 @@ const PLACES: Place[] = [
     openingHours: "Mar-mer e dom 18-00, gio 18-00:30, ven-sab 18-02",
     description: "Bar queer con pubblico misto, più lesbico che gay.",
     sourceUrl: "https://www.instagram.com/pop.milano",
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/pop.milano/" },
+    ],
   },
   {
     name: "NoLoSo",
@@ -191,6 +216,9 @@ const PLACES: Place[] = [
     description:
       "Bar queer a NoLo: aperitivo, DJ set nel weekend e brunch la domenica.",
     sourceUrl: "https://www.instagram.com/noloso.milano/",
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/noloso.milano/" },
+    ],
   },
   {
     name: "Don't Tell Mama",
@@ -200,6 +228,12 @@ const PLACES: Place[] = [
     openingHours: "Mer-gio 19-02, ven-sab 19-03, dom 19-01",
     description: "Bar queer con cabaret drag.",
     sourceUrl: "https://www.instagram.com/donttellmamamilano/",
+    links: [
+      {
+        kind: "instagram",
+        url: "https://www.instagram.com/donttellmamamilano/",
+      },
+    ],
   },
   {
     name: "Euforia",
@@ -209,6 +243,7 @@ const PLACES: Place[] = [
     card: false,
     description: "Bar e ristorante queer con spettacoli drag.",
     sourceUrl: "https://www.euforiabar.it/",
+    links: [{ kind: "website", url: "https://www.euforiabar.it/" }],
     certainty: "unverified",
     certaintyNote: "Ne parlano le guide, ma gli orari non sono verificati.",
   },
@@ -235,6 +270,9 @@ export function placeEvents(startsAt: string): DanceEvent[] {
     imageUrl: null,
     sourceUrl: place.sourceUrl,
     ticketUrl: null,
+    links: place.links ?? [],
+    lastEntry: null,
+    organizer: null,
     certainty: place.certainty ?? "recurring",
     certaintyNote:
       place.certaintyNote ?? "Orari controllati a mano il 1° dicembre 2026.",
@@ -248,6 +286,14 @@ export function placeEvents(startsAt: string): DanceEvent[] {
       notes: place.notes ?? null,
     },
   }));
+}
+
+/** Links of the fixed place an event is held at: Hot Dog's for a night at Hot Dog. */
+export function venueLinks(venue: string): EventLink[] {
+  return (
+    PLACES.find((place) => venueWords(place.name) === venueWords(venue))
+      ?.links ?? []
+  );
 }
 
 /** Adds the fixed places, dropping any that the agents reported anyway. */

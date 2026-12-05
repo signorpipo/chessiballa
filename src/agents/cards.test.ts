@@ -121,6 +121,47 @@ test("buildCard falls back to the venue's fixed sign-up, else unknown", () => {
   assert.equal(event.signupUrl, "https://www.mainclub.it/");
 });
 
+test("buildCard takes the links from the pages the event names, then the venue's", () => {
+  const url = "https://linktr.ee/toiletangels";
+  const linktree = page(
+    "Toilet Angels (https://www.instagram.com/toiletangels/?igsh=x) (https://www.instagram.com/p/C1ab/) DJ X (https://www.instagram.com/djx/)",
+    { url },
+  );
+  const sources = `${fields.sources}
+${url}`;
+  assert.deepEqual(build({ sources }, text, [linktree])!.event.links, [
+    { kind: "instagram", url: "https://www.instagram.com/toiletangels/" },
+    { kind: "website", url },
+  ]);
+  assert.deepEqual(build()!.event.links, []);
+  const atHotDog = build({ venue: "Hot Dog Club" })!.event.links;
+  assert.ok(
+    atHotDog.some(({ url }) => url === "https://t.me/hotdogclubmilano"),
+  );
+});
+
+test("buildCard reads the last entry and the organiser only when given", () => {
+  const { event } = build({
+    last_entry: "ultimo ingresso 2.30",
+    organizer: "Collettivo Angeli",
+  })!;
+  assert.equal(event.lastEntry, "02:30");
+  const two = (last_entry: string) => build({ last_entry })!.event.lastEntry;
+  // The opening time must not pass for the last entry.
+  assert.equal(two("dalle 23:30, ultimo ingresso 02:00"), "02:00");
+  assert.equal(two("23:30-05:00"), null);
+  assert.equal(event.organizer, "Collettivo Angeli");
+  const none = build({ last_entry: "unknown", organizer: "none" })!.event;
+  assert.equal(none.lastEntry, null);
+  assert.equal(none.organizer, null);
+  // The venue is not an organiser of its own.
+  assert.equal(build({ organizer: "Amnesia Milano" })!.event.organizer, null);
+  assert.equal(
+    build({ organizer: "Info 333 123 4567" })!.event.organizer,
+    null,
+  );
+});
+
 test("buildCard drops a ticket link the agents never reported", () => {
   assert.equal(build()!.event.ticketUrl, "https://tickets.it/angels");
   const invented = { ...text, ticketUrl: "https://invented.it/" };
@@ -303,6 +344,26 @@ test("this week's edition keeps the name of its weekly night", () => {
     date: "2026-12-05",
   };
   assert.equal(nameOf(contatto), "Gatto Verde");
+});
+
+test("an edition of a weekly night keeps its fixed links and organiser", () => {
+  const { event } = buildCard(
+    finding({
+      ...fields,
+      name: "Il Borgo delle Perse",
+      venue: "The Beach",
+      date: "2026-12-06",
+      start: "19:30",
+      // Run of 2026-12-05: the Researcher gave the night's own name as its organiser.
+      organizer: "Il Borgo delle Perse",
+    }),
+    text,
+    TUESDAY_WINDOW,
+    [],
+    weeklyNights(TUESDAY_WINDOW),
+  )!;
+  assert.equal(event.organizer, "Lecco Milano");
+  assert.equal(event.links[0]?.url, "https://www.instagram.com/leccomilano/");
 });
 
 test("the reason for the label is one sentence", () => {

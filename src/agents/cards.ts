@@ -12,7 +12,9 @@ import {
   type ReadPage,
 } from "./checks.js";
 import { isDate, nightTimes } from "./dates.js";
+import { linksInPages, withLimit } from "./links.js";
 import { cardFields } from "./membership-cards.js";
+import { venueLinks } from "./places.js";
 import { fieldsOf, type Finding } from "./review.js";
 import {
   signupFields,
@@ -21,6 +23,7 @@ import {
   type SignupFields,
 } from "./signup.js";
 import {
+  cleanName,
   hasContact,
   midnightNote,
   plain,
@@ -160,6 +163,43 @@ function signupOf(
   return reported.signup ? reported : venueSignup(venue);
 }
 
+const TIME = /\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/g;
+const LAST_ENTRY_LABEL =
+  /(?:ultimo ingresso|last (?:entry|admission))\D{0,15}$/i;
+
+/**
+ * "2:00", "02.00" or "ultimo ingresso 02:00" as "02:00". With several times ("dalle 23:30,
+ * ultimo ingresso 02:00") only the one right after "ultimo ingresso" or "last entry"
+ * counts, else null: the opening time must not pass for the last entry.
+ */
+export function lastEntryOf(field = ""): string | null {
+  const times = [...field.matchAll(TIME)];
+  const time =
+    times.length === 1
+      ? times[0]
+      : times.find(({ index }) => LAST_ENTRY_LABEL.test(field.slice(0, index)));
+  if (!time) return null;
+  const [, hours = "", minutes] = time;
+  return `${hours.padStart(2, "0")}:${minutes}`;
+}
+
+const MAX_ORGANIZER_LENGTH = 60;
+
+/**
+ * Who runs the night, or null if unknown, not a short name, or just the venue or the night
+ * itself ("Il Borgo delle Perse" runs Il Borgo delle Perse says nothing).
+ */
+export function organizerOf(field = "", venue = "", night = ""): string | null {
+  const name = cleanName(withoutContacts(field));
+  return known(name) &&
+    name.length <= MAX_ORGANIZER_LENGTH &&
+    !sameName(name, venue) &&
+    !sameName(name, night) &&
+    !/https?:|^the venue\b|^il locale\b/i.test(name)
+    ? name
+    : null;
+}
+
 /** Card of one finding, or null if it has no name or no usable date. */
 export function buildCard(
   finding: Finding,
@@ -193,7 +233,9 @@ export function buildCard(
     certainty = night.certainty;
     reason = night.certaintyNote;
   }
-  const links = urlsIn(finding.block);
+  const blockUrls = urlsIn(finding.block);
+  const organizer =
+    organizerOf(fields.organizer, venue, name) ?? night?.organizer ?? null;
   const image = reportedImage(fields.image) ?? ownImage(finding, pages);
   const ticket = text?.ticketUrl ?? null;
 
@@ -221,13 +263,25 @@ export function buildCard(
     // The page that proves the date, if the agents named it.
     sourceUrl:
       (ownUrl(finding, pages) ??
-        (proof?.opened && links.find((url) => url === proof.url))) ||
+        (proof?.opened && blockUrls.find((url) => url === proof.url))) ||
       (sources[0] ?? ""),
     // Only a link the agents really reported, and not one of the lists of events.
     ticketUrl:
-      ticket && links.includes(ticket) && !EVENT_LIST.test(ticket)
+      ticket && blockUrls.includes(ticket) && !EVENT_LIST.test(ticket)
         ? ticket
         : null,
+    // What is fixed for the night first, then what its pages link, then the venue's.
+    links: withLimit([
+      ...(night?.links ?? []),
+      ...linksInPages(
+        finding.block,
+        pages,
+        [name, organizer ?? "", venue].filter(Boolean),
+      ),
+      ...venueLinks(venue),
+    ]),
+    lastEntry: lastEntryOf(fields.last_entry),
+    organizer,
     certainty: (CERTAINTIES.includes(certainty)
       ? certainty
       : "unverified") as Certainty,

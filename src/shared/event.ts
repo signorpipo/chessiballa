@@ -18,6 +18,14 @@ export type EventKind = "dance" | "cruising" | "sauna" | "bar";
  */
 export type Signup = "required" | "optional" | "no";
 
+export type LinkKind = "instagram" | "website" | "telegram";
+
+/**
+ * A profile or site of the night, its organiser or its venue (https:// only, no post links
+ * or tracking parameters). The page shows it as a plain link, never an embed.
+ */
+export type EventLink = { kind: LinkKind; url: string };
+
 /** Extra information for the expanded card. */
 export type EventDetails = {
   /** More image URLs (https:// only). */
@@ -71,6 +79,12 @@ export type DanceEvent = {
   sourceUrl: string;
   /** Page that sells tickets, or null. A guest list goes in `signupUrl`. */
   ticketUrl: string | null;
+  /** Instagram, Telegram and sites of the night, organiser or venue; empty if none. */
+  links: EventLink[];
+  /** Last admission, "HH:MM", e.g. "02:00"; null unless a source says. */
+  lastEntry: string | null;
+  /** Who runs the night when it isn't the venue, e.g. a collective; null if unknown. */
+  organizer: string | null;
   certainty: Certainty;
   /** One short Italian sentence explaining the certainty label. */
   certaintyNote: string;
