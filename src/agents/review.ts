@@ -29,6 +29,8 @@ const FIELDS = [
   "signup",
   "signup_url",
   "signup_note",
+  "last_entry",
+  "organizer",
   "evidence",
   "sources",
   "checked",

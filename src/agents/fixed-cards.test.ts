@@ -2,7 +2,8 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isUsualNight, placeEvents, withPlaces } from "./places.js";
+import { profileOf } from "./links.js";
+import { isUsualNight, placeEvents, venueLinks, withPlaces } from "./places.js";
 import { TUESDAY_WINDOW } from "./test-helpers.js";
 import { getTimeWindow } from "./time-window.js";
 import { weeklyNights } from "./weekly-nights.js";
@@ -123,4 +124,29 @@ test("fixed cards carry a sign-up only where a source says so", () => {
   assert.equal(named("Il Borgo delle Perse").signup, "optional");
   assert.equal(named("Contatto").signup, null);
   assert.ok(placeEvents("2026-12-01").every(({ signup }) => signup === null));
+});
+
+test("fixed links are clean profiles, as the extraction would write them", () => {
+  const cards = [
+    ...placeEvents("2026-12-01"),
+    ...weeklyNights(TUESDAY_WINDOW).map(({ event }) => event),
+  ];
+  for (const { links } of cards)
+    for (const link of links)
+      assert.deepEqual(
+        { kind: profileOf(link.url)?.kind, url: profileOf(link.url)?.url },
+        link,
+      );
+  const hotDog = cards.find(({ name }) => name === "Hot Dog Club")!;
+  assert.ok(hotDog.links.some(({ kind }) => kind === "telegram"));
+  const borgo = cards.find(({ name }) => name === "Il Borgo delle Perse")!;
+  assert.equal(borgo.organizer, "Lecco Milano");
+  assert.ok(cards.every(({ lastEntry }) => lastEntry === null));
+});
+
+test("venueLinks finds a fixed place by its name without generic words", () => {
+  assert.deepEqual(venueLinks("Hot Dog Club Milano"), venueLinks("Hot Dog"));
+  assert.equal(venueLinks("Hot Dog").length, 2);
+  assert.deepEqual(venueLinks("Pop Corn"), []);
+  assert.deepEqual(venueLinks("Amnesia"), []);
 });

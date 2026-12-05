@@ -80,6 +80,23 @@ written signals.
 This is a trial: `docs/model-usage-log.md` records which model did what and whether the
 switches were right. After about five rows, the thresholds get reviewed.
 
+## 2026-12-05: Social links, last entry and organiser (ELIA-35)
+
+Many nights post their news only on Instagram, which the pipeline can't read without a
+login. The profile link is usually on pages we already read (Linktree, venue sites, Hot
+Dog and Main Club event pages), so code collects it for free: no Researcher field, which
+would cost output tokens and could make up a handle. A page also links DJs, ticket sites
+and other nights, so a link is kept only if its handle contains the night's, organiser's
+or venue's name (or one of its words of 4+ letters, leaving out generic ones such as
+"club"). This misses a night whose handle differs from its name (Toilet's site is
+toiboy.it), but a missing link is better than a stranger's profile on a card. Only pages
+read in the run that the event's block names count, at most two links per kind. A single
+typed list (`kind`, `url`) keeps the card template to one loop; Telegram goes there
+because `signupUrl` never takes chat links. `lastEntry` and `organizer` used to end up
+in the free-text notes; the Researcher now reports them only when the night's page says
+so. The "no organisers' names" rule in `details` became "no private people": a collective
+is fine, a person's name is not.
+
 ## 2026-12-05: Git pre-commit hook for formatting
 
 CI on `main` failed twice on `prettier --check` for `docs/model-usage-log.md`. A session

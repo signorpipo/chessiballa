@@ -1,8 +1,8 @@
 // Nights that happen every week with the same details. The code adds one card per week,
 // so the agents only report what is different: a dated edition, or a closure.
-// Checked by hand on 2026-12-01.
+// Checked by hand on 2026-12-01; links and organisers on 2026-12-04.
 
-import type { DanceEvent } from "../shared/event.js";
+import type { DanceEvent, EventLink } from "../shared/event.js";
 import { addDays, isInWindow, nightTimes, weekdayOf } from "./dates.js";
 import { fixedCard, type KnownCardName } from "./membership-cards.js";
 import { UNKNOWN_SIGNUP, type SignupFields } from "./signup.js";
@@ -28,6 +28,10 @@ type WeeklyNight = {
   dressCode?: string;
   notes?: string;
   sourceUrl: string;
+  /** Profiles and sites of the night, its organiser or its venue. */
+  links?: EventLink[];
+  /** Who runs the night, when it isn't the venue. */
+  organizer?: string;
   certaintyNote: string;
   /** Announced closures. */
   closedOn?: string[];
@@ -60,6 +64,12 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     sourceUrl:
       "https://locations.armani.com/it/restaurants-cafes-and-clubs/italia/armani-priv%C3%A9-club-milano",
     certaintyNote: "Di solito c'è ogni giovedì, data non verificata.",
+    // Instagram @alvarieta, 2026-12-04; its bio links to the club's Linktree.
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/alvarieta/" },
+      { kind: "website", url: "https://linktr.ee/armanipriveclub" },
+    ],
+    organizer: "Al Varietà",
     // From Armani's page, read by hand.
     closedOn: [
       "2026-12-23",
@@ -101,6 +111,7 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
     description: "Afterhour gay fino alle nove di domenica mattina.",
     music: ["tech house", "house"],
     sourceUrl: "https://www.botoxmatinee.com/",
+    links: [{ kind: "website", url: "https://www.botoxmatinee.com/" }],
     certaintyNote: "Di solito c'è ogni sabato, data non verificata.",
   },
   {
@@ -135,6 +146,14 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
       "Festa gay e lesbica su due sale: pop in una, reggaeton e hip hop nell'altra.",
     music: ["pop", "reggaeton", "hip hop"],
     sourceUrl: "https://www.queereventsmilano.com/rebel-night",
+    // Instagram @rebelnight_milano, 2026-12-04; Q Club's Linktree is in the seed list.
+    links: [
+      {
+        kind: "instagram",
+        url: "https://www.instagram.com/rebelnight_milano/",
+      },
+      { kind: "website", url: "https://linktr.ee/qclubmilano" },
+    ],
     certaintyNote: "Di solito c'è ogni sabato, data non verificata.",
   },
   {
@@ -159,6 +178,16 @@ const WEEKLY_NIGHTS: WeeklyNight[] = [
       "Domenica queer: aperitivo e poi festa con DJ set, drag e karaoke.",
     music: [],
     notes: "Aperitivo dalle 19:30, festa dalle 22.",
+    // Run by the people of Lecco Milano (places.ts); The Beach's own Instagram and site.
+    links: [
+      { kind: "instagram", url: "https://www.instagram.com/leccomilano/" },
+      {
+        kind: "instagram",
+        url: "https://www.instagram.com/thebeachclubmilano/",
+      },
+      { kind: "website", url: "https://www.thebeachmilano.it/" },
+    ],
+    organizer: "Lecco Milano",
     sourceUrl: "https://www.thebeachmilano.it/",
     certaintyNote: "Di solito c'è ogni domenica, data non verificata.",
   },
@@ -196,6 +225,9 @@ export function weeklyNights(window: TimeWindow): DatedEvent[] {
         imageUrl: null,
         sourceUrl: night.sourceUrl,
         ticketUrl: null,
+        links: night.links ?? [],
+        lastEntry: null,
+        organizer: night.organizer ?? null,
         certainty: "recurring",
         certaintyNote: night.certaintyNote,
         details: {
