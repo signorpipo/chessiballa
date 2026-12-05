@@ -31,6 +31,9 @@ function event(name: string, fields: Partial<DanceEvent> = {}): DanceEvent {
     imageUrl: null,
     sourceUrl: "https://a.it/",
     ticketUrl: null,
+    links: [],
+    lastEntry: null,
+    organizer: null,
     certainty: "recurring",
     certaintyNote: "",
     details: {

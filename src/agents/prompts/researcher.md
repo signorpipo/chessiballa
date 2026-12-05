@@ -166,6 +166,10 @@ signup: required | optional | no | unknown
 signup_url: the page with the list's form or account, or none (not a chat or social link)
 signup_note: in Italian, how to get on the list and what it gives (e.g. "in lista due drink
   inclusi"), with no phone numbers; otherwise none
+last_entry: HH:MM of the last admission ("ultimo ingresso"), only if the page says; otherwise
+  none
+organizer: the collective or brand that runs the night, only if the page names one and it
+  isn't the venue; never a private person; otherwise none
 evidence: announced | usual | weak
 sources: one URL per line, best first; include the event's own page if there is one
 checked: which of those pages were read in this run (by you or given to you), or none
@@ -173,7 +177,7 @@ image: URL of this edition's own image and nothing else, or none
 djs: names, or none
 details: anything useful for the card (theme, dress code, music, crowd, drag acts,
   shuttle, free entry before a time). Keep facts, no adjectives of your own. No phone
-  numbers, emails or names of organisers who aren't artists.
+  numbers, emails or names of private people who aren't artists.
 END
 ```
 

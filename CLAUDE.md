@@ -59,6 +59,14 @@ otherwise the next session cannot know them.
 - **Event data:** name, venue, town, day and start time, price, one image if found, short
   Italian description, source link. Expanded view: more images, DJs, vibe tags (crowd,
   music, dress code) and other details. Everything is collected in the same run.
+- **Links, last entry, organiser:** `links` lists Instagram, Telegram and site links of
+  the night, organiser or venue (empty if none). Instagram needs a login, so code takes
+  them from pages already read in the run (`links.ts`), keeping profile URLs only and only
+  when the handle looks like the night, organiser or venue; fixed ones live in `places.ts`
+  and `weekly-nights.ts`. The page shows them as plain links, never embeds.
+  `lastEntry` ("HH:MM") and `organizer` (a collective or brand, never a private person)
+  come only from what the night's page states. No Google Maps link: the page builds it
+  from `address`.
 - **Membership card:** many venues are members-only circoli (ARCO, ARCI, Arcigay, AICS,
   ACSI). Each card has `cardNeeded` (yes / no / unknown), `cardName` (null when the page
   only says "riservato ai soci") and `cardNote` (how to get it). The note comes from the
