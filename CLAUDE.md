@@ -305,6 +305,11 @@ Linear has the detailed status; this is the big picture.
 3. Agent pipeline runnable from the CLI (done: ELIA-8, ELIA-25; now tuning cost and results)
 4. Server + web UI (walking skeleton done: ELIA-20)
 5. Polish: replay cache, cost guards, demo mode, design (deploy already works)
+6. Free models check (remind the owner when step 5 is nearly done): look up which
+   providers offer free model APIs with daily, weekly or monthly quotas, and whether any
+   is good enough for the Researcher or Reviewer. Weigh what a switch costs: our pipeline
+   relies on Anthropic's server-side `web_search` and `web_fetch`, so another provider
+   needs its own search tool; and free tiers often train on the prompts they receive.
 
 ## Open questions
 
