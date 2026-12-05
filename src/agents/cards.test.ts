@@ -354,6 +354,8 @@ test("an edition of a weekly night keeps its fixed links and organiser", () => {
       venue: "The Beach",
       date: "2026-12-06",
       start: "19:30",
+      // Run of 2026-12-05: the Researcher gave the night's own name as its organiser.
+      organizer: "Il Borgo delle Perse",
     }),
     text,
     TUESDAY_WINDOW,

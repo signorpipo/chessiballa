@@ -185,12 +185,16 @@ export function lastEntryOf(field = ""): string | null {
 
 const MAX_ORGANIZER_LENGTH = 60;
 
-/** Who runs the night, or null if unknown, the venue itself, or not a short name. */
-export function organizerOf(field = "", venue = ""): string | null {
+/**
+ * Who runs the night, or null if unknown, not a short name, or just the venue or the night
+ * itself ("Il Borgo delle Perse" runs Il Borgo delle Perse says nothing).
+ */
+export function organizerOf(field = "", venue = "", night = ""): string | null {
   const name = cleanName(withoutContacts(field));
   return known(name) &&
     name.length <= MAX_ORGANIZER_LENGTH &&
     !sameName(name, venue) &&
+    !sameName(name, night) &&
     !/https?:|^the venue\b|^il locale\b/i.test(name)
     ? name
     : null;
@@ -231,7 +235,7 @@ export function buildCard(
   }
   const blockUrls = urlsIn(finding.block);
   const organizer =
-    organizerOf(fields.organizer, venue) ?? night?.organizer ?? null;
+    organizerOf(fields.organizer, venue, name) ?? night?.organizer ?? null;
   const image = reportedImage(fields.image) ?? ownImage(finding, pages);
   const ticket = text?.ticketUrl ?? null;
 
