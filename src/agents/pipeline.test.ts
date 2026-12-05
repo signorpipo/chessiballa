@@ -102,6 +102,27 @@ test("a run goes from the pages to the cards", async () => {
   assert.deepEqual(log.at(-1), { type: "done", events: events.length });
 });
 
+test("a run made on Thursday covers the cycle, up to the Sunday after it", async () => {
+  const thursday = new Date("2026-12-03T10:00:00Z");
+  // Contatto's own edition on the second Saturday of the window.
+  const night = event("Notte Blu", { date: "2026-12-12" });
+  const { events, find, prompt, window } = await run([night, review(), cards], {
+    now: thursday,
+  });
+  assert.equal(window.end, "Sunday 2026-12-13 23:59");
+  assert.match(
+    prompt(0),
+    /Time window: Thursday 2026-12-03 11:00 to Sunday 2026-12-13 23:59/,
+  );
+  assert.equal(find("Notte Blu")!.startsAt, "2026-12-12T23:30");
+  // The window holds two Saturdays: the weekly card stays only on the other one.
+  const contatto = events.filter((item) => item.name === "Contatto");
+  assert.deepEqual(
+    contatto.map((item) => item.startsAt),
+    ["2026-12-05T23:30"],
+  );
+});
+
 test("a run that finds nothing still shows the fixed cards", async () => {
   const { events, requests } = await run(["Scartata X: chiusa", review("")]);
   // No texts to write, so the Formatter isn't called.

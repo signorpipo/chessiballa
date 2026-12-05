@@ -23,3 +23,20 @@ export type ProgressEvent =
   | { type: "done"; events: number };
 
 export type ProgressListener = (event: ProgressEvent) => void;
+
+/** A progress event with the time since the run started, as runs record it for replay. */
+export type TimedProgressEvent = ProgressEvent & { ms: number };
+
+/**
+ * Records progress events with their timing, so the CLI and the server save runs the same
+ * way. `record` returns the timed event, for printing or streaming it.
+ */
+export function progressRecorder(startedAt: number, clock = Date.now) {
+  const log: TimedProgressEvent[] = [];
+  const record = (event: ProgressEvent): TimedProgressEvent => {
+    const timed = { ...event, ms: clock() - startedAt };
+    log.push(timed);
+    return timed;
+  };
+  return { log, record };
+}

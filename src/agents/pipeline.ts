@@ -56,7 +56,7 @@ import {
   type Usage,
 } from "./run-agent.js";
 import { sameName } from "./text.js";
-import { getTimeWindow, type TimeWindow } from "./time-window.js";
+import { getCycle, type TimeWindow } from "./time-window.js";
 import { describeWeekly, weeklyNights } from "./weekly-nights.js";
 
 // Tool budgets per call (`max_uses`). The known pages are already in the first message,
@@ -170,13 +170,13 @@ async function runSteps(
   const models = { ...DEFAULT_MODELS, ...options.models };
   const efforts = { ...DEFAULT_EFFORTS, ...options.efforts };
   const startedAt = Date.now();
-  const window = getTimeWindow(now);
+  // The run serves the whole weekly cycle, so it searches up to the Sunday after it.
+  const window = getCycle(now).searchWindow;
   const weekly = weeklyNights(window);
   const timeValues = {
     now: window.now,
     windowStart: window.start,
     windowEnd: window.end,
-    twoSections: window.twoSections,
     weekly: describeWeekly(weekly) || "none",
   };
 
