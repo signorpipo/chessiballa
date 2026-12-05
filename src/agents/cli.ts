@@ -11,7 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { isEffort, isModelId } from "./models.js";
-import type { ProgressEvent } from "./progress.js";
+import { progressRecorder, type ProgressEvent } from "./progress.js";
 import {
   PipelineError,
   canResume,
@@ -24,7 +24,7 @@ import type { Usage } from "./run-agent.js";
 import { RUNS_DIR } from "./run-report.js";
 
 const startedAt = Date.now();
-const log: (ProgressEvent & { ms: number })[] = [];
+const { log, record } = progressRecorder(startedAt);
 
 function describe(event: ProgressEvent): string {
   switch (event.type) {
@@ -50,8 +50,7 @@ function describe(event: ProgressEvent): string {
 }
 
 function onProgress(event: ProgressEvent): void {
-  const ms = Date.now() - startedAt;
-  log.push({ ...event, ms });
+  const { ms } = record(event);
   console.error(`[${(ms / 1000).toFixed(0).padStart(3)}s] ${describe(event)}`);
 }
 
