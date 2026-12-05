@@ -30,8 +30,9 @@ Claude manages Linear.
 ## 3. Git
 
 Run `git status`. Separate the files this session changed from those changed by other
-sessions, and propose a commit with only this session's files. Ask before committing and
-before pushing. Mention branches or PRs left open, and worktrees under
+sessions, and propose a commit with only this session's files. Ask once: the owner's yes
+covers commit and push, unless something is off (see "One yes covers the whole step" in
+`CLAUDE.md`). Mention branches or PRs left open, and worktrees under
 `.claude/worktrees/` that are no longer needed.
 
 ## 4. Model usage (long sessions only)

@@ -237,7 +237,12 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   - Features and larger changes: one branch per Linear issue (e.g. `elia-12-agent-pipeline`),
     merged via PR with a merge commit, not squash, so every commit stays in `main`'s
     history. Then the branch can be deleted: its commits are not lost.
-- Do not push or open PRs unless the user asks. The GitHub repo is public:
+- **One yes covers the whole step.** The owner's yes to "commit?" (or a message that asks
+  for a commit) also means push and, on an issue branch, opening its PR, with no second
+  question. A yes to closing a PR means all its steps: merge, branch deletion, Linear. Stop and ask only when something
+  is off: checks or CI fail, the diff has unexpected files or possible secrets, there is a
+  conflict, or a change that should go through a PR would land straight on `main`.
+- Otherwise do not push or open PRs unless the user asks. The GitHub repo is public:
   `signorpipo/chessiballa`.
 - **Parallel sessions:** side work (design explorations, checks with another model) runs
   in its own session, often in a worktree under `.claude/worktrees/`. A worktree starts

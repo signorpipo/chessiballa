@@ -4,6 +4,15 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-05: One yes for commit and push
+
+Claude used to ask "commit?", then "push?", and the owner answered yes each time. Every
+answer is a full turn: the whole conversation is sent again (mostly from the prompt cache,
+so cheap, but it still counts against the plan's limits) and it slows the owner down. Now
+one yes covers the whole step: commit includes push, and closing a PR includes merge,
+branch deletion and Linear. Claude still asks first and still stops when something looks
+wrong, so the owner keeps control of what reaches the public repo.
+
 ## 2026-12-04: Guest lists and online sign-ups
 
 Some nights only let you in if your name is on a list, and a few need an online sign-up

@@ -6,15 +6,16 @@ description: Take a Chessiballa Linear issue (ELIA-n) from "code written" to "Do
 # Finish an issue
 
 The rules come from "Workflow" and "Stack and conventions" in `CLAUDE.md`; this is the
-order to apply them in. Ask before every commit, push, PR and merge: one yes is not a yes
-for the next step.
+order to apply them in. Ask twice, and only twice: once before step 6 (the yes covers
+commit, push and opening the PR) and once before step 7 (the yes covers merge, branch
+deletion and Linear). Stop and ask anyway when something is off: checks or CI fail,
+unexpected files or possible secrets in the diff, a conflict.
 
 ## 1. Know the issue
 
 Find the issue from the branch name (`elia-<n>-...`) or ask. Read it on Linear: its
 "Done when" is the spec the review checks against. Small changes go straight on `main`
-(after asking): commit them as in step 6, but skip the push, PR and merge unless the
-owner asks.
+(after asking): commit and push them as in step 6, with no PR or merge.
 
 ## 2. Tests
 
@@ -58,10 +59,10 @@ time if nothing changed since.
   ends with `Fixes ELIA-<n>` so Linear links it.
 - After opening it, the app tracks the PR and its CI: do not poll.
 
-## 7. Merge (only when the owner says so)
+## 7. Merge (after asking, once CI has passed)
 
-Merge, then update local `main`. Offer to delete the branch and to remove any worktree
-the issue used.
+Merge, update local `main`, delete the branch and remove any worktree the issue used,
+then go straight on to step 8.
 
 ## 8. Linear
 
