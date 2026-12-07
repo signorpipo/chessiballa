@@ -1,6 +1,7 @@
 // Pure helpers that turn event data into the texts the page shows. Kept apart from the
 // React components so they can be tested without a browser.
 import type { Certainty, DanceEvent } from "../shared/event.js";
+import type { RunResponse, RunResult } from "../shared/run.js";
 
 const CERTAINTY_LABELS: Record<Certainty, string> = {
   confirmed: "confermata",
@@ -72,4 +73,20 @@ export function resultMessage(events: DanceEvent[]): string {
   const nights = events.filter((event) => !event.isPlace).length;
   if (nights === 0) return "Nessuna serata, ma puoi provare questi locali.";
   return nights === 1 ? "Trovata 1 serata." : `Trovate ${nights} serate.`;
+}
+
+/**
+ * The events of a ready run from the /api/run answer. Anything else, including a run still
+ * going on, throws: the page shows its error line.
+ */
+export function eventsFromResponse(json: unknown): DanceEvent[] {
+  // Server data is untrusted: every field is checked before use.
+  const response = json as {
+    status?: RunResponse["status"];
+    run?: Partial<RunResult>;
+  } | null;
+  const events =
+    response?.status === "ready" ? response.run?.events : undefined;
+  if (!Array.isArray(events)) throw new Error("Unexpected response shape");
+  return events;
 }

@@ -17,6 +17,7 @@ import {
   type RunResult,
 } from "../shared/run.js";
 import { buildSampleRun } from "./sample-run.js";
+import { withinWindow } from "./within-window.js";
 
 const root = new URL("../../", import.meta.url);
 
@@ -44,13 +45,9 @@ const WEEKDAY = (date: string) =>
 
 test("every click still sees at least 5 nights in its window", () => {
   for (const now of CLICKS) {
-    const window = getTimeWindow(now);
     // Nights only: places are always shown, so counting them would hide an empty list.
-    const visible = sampleRun(now).events.filter(
-      (event) =>
-        !event.isPlace &&
-        event.startsAt >= window.nowLocal.slice(0, event.startsAt.length) &&
-        event.startsAt.slice(0, 10) <= window.endDate,
+    const visible = withinWindow(sampleRun(now).events, now).filter(
+      (event) => !event.isPlace,
     );
     assert.ok(visible.length >= 5, `${now.toISOString()}: ${visible.length}`);
   }

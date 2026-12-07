@@ -90,7 +90,3 @@ export type DanceEvent = {
   certaintyNote: string;
   details: EventDetails;
 };
-
-export type EventsResponse = {
-  events: DanceEvent[];
-};
