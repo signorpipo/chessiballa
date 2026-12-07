@@ -202,7 +202,8 @@ src/
 docs/       decisions.md (why things are this way), model-usage-log.md
 runs/       saved pipeline runs (git-ignored: may hold scraped data)
 index.html  page entry for Vite
-public/     static files copied as-is (icons, fonts)
+public/     static files copied as-is (icons, fonts; sample/ holds the invented flyers)
+scripts/    sample/: generators of the invented sample data (output in sample/data/)
 .claude/    launch.json (the `dev` preview), settings.json (permission rules and hooks),
             hooks/ (hook scripts, see Tools), skills/ (project skills, see Tools)
 .githooks/  git hooks (pre-commit: Prettier check on staged files)
@@ -227,6 +228,8 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
 - `npm run runs` – free: one line per saved run (events, cost, time, models);
   `-- latest` or `-- runs/<file>.json [--against <file>]` reports a run against an
   earlier one (new, gone and relabelled nights)
+- `npm run sample` – free: rebuilds the invented sample nights, flyers, progress log and
+  edge-case scenarios (`scripts/sample/build.mjs`); edit `catalog.mjs` and `details.mjs`
 - `npm run build` – production build of the page (what Vercel runs)
 - `npm test` – all tests (free: fake Claude and fake network)
 - `npm run typecheck` – TypeScript check
