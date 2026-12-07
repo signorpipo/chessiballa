@@ -4,6 +4,15 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-07: The sample run moves by whole weeks (ELIA-42)
+
+`src/server/sample-run.ts` takes one cycle of the invented nights (Thursday 2026-12-03 to
+Sunday 2026-12-13) and moves it by whole weeks onto the current cycle, so every night
+keeps its weekday: a Friday party stays on Friday. Places get the click date, as in real
+runs. `costUsd` is 0 because nothing was spent; we do not show a made-up cost. The data
+is imported from `scripts/sample/data/` with `with { type: "json" }`, not copied, so
+running `npm run sample` again is enough to update it.
+
 ## 2026-12-07: Design research, first round (not final)
 
 Done in a side session from 2026-12-02 to 2026-12-07, with mobile mockups. Nothing is
