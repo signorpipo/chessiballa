@@ -4,6 +4,38 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-07: `/api/run` serves the sample, cut to the visitor's window (ELIA-42)
+
+The route is `/api/run` because it returns a whole run, not a list of events; the old
+`/api/events` and its fake events are gone. Each visitor gets only their window, with the
+pipeline's own rule (`isInWindow`): a night still going on stays, and a night starting
+before 06:00 counts for the evening before. The answer is `Cache-Control: no-store`
+because it depends on the visitor's moment. `createApp(clock)` takes the clock as a
+parameter so tests never use the real one.
+
+## 2026-12-07: Discard reasons, an error line and fallback reasons (ELIA-42)
+
+A `discard` keeps `text`, the full Italian sentence: the CLI, saved runs and replays read
+it. It gains an optional `name` and `reason` code, so the page can pick its own line.
+Only the code's own checks set them for now (window and usual night). Discards written by
+the models have no reason until the Reviewer prompt asks for codes, which needs a paid
+run and a `PIPELINE_VERSION` bump; that is left for later.
+
+A failed run logs one `error` line with only a code and whether a retry makes sense. The
+log is public, and error messages can hold URLs or keys.
+
+`RunResponse` gets an optional `fallbackReason`, allowed only with `previous` and
+`sample`. No version bump: the new fields are optional and old runs still read.
+
+## 2026-12-07: The sample run moves by whole weeks (ELIA-42)
+
+`src/server/sample-run.ts` takes one cycle of the invented nights (Thursday 2026-12-03 to
+Sunday 2026-12-13) and moves it by whole weeks onto the current cycle, so every night
+keeps its weekday: a Friday party stays on Friday. Places get the click date, as in real
+runs. `costUsd` is 0 because nothing was spent; we do not show a made-up cost. The data
+is imported from `scripts/sample/data/` with `with { type: "json" }`, not copied, so
+running `npm run sample` again is enough to update it.
+
 ## 2026-12-07: Design research, first round (not final)
 
 Done in a side session from 2026-12-02 to 2026-12-07, with mobile mockups. Nothing is

@@ -44,6 +44,8 @@ function describe(event: ProgressEvent): string {
       return `  tool    ${event.name}`;
     case "discard":
       return `  skip    ${event.text}`;
+    case "error":
+      return `  ERROR   ${event.code}${event.retryable ? " (retryable)" : ""}`;
     case "done":
       return `\n== done: ${event.events} events`;
   }

@@ -1,6 +1,6 @@
 // Edge-case scenarios for front-end testing, built on the invented two-month dataset.
 // Each scenario is what one click would get: the click time, the window, a progress log and
-// the events. Logs are shared by name. Fields marked PROPOSAL are not in the real types yet.
+// the events. Logs are shared by name. Shapes follow src/shared/progress.ts and run.ts.
 // Usage: node scenarios.mjs <invented-events.json> <out.json>
 import fs from "node:fs";
 
@@ -72,7 +72,8 @@ const searchPair = (query, results) => [
   L("search", R({ query })),
   L("search_done", R({ query, results })),
 ];
-const discard = (text, reason) => L("discard", V({ text, reason })); // reason: PROPOSAL
+const discard = (name, why, reason) =>
+  L("discard", V({ text: `Scartata ${name}: ${why}`, name, reason }));
 
 const testLog = JSON.parse(
   fs.readFileSync(new URL("./data/log.json", import.meta.url), "utf8"),
@@ -122,12 +123,13 @@ const researchLong = [
   ...searchPair("circuit party Milano gennaio", 0),
   L("other_tool", R({ name: "code_execution" })),
   L("stage", { role: "reviewer" }),
-  discard("Bingo in Tacchi", "showOnly"),
-  discard("Notte Bianca Bergamo", "outOfArea"),
-  discard("LACCA (doppione)", "duplicate"),
-  discard("Techno Club Lambrate", "notGay"),
-  discard("Halloween al Velluto", "past"),
-  discard("Ladies Night Isola", "notGay"),
+  discard("Bingo in Tacchi", "è solo uno show, non si balla", "showOnly"),
+  discard("Notte Bianca Bergamo", "fuori dalla zona di Milano", "outOfArea"),
+  discard("LACCA", "doppione", "duplicate"),
+  discard("Techno Club Lambrate", "niente di gay", "notGay"),
+  discard("Halloween al Velluto", "fuori dal periodo", "outsideWindow"),
+  discard("Ladies Night Isola", "serata solo per donne", "notGay"),
+  discard("Giovedì al Velluto", "è la serata solita del locale", "usualNight"),
   L("stage", { role: "formatter" }),
 ];
 
@@ -147,7 +149,7 @@ const logs = {
     16_000,
     9_000,
   ),
-  // The run breaks during research. PROPOSAL: an `error` line the server sends before closing the stream.
+  // The run breaks during research: an `error` line comes before the stream closes.
   failed: timed(
     [
       ...researchLong.slice(0, 14),
@@ -165,7 +167,7 @@ const logs = {
       ...searchPair("serata gay lunedì Milano", 0),
       ...searchPair("serata queer Milano stasera", 1),
       L("stage", { role: "reviewer" }),
-      discard("Karaoke al Pub", "notGay"),
+      discard("Karaoke al Pub", "niente di gay", "notGay"),
       L("stage", { role: "formatter" }),
       L("done", { events: 0 }),
     ],
@@ -413,14 +415,14 @@ const scenarios = {
   // Run fails or the connection drops: no events.
   failed: scenario(thursdayNow, "failed", []),
   dropped: scenario(thursdayNow, "dropped", []),
-  // Budget spent or key expired: PROPOSAL `mode: "demo"`, the page labels events as examples.
+  // Budget spent or key expired: the sample is shown, labelled as an example.
   demoBudget: scenario(thursdayNow, "test", thursday, {
-    mode: "demo",
-    demoReason: "budget",
+    source: "sample",
+    fallbackReason: "budget",
   }),
   demoExpired: scenario(thursdayNow, "test", thursday, {
-    mode: "demo",
-    demoReason: "expired",
+    source: "sample",
+    fallbackReason: "expired",
   }),
 };
 
@@ -429,7 +431,6 @@ fs.writeFileSync(
   JSON.stringify(
     {
       invented: true,
-      proposals: ["discard.reason", "error line", "mode/demoReason"],
       scenarios,
     },
     null,

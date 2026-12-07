@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { DanceEvent, EventsResponse } from "../shared/event.js";
+import type { DanceEvent } from "../shared/event.js";
 import { ErrorBoundary } from "./error-boundary.js";
 import { EventCard } from "./event-card.js";
-import { resultMessage, sortForDisplay } from "./format.js";
+import { eventsFromResponse, resultMessage, sortForDisplay } from "./format.js";
 
 export const ERROR_MESSAGE = "Qualcosa è andato storto. Riprova tra poco.";
 
@@ -19,10 +19,9 @@ export function App() {
     setEvents([]);
 
     try {
-      const response = await fetch("/api/events");
+      const response = await fetch("/api/run");
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const { events } = (await response.json()) as Partial<EventsResponse>;
-      if (!Array.isArray(events)) throw new Error("Unexpected response shape");
+      const events = eventsFromResponse(await response.json());
       setStatus(resultMessage(events));
       setEvents(sortForDisplay(events));
     } catch (error) {

@@ -3,8 +3,12 @@
 // decides what to search and read. There was a second research round, asked by the
 // Reviewer: in the real runs it took 45 s more and changed nothing.
 
-import Anthropic from "@anthropic-ai/sdk";
+import Anthropic, {
+  APIConnectionTimeoutError,
+  APIError,
+} from "@anthropic-ai/sdk";
 import type { DanceEvent } from "../shared/event.js";
+import type { RunErrorCode } from "../shared/progress.js";
 import {
   buildCard,
   withUniqueIds,
@@ -155,9 +159,27 @@ export async function runPipeline(
   } catch (error) {
     // The failed call's own tokens are on the AgentError; earlier calls are in usage.
     if (error instanceof AgentError) addUsage(usage, error.usage);
+    options.onProgress({ type: "error", ...runErrorCode(error) });
     const message = error instanceof Error ? error.message : String(error);
     throw new PipelineError(message, usage, transcript, error);
   }
+}
+
+/** The public code of a failure; worth retrying when the API was slow or busy. */
+export function runErrorCode(error: unknown): {
+  code: RunErrorCode;
+  retryable: boolean;
+} {
+  if (error instanceof APIConnectionTimeoutError)
+    return { code: "timeout", retryable: true };
+  if (error instanceof APIError) {
+    // Errors sent mid-stream have no HTTP status, only the type.
+    if (error.status === 429 || error.type === "rate_limit_error")
+      return { code: "rate_limited", retryable: true };
+    if (error.status === 529 || error.type === "overloaded_error")
+      return { code: "overloaded", retryable: true };
+  }
+  return { code: "unknown", retryable: false };
 }
 
 async function runSteps(
@@ -261,6 +283,8 @@ async function runSteps(
           type: "discard",
           role: "reviewer",
           text: `Scartata ${fields.name}: è la serata solita del locale`,
+          name: fields.name,
+          reason: "usualNight",
         });
       return !usual;
     })
@@ -401,7 +425,14 @@ function dropOutsideWindow(
 ): Finding[] {
   return findings.filter((finding) => {
     const text = windowProblem(finding, window, beforeReview);
-    if (text) onProgress({ type: "discard", role: "reviewer", text });
+    if (text)
+      onProgress({
+        type: "discard",
+        role: "reviewer",
+        text,
+        name: fieldsOf(finding.block).name ?? "evento",
+        reason: "outsideWindow",
+      });
     return !text;
   });
 }

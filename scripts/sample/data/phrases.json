@@ -21,8 +21,9 @@
     "outOfArea": ["Questa è fuori Milano, la lascio."],
     "showOnly": ["Questa è solo uno show, niente pista."],
     "duplicate": ["Questa l'ho già vista."],
-    "past": ["Questa data è già passata."],
-    "notGay": ["Bella musica, ma di gay niente."]
+    "outsideWindow": ["Questa è fuori dalle date."],
+    "notGay": ["Bella musica, ma non fa per noi."],
+    "usualNight": ["Questa è la solita serata del locale, c'è già."]
   },
   "format": ["Stampo i volantini.", "Scelgo le foto venute meglio.", "Scrivo due righe per ogni serata."],
   "idle": ["Ancora un attimo.", "Ricontrollo le date.", "Tengo il posto in fila."],
