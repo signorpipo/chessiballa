@@ -55,7 +55,8 @@ any review.
 Run the ones the change needs, then show the owner the findings in Italian and ask which
 to fix:
 
-- always: `code-review-skill`, since the merge base with `main`;
+- always: Claude's own plain review of the diff since the merge base with `main`, against
+  the issue's "Done when" (no review skill; `code-review-skill` only if the owner asks);
 - server, secrets or user input: `security-review`;
 - UI: `accessibility-engineering` (WCAG 2.2 AA), and look at the page at 375 px, then
   desktop, in the `dev` preview;

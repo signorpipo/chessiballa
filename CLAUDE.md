@@ -154,9 +154,9 @@ the real cards are still to build.
 - Handle `pause_turn` (resend to continue) and stream events so searches and fetched
   pages can be shown in the live log.
 - The API key lives only on the server, never in the browser.
-- Agents output **JSON, not HTML**. The frontend renders it with a fixed template and
-  inserts values with `textContent` (no `innerHTML` with model output). Links must start
-  with `https://`.
+- Agents output **JSON, not HTML**. The frontend renders it with fixed React components,
+  which insert values as text (never `dangerouslySetInnerHTML` or `innerHTML` with model
+  output). Links must start with `https://`.
 - Stream progress to the page so the user sees the agents work; record it (with timings)
   in the shared cache so later visitors get a replay.
 - The cache in Blob holds only what could be public: progress log, events, cost. Raw pages
@@ -176,8 +176,12 @@ the real cards are still to build.
   (`src/agents/test-helpers.ts` has the stand-ins). A bug fix starts from a test that fails.
 - Keep it small: no extra dependencies, abstractions or config without a concrete need.
 - **Server:** Hono. Routes live under `/api`.
-- **Frontend:** plain HTML, CSS and TypeScript, no UI framework, built with Vite.
-  Animations use CSS, the Web Animations API and canvas. Fonts are self-hosted.
+- **Frontend (React since 2026-12-05):** React 19 with TypeScript (`.tsx`) and plain CSS,
+  built with Vite (`@vitejs/plugin-react`). Chosen to make React animation libraries and
+  component catalogues usable (React Three Fiber, Motion, React Bits); which animation
+  libraries to add is decided in the animation experiments; until then, animations use
+  CSS, the Web Animations API and canvas. Pure logic stays in `.ts` files with tests
+  (e.g. `src/web/format.ts`). Fonts are self-hosted.
 - **Hosting:** Vercel Hobby (free, no card), deployed from GitHub: every push to `main`
   updates https://chessiballa.vercel.app, every branch gets a preview URL. No Docker. Vercel
   builds the Vite page as static files and runs the Hono app as one Vercel Function.
@@ -282,8 +286,9 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   (GitHub's default setup) also scans every PR, push to `main` and once a week; its alerts
   are in the Security tab and do not block merging. The app's Auto-fix stays off: when
   a PR's CI ends, tell the owner the result and decide together what to fix.
-- Before merging: `npm run check` must pass (locally and in CI); use the `code-review-skill`
-  skill (checks standards and the Linear issue's spec), and
+- Before merging: `npm run check` must pass (locally and in CI); do Claude's own plain
+  review of the change (the default way, no review skill: `code-review-skill` only when the
+  owner asks for it), and
   `security-review` for anything touching the server, secrets or user input. For UI changes
   also run `accessibility-engineering` (WCAG 2.2 AA). If a change adds cookies, storage,
   logging, analytics or any third-party resource (fonts, CDNs, embeds), update the privacy
@@ -361,8 +366,8 @@ only where it makes a difference.
   committed is not Prettier-formatted (checked as it is on disk, so stage the formatted
   version). The hook prints the fix; never skip it with `--no-verify`.
 - **Skills:** `claude-api` (read before writing any Claude API code; do not rely on
-  memory), `ponytail` (keep changes minimal), `code-review-skill` (the review to use; not
-  the other code-review skills), `security-review`, `run`.
+  memory), `ponytail` (keep changes minimal), `code-review-skill` (only when the owner asks
+  for it; by default Claude reviews on its own), `security-review`, `run`.
   UI: `hallmark` (new pages and design directions; named here, so it may also redesign
   existing ones) and `impeccable` (critique, polish, animation, hardening), plus the
   anti-slop principles of `design-taste-frontend` (not its company-site gate). Do not use

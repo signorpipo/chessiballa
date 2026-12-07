@@ -4,13 +4,6 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
-## 2026-12-07: Default code review is Claude's own, not `code-review-skill`
-
-The owner asked to stop requiring the installed `code-review-skill` before merging. Claude
-reviews the change (or whatever was asked) the way it normally would; the skill is used
-only when the owner asks for it. `security-review` and `accessibility-engineering` rules
-are unchanged.
-
 ## 2026-12-07: Design research, first round (not final)
 
 Done in a side session from 2026-12-02 to 2026-12-07, with mobile mockups. Nothing is
