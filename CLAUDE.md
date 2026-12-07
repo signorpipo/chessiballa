@@ -151,9 +151,9 @@ the real cards are still to build.
 - Handle `pause_turn` (resend to continue) and stream events so searches and fetched
   pages can be shown in the live log.
 - The API key lives only on the server, never in the browser.
-- Agents output **JSON, not HTML**. The frontend renders it with a fixed template and
-  inserts values with `textContent` (no `innerHTML` with model output). Links must start
-  with `https://`.
+- Agents output **JSON, not HTML**. The frontend renders it with fixed React components,
+  which insert values as text (never `dangerouslySetInnerHTML` or `innerHTML` with model
+  output). Links must start with `https://`.
 - Stream progress to the page so the user sees the agents work; record it (with timings)
   in the shared cache so later visitors get a replay.
 - The cache in Blob holds only what could be public: progress log, events, cost. Raw pages
@@ -173,8 +173,12 @@ the real cards are still to build.
   (`src/agents/test-helpers.ts` has the stand-ins). A bug fix starts from a test that fails.
 - Keep it small: no extra dependencies, abstractions or config without a concrete need.
 - **Server:** Hono. Routes live under `/api`.
-- **Frontend:** plain HTML, CSS and TypeScript, no UI framework, built with Vite.
-  Animations use CSS, the Web Animations API and canvas. Fonts are self-hosted.
+- **Frontend (React since 2026-12-05):** React 19 with TypeScript (`.tsx`) and plain CSS,
+  built with Vite (`@vitejs/plugin-react`). Chosen to make React animation libraries and
+  component catalogues usable (React Three Fiber, Motion, React Bits); which animation
+  libraries to add is decided in the animation experiments; until then, animations use
+  CSS, the Web Animations API and canvas. Pure logic stays in `.ts` files with tests
+  (e.g. `src/web/format.ts`). Fonts are self-hosted.
 - **Hosting:** Vercel Hobby (free, no card), deployed from GitHub: every push to `main`
   updates https://chessiballa.vercel.app, every branch gets a preview URL. No Docker. Vercel
   builds the Vite page as static files and runs the Hono app as one Vercel Function.
