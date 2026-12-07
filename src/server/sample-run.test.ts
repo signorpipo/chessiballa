@@ -80,6 +80,21 @@ test("nights move by whole weeks into the cycle, places take the click date", ()
   }
 });
 
+test("one cycle still covers every kind and every certainty", () => {
+  // Regenerating the data must not silently drop a kind or a label from the sample.
+  const { events } = sampleRun(new Date("2026-12-10T18:00:00Z"));
+  assert.deepEqual([...new Set(events.map((event) => event.kind))].sort(), [
+    "bar",
+    "cruising",
+    "dance",
+    "sauna",
+  ]);
+  assert.deepEqual(
+    [...new Set(events.map((event) => event.certainty))].sort(),
+    ["confirmed", "recurring", "unverified"],
+  );
+});
+
 test("the sample run is clean: unique ids, no sources, no working fields, no cost", () => {
   const run = sampleRun(new Date("2026-12-10T18:00:00Z"));
   const ids = run.events.map((event) => event.id);

@@ -29,6 +29,16 @@ function shiftDate(text: string, days: number): string {
   return date.toISOString().slice(0, 10) + text.slice(10);
 }
 
+/** The log with its closing "done" line counting `count` events. */
+export function withDoneCount(
+  log: LoggedProgress[],
+  count: number,
+): LoggedProgress[] {
+  return log.map((entry) =>
+    entry.type === "done" ? { ...entry, events: count } : entry,
+  );
+}
+
 export function buildSampleRun(now: Date): RunResponse {
   const cycle = getCycle(now);
   const clickDate = getTimeWindow(now).startDate;
@@ -67,9 +77,7 @@ export function buildSampleRun(now: Date): RunResponse {
       to: cycle.searchWindow.endDate,
       events,
       // The saved log ends with the count of all 96 nights; this run keeps one cycle.
-      log: LOG.map((entry) =>
-        entry.type === "done" ? { ...entry, events: events.length } : entry,
-      ),
+      log: withDoneCount(LOG, events.length),
       seconds: (LOG.at(-1)?.ms ?? 0) / 1000,
       // Nothing was spent: the sample is invented.
       costUsd: 0,

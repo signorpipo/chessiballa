@@ -16,6 +16,17 @@ test("GET /api/run serves the sample run cut to the visitor's window", async () 
   assert.equal(body.status, "ready");
   if (body.status !== "ready") return;
   assert.equal(body.source, "sample");
+  // The replay's last line counts what the visitor gets, not the whole cycle.
+  assert.deepEqual(
+    body.run.log.filter((entry) => entry.type === "done"),
+    [
+      {
+        type: "done",
+        events: body.run.events.length,
+        ms: body.run.log.at(-1)!.ms,
+      },
+    ],
+  );
 
   const window = getTimeWindow(NOW);
   const nights = body.run.events.filter((event) => !event.isPlace);
