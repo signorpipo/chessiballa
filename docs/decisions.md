@@ -4,6 +4,20 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-07: Discard reasons, an error line and fallback reasons (ELIA-42)
+
+A `discard` keeps `text`, the full Italian sentence: the CLI, saved runs and replays read
+it. It gains an optional `name` and `reason` code, so the page can pick its own line.
+Only the code's own checks set them for now (window and usual night). Discards written by
+the models have no reason until the Reviewer prompt asks for codes, which needs a paid
+run and a `PIPELINE_VERSION` bump; that is left for later.
+
+A failed run logs one `error` line with only a code and whether a retry makes sense. The
+log is public, and error messages can hold URLs or keys.
+
+`RunResponse` gets an optional `fallbackReason`, allowed only with `previous` and
+`sample`. No version bump: the new fields are optional and old runs still read.
+
 ## 2026-12-07: The sample run moves by whole weeks (ELIA-42)
 
 `src/server/sample-run.ts` takes one cycle of the invented nights (Thursday 2026-12-03 to

@@ -1,14 +1,17 @@
 // The whole pipeline, with a fake Claude and a fake network.
 
+import { APIConnectionTimeoutError, APIError } from "@anthropic-ai/sdk";
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import {
   PipelineError,
   canResume,
+  runErrorCode,
   runPipeline,
   stepsBefore,
   type PipelineOptions,
 } from "./pipeline.js";
+import { AgentError, emptyUsage } from "./run-agent.js";
 import { knownPageUrls } from "./pages.js";
 import type { ProgressEvent } from "./progress.js";
 import {
@@ -137,9 +140,12 @@ test("events out of the window never reach the Reviewer", async () => {
     cards,
   ]);
   assert.doesNotMatch(prompt(1), /name: Vecchia/);
-  assert.ok(
-    log.some((item) => item.type === "discard" && /Vecchia/.test(item.text)),
+  const discard = log.find(
+    (item) => item.type === "discard" && /Vecchia/.test(item.text),
   );
+  assert.ok(discard?.type === "discard");
+  assert.equal(discard.name, "Vecchia");
+  assert.equal(discard.reason, "outsideWindow");
 });
 
 test("a confirmed night without proof is downgraded", async () => {
@@ -198,15 +204,51 @@ for (const [why, answer] of [
   });
 
 /** The error of a run that must fail. */
-async function failure(answers: Parameters<typeof fakeClient>[0]) {
+async function failure(
+  answers: Parameters<typeof fakeClient>[0],
+  log: ProgressEvent[] = [],
+) {
   try {
-    await run(answers);
+    await run(answers, { onProgress: (item) => log.push(item) });
   } catch (error) {
     assert.ok(error instanceof PipelineError);
     return error;
   }
   return assert.fail("the run didn't fail");
 }
+
+test("a failed run logs one error line with a code and no message", async () => {
+  const log: ProgressEvent[] = [];
+  await failure(
+    [
+      event(),
+      APIError.generate(429, undefined, "secret https://x.it", new Headers()),
+    ],
+    log,
+  );
+  const errors = log.filter((item) => item.type === "error");
+  assert.deepEqual(errors, [
+    { type: "error", code: "rate_limited", retryable: true },
+  ]);
+});
+
+test("runErrorCode maps a failure to a public code", () => {
+  const status = (code: number) =>
+    APIError.generate(code, undefined, "x", new Headers());
+  const cases: [unknown, ReturnType<typeof runErrorCode>][] = [
+    [new APIConnectionTimeoutError(), { code: "timeout", retryable: true }],
+    [status(429), { code: "rate_limited", retryable: true }],
+    [status(529), { code: "overloaded", retryable: true }],
+    [status(500), { code: "unknown", retryable: false }],
+    [new Error("boom"), { code: "unknown", retryable: false }],
+    [
+      new AgentError("cut off", emptyUsage()),
+      { code: "unknown", retryable: false },
+    ],
+  ];
+  for (const [error, expected] of cases)
+    assert.deepEqual(runErrorCode(error), expected);
+});
 
 test("a failed run keeps what it did and spent", async () => {
   const error = await failure([event(), new Error("spend limit")]);
@@ -300,11 +342,12 @@ test("a place's usual night never reaches the Reviewer", async () => {
     cards,
   ]);
   assert.doesNotMatch(prompt(1), /name: Sabato Hot Dog/);
-  assert.ok(
-    log.some(
-      (item) => item.type === "discard" && /Sabato Hot Dog/.test(item.text),
-    ),
+  const discard = log.find(
+    (item) => item.type === "discard" && /Sabato Hot Dog/.test(item.text),
   );
+  assert.ok(discard?.type === "discard");
+  assert.equal(discard.name, "Sabato Hot Dog");
+  assert.equal(discard.reason, "usualNight");
 });
 
 test("only a run with the Researcher's answer can be resumed", async () => {

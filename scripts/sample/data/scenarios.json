@@ -1,10 +1,5 @@
 {
   "invented": true,
-  "proposals": [
-    "discard.reason",
-    "error line",
-    "mode/demoReason"
-  ],
   "scenarios": {
     "many": {
       "now": "2026-12-03T18:30",
@@ -107,28 +102,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -1159,28 +1158,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -2539,28 +2542,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -3495,28 +3502,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -3793,28 +3804,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -3982,28 +3997,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -4478,7 +4497,8 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Karaoke al Pub",
+          "text": "Scartata Karaoke al Pub: niente di gay",
+          "name": "Karaoke al Pub",
           "reason": "notGay",
           "ms": 2803
         },
@@ -4600,28 +4620,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -5020,118 +5044,118 @@
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/la-fossa",
-          "ms": 2211
+          "ms": 2205
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/la-fossa",
           "title": "La Fossa",
-          "ms": 4769
+          "ms": 4720
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/officina-nove",
-          "ms": 5854
+          "ms": 5787
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/officina-nove",
           "title": "Officina Nove",
-          "ms": 6756
+          "ms": 6674
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/la-serra",
-          "ms": 8868
+          "ms": 8751
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/la-serra",
           "title": "La Serra",
-          "ms": 10521
+          "ms": 10377
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/circolo-luppolo",
-          "ms": 11700
+          "ms": 11536
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/circolo-luppolo",
           "title": "Circolo Luppolo",
-          "ms": 13864
+          "ms": 13664
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/capannone-7",
-          "ms": 16035
+          "ms": 15800
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/capannone-7",
           "title": "Capannone 7",
-          "ms": 17712
+          "ms": 17449
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/ferro-club",
-          "ms": 19718
+          "ms": 19422
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/ferro-club",
           "title": "Ferro Club",
-          "ms": 21612
+          "ms": 21284
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/vapore-sauna",
-          "ms": 23927
+          "ms": 23561
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/vapore-sauna",
           "title": "Vapore Sauna",
-          "ms": 24902
+          "ms": 24520
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/mammut",
-          "ms": 26186
+          "ms": 25783
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/mammut",
           "title": "Mammut",
-          "ms": 28247
+          "ms": 27810
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/binario-zero",
-          "ms": 30285
+          "ms": 29814
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/binario-zero",
           "title": "Binario Zero",
-          "ms": 30822
+          "ms": 30343
         },
         {
           "type": "tool_error",
@@ -5139,85 +5163,85 @@
           "tool": "web_fetch",
           "target": "https://example.org/chessiballa-fixture/site/bar-sottovoce",
           "errorCode": "unavailable",
-          "ms": 32828
+          "ms": 32315
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "serata gay venerdì Milano",
-          "ms": 34329
+          "ms": 33792
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "serata gay venerdì Milano",
           "results": 12,
-          "ms": 36891
+          "ms": 36311
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/venerdi-sbagliato",
-          "ms": 39184
+          "ms": 38566
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/venerdi-sbagliato",
           "title": "Venerdì Sbagliato",
-          "ms": 39882
+          "ms": 39252
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "party bear Milano dicembre",
-          "ms": 41489
+          "ms": 40833
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "party bear Milano dicembre",
           "results": 8,
-          "ms": 44052
+          "ms": 43353
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/pelo",
-          "ms": 46068
+          "ms": 45336
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/pelo",
           "title": "PELO tour",
-          "ms": 47980
+          "ms": 47216
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "techno queer Milano",
-          "ms": 49737
+          "ms": 48944
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "techno queer Milano",
           "results": 6,
-          "ms": 52274
+          "ms": 51439
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/frastuono",
-          "ms": 54802
+          "ms": 53926
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/frastuono",
           "title": null,
-          "ms": 56081
+          "ms": 55184
         },
         {
           "type": "tool_error",
@@ -5225,187 +5249,201 @@
           "tool": "web_fetch",
           "target": "https://example.org/chessiballa-fixture/site/tickets-frastuono",
           "errorCode": "too_many_requests",
-          "ms": 57274
+          "ms": 56357
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "aperitivo LGBT domenica Milano",
-          "ms": 59637
+          "ms": 58681
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "aperitivo LGBT domenica Milano",
           "results": 9,
-          "ms": 60822
+          "ms": 59847
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "serata gay Sesto San Giovanni",
-          "ms": 61589
+          "ms": 60601
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "serata gay Sesto San Giovanni",
           "results": 3,
-          "ms": 62694
+          "ms": 61688
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "sauna gay Milano orari",
-          "ms": 64104
+          "ms": 63075
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "sauna gay Milano orari",
           "results": 10,
-          "ms": 65203
+          "ms": 64155
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/sauna-nebbia",
-          "ms": 67799
+          "ms": 66708
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/sauna-nebbia",
           "title": "Sauna Nebbia",
-          "ms": 69509
+          "ms": 68390
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "cruising club Milano",
-          "ms": 71620
+          "ms": 70466
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "cruising club Milano",
           "results": 7,
-          "ms": 74078
+          "ms": 72883
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/la-tana",
-          "ms": 74626
+          "ms": 73422
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/la-tana",
           "title": "La Tana",
-          "ms": 75674
+          "ms": 74453
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "pattinaggio queer Milano",
-          "ms": 77392
+          "ms": 76143
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "pattinaggio queer Milano",
           "results": 2,
-          "ms": 78990
+          "ms": 77714
         },
         {
           "type": "fetch",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/ghiacciaia-isola",
-          "ms": 80383
+          "ms": 79084
         },
         {
           "type": "fetch_done",
           "role": "researcher",
           "url": "https://example.org/chessiballa-fixture/site/ghiacciaia-isola",
           "title": "Ghiacciaia Isola",
-          "ms": 81244
+          "ms": 79931
         },
         {
           "type": "search",
           "role": "researcher",
           "query": "circuit party Milano gennaio",
-          "ms": 83774
+          "ms": 82419
         },
         {
           "type": "search_done",
           "role": "researcher",
           "query": "circuit party Milano gennaio",
           "results": 0,
-          "ms": 84314
+          "ms": 82950
         },
         {
           "type": "other_tool",
           "role": "researcher",
           "name": "code_execution",
-          "ms": 85577
+          "ms": 84192
         },
         {
           "type": "stage",
           "role": "reviewer",
-          "ms": 86790
+          "ms": 85385
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
-          "ms": 88750
+          "ms": 87313
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
-          "ms": 91316
+          "ms": 89836
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
-          "ms": 92927
+          "ms": 91421
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
-          "ms": 93724
+          "ms": 92205
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Halloween al Velluto",
-          "reason": "past",
-          "ms": 95081
+          "text": "Scartata Halloween al Velluto: fuori dal periodo",
+          "name": "Halloween al Velluto",
+          "reason": "outsideWindow",
+          "ms": 93539
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Ladies Night Isola",
+          "text": "Scartata Ladies Night Isola: serata solo per donne",
+          "name": "Ladies Night Isola",
           "reason": "notGay",
-          "ms": 96153
+          "ms": 94594
+        },
+        {
+          "type": "discard",
+          "role": "reviewer",
+          "text": "Scartata Giovedì al Velluto: è la serata solita del locale",
+          "name": "Giovedì al Velluto",
+          "reason": "usualNight",
+          "ms": 95834
         },
         {
           "type": "stage",
           "role": "formatter",
-          "ms": 97414
+          "ms": 97210
         },
         {
           "type": "done",
           "events": 19,
-          "ms": 98814
+          "ms": 98377
         }
       ],
       "events": [
@@ -7525,8 +7563,8 @@
       },
       "twoSections": false,
       "logName": "test",
-      "mode": "demo",
-      "demoReason": "budget",
+      "source": "sample",
+      "fallbackReason": "budget",
       "log": [
         {
           "type": "stage",
@@ -7620,28 +7658,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },
@@ -8579,8 +8621,8 @@
       },
       "twoSections": false,
       "logName": "test",
-      "mode": "demo",
-      "demoReason": "expired",
+      "source": "sample",
+      "fallbackReason": "expired",
       "log": [
         {
           "type": "stage",
@@ -8674,28 +8716,32 @@
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Bingo in Tacchi",
+          "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+          "name": "Bingo in Tacchi",
           "reason": "showOnly",
           "ms": 3230
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Notte Bianca Bergamo",
+          "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+          "name": "Notte Bianca Bergamo",
           "reason": "outOfArea",
           "ms": 3375
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "LACCA (doppione)",
+          "text": "Scartata LACCA: doppione",
+          "name": "LACCA",
           "reason": "duplicate",
           "ms": 3640
         },
         {
           "type": "discard",
           "role": "reviewer",
-          "text": "Techno Club Lambrate",
+          "text": "Scartata Techno Club Lambrate: niente di gay",
+          "name": "Techno Club Lambrate",
           "reason": "notGay",
           "ms": 3905
         },

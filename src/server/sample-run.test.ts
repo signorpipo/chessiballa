@@ -2,8 +2,20 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import sampleData from "../../scripts/sample/data/events.json" with { type: "json" };
+import sampleLog from "../../scripts/sample/data/log.json" with { type: "json" };
+import phrases from "../../scripts/sample/data/phrases.json" with { type: "json" };
+import sampleScenarios from "../../scripts/sample/data/scenarios.json" with { type: "json" };
 import { getTimeWindow } from "../agents/time-window.js";
-import { PIPELINE_VERSION, type RunResult } from "../shared/run.js";
+import {
+  DISCARD_REASONS,
+  RUN_ERROR_CODES,
+  type ProgressEvent,
+} from "../shared/progress.js";
+import {
+  FALLBACK_REASONS,
+  PIPELINE_VERSION,
+  type RunResult,
+} from "../shared/run.js";
 import { buildSampleRun } from "./sample-run.js";
 
 const root = new URL("../../", import.meta.url);
@@ -94,6 +106,56 @@ test("the sample run is clean: unique ids, no sources, no working fields, no cos
       }
     }
   }
+});
+
+test("the sample logs and scenarios use only the shapes in shared/", () => {
+  // A Record, so a new event type the sample doesn't know about fails the typecheck.
+  const types: Record<ProgressEvent["type"], true> = {
+    stage: true,
+    search: true,
+    search_done: true,
+    fetch: true,
+    fetch_done: true,
+    tool_error: true,
+    other_tool: true,
+    discard: true,
+    error: true,
+    done: true,
+  };
+  const scenarios = Object.entries(
+    sampleScenarios.scenarios as Record<
+      string,
+      {
+        log: Record<string, unknown>[];
+        source?: string;
+        fallbackReason?: string;
+      }
+    >,
+  );
+  const logs = [
+    ["log.json", sampleLog as Record<string, unknown>[]] as const,
+    ...scenarios.map(([name, { log }]) => [name, log] as const),
+  ];
+  for (const [name, log] of logs) {
+    for (const line of log) {
+      const where = `${name}: ${JSON.stringify(line)}`;
+      assert.ok(Object.hasOwn(types, String(line.type)), where);
+      if (line.type === "discard") {
+        assert.match(String(line.text), /^Scartata /, where);
+        assert.ok(DISCARD_REASONS.includes(line.reason as never), where);
+      }
+      if (line.type === "error")
+        assert.ok(RUN_ERROR_CODES.includes(line.code as never), where);
+    }
+  }
+  for (const [name, { source, fallbackReason }] of scenarios) {
+    if (fallbackReason === undefined) continue;
+    assert.ok(FALLBACK_REASONS.includes(fallbackReason as never), name);
+    // Only a fallback has a reason: the type allows it with `previous` and `sample` only.
+    assert.ok(source === "previous" || source === "sample", name);
+  }
+  for (const reason of Object.keys(phrases.discard))
+    assert.ok(DISCARD_REASONS.includes(reason as never), reason);
 });
 
 test("no invented name is a real venue, night, DJ or organiser", () => {

@@ -1,6 +1,6 @@
 // Fake progress log for the invented run, in the ProgressEvent shape of src/agents/progress.ts,
-// lasting about 4.5 s (test speed). Discards carry a `reason` code so the page can pick the line
-// from phrases.json; `reason` is not in ProgressEvent yet (decide during integration).
+// lasting about 4.5 s (test speed). Discards carry the full sentence in `text`, plus `name` and
+// a `reason` code (DISCARD_REASONS in src/shared/progress.ts) so the page can pick its line.
 // Usage: node log.mjs <out.json>
 import fs from "node:fs";
 
@@ -27,10 +27,38 @@ const steps = [
   ["fetch", { url: `${SITE}/capannone-7` }],
   ["fetch_done", { url: `${SITE}/capannone-7`, title: "Capannone 7" }],
   ["stage", { role: "reviewer" }],
-  ["discard", { text: "Bingo in Tacchi", reason: "showOnly" }],
-  ["discard", { text: "Notte Bianca Bergamo", reason: "outOfArea" }],
-  ["discard", { text: "LACCA (doppione)", reason: "duplicate" }],
-  ["discard", { text: "Techno Club Lambrate", reason: "notGay" }],
+  [
+    "discard",
+    {
+      text: "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+      name: "Bingo in Tacchi",
+      reason: "showOnly",
+    },
+  ],
+  [
+    "discard",
+    {
+      text: "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+      name: "Notte Bianca Bergamo",
+      reason: "outOfArea",
+    },
+  ],
+  [
+    "discard",
+    {
+      text: "Scartata LACCA: doppione",
+      name: "LACCA",
+      reason: "duplicate",
+    },
+  ],
+  [
+    "discard",
+    {
+      text: "Scartata Techno Club Lambrate: niente di gay",
+      name: "Techno Club Lambrate",
+      reason: "notGay",
+    },
+  ],
   ["stage", { role: "formatter" }],
   ["done", { events: 96 }],
 ];

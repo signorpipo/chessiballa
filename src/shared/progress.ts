@@ -4,6 +4,26 @@
 
 export type AgentRole = "researcher" | "reviewer" | "formatter";
 
+/** Why a night was set aside, when the code knows it; the page picks its line from it. */
+export const DISCARD_REASONS = [
+  "outOfArea",
+  "showOnly",
+  "duplicate",
+  "notGay",
+  "outsideWindow",
+  "usualNight",
+] as const;
+export type DiscardReason = (typeof DISCARD_REASONS)[number];
+
+/** Why a run stopped. Only the code goes in the log, never the message: the log is public. */
+export const RUN_ERROR_CODES = [
+  "timeout",
+  "rate_limited",
+  "overloaded",
+  "unknown",
+] as const;
+export type RunErrorCode = (typeof RUN_ERROR_CODES)[number];
+
 export type ProgressEvent =
   | { type: "stage"; role: AgentRole }
   | { type: "search"; role: AgentRole; query: string }
@@ -19,8 +39,19 @@ export type ProgressEvent =
     }
   /** A server tool other than web_search and web_fetch. */
   | { type: "other_tool"; role: AgentRole; name: string }
-  /** Something set aside, in Italian, e.g. "Scartata La Boum: chiusa". */
-  | { type: "discard"; role: AgentRole; text: string }
+  /**
+   * Something set aside, in Italian, e.g. "Scartata La Boum: chiusa". `name` and `reason`
+   * only when the code knows why (the models' discards are free text).
+   */
+  | {
+      type: "discard";
+      role: AgentRole;
+      text: string;
+      name?: string;
+      reason?: DiscardReason;
+    }
+  /** The run failed; sent once, just before it stops. */
+  | { type: "error"; code: RunErrorCode; retryable: boolean }
   | { type: "done"; events: number };
 
 /** A progress event with the milliseconds since the run started. */

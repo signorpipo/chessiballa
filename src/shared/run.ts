@@ -41,7 +41,17 @@ export type RunResult = {
  */
 export type RunSource = "live" | "cache" | "previous" | "sample";
 
+/** Why a fallback is shown instead of a real run: budget spent, key expired, or a failure. */
+export const FALLBACK_REASONS = ["budget", "expired", "error"] as const;
+export type FallbackReason = (typeof FALLBACK_REASONS)[number];
+
 /** Answer to the page: a run, or a marker saying someone else's run is going on. */
 export type RunResponse =
-  | { status: "ready"; source: RunSource; run: RunResult }
+  | { status: "ready"; source: "live" | "cache"; run: RunResult }
+  | {
+      status: "ready";
+      source: "previous" | "sample";
+      run: RunResult;
+      fallbackReason?: FallbackReason;
+    }
   | { status: "running"; startedAt: string; log: LoggedProgress[] };

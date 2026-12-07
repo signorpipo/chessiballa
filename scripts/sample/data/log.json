@@ -91,28 +91,32 @@
   {
     "type": "discard",
     "role": "reviewer",
-    "text": "Bingo in Tacchi",
+    "text": "Scartata Bingo in Tacchi: è solo uno show, non si balla",
+    "name": "Bingo in Tacchi",
     "reason": "showOnly",
     "ms": 3230
   },
   {
     "type": "discard",
     "role": "reviewer",
-    "text": "Notte Bianca Bergamo",
+    "text": "Scartata Notte Bianca Bergamo: fuori dalla zona di Milano",
+    "name": "Notte Bianca Bergamo",
     "reason": "outOfArea",
     "ms": 3375
   },
   {
     "type": "discard",
     "role": "reviewer",
-    "text": "LACCA (doppione)",
+    "text": "Scartata LACCA: doppione",
+    "name": "LACCA",
     "reason": "duplicate",
     "ms": 3640
   },
   {
     "type": "discard",
     "role": "reviewer",
-    "text": "Techno Club Lambrate",
+    "text": "Scartata Techno Club Lambrate: niente di gay",
+    "name": "Techno Club Lambrate",
     "reason": "notGay",
     "ms": 3905
   },
