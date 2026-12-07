@@ -252,7 +252,7 @@ test("each agent can have its own model", async () => {
 test("links that aren't https never reach the cards", async () => {
   const unsafe = event().replace("https://a.it/notte", "javascript:alert(1)");
   const { find } = await run([unsafe, review(), cards]);
-  assert.equal(find("Notte Blu")!.sourceUrl, "");
+  assert.equal(find("Notte Blu")!.sourceUrl, null);
 });
 
 test("cards with the same name and evening get different ids", async () => {

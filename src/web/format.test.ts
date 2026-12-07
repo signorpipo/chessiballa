@@ -32,6 +32,7 @@ describe("isSafeLink", () => {
     assert.equal(isSafeLink("http://example.com"), false);
     assert.equal(isSafeLink("javascript:alert(1)"), false);
     assert.equal(isSafeLink("not a url"), false);
+    assert.equal(isSafeLink(null), false);
   });
 });
 

@@ -226,6 +226,14 @@ const answer = (url: string) => {
   return new Response("x", { headers: { "content-type": type } });
 };
 
+test("dropBrokenLinks leaves a missing source as null", async () => {
+  fakeNetwork(answer);
+  const result = await dropBrokenLinks(event({ sourceUrl: null }), [
+    "https://b.it/ok",
+  ]);
+  assert.equal(result.sourceUrl, null);
+});
+
 test("dropBrokenLinks drops dead links and replaces a dead source", async () => {
   fakeNetwork(answer);
   const result = await dropBrokenLinks(

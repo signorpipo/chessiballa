@@ -46,6 +46,7 @@ test("fixed cards have unique ids, safe links and a real label", () => {
   ];
   assert.equal(new Set(cards.map(({ id }) => id)).size, cards.length);
   for (const card of cards) {
+    assert.ok(card.sourceUrl, card.name);
     assert.match(card.sourceUrl, /^https:\/\//, card.name);
     assert.notEqual(card.certainty, "confirmed", card.name);
     assert.ok(card.description, card.name);

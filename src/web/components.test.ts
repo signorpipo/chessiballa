@@ -26,6 +26,11 @@ describe("EventCard", () => {
     assert.doesNotMatch(html, /javascript:/);
   });
 
+  it("shows no source link for a card without a source", () => {
+    const html = renderCard(sampleEvent({ sourceUrl: null }));
+    assert.doesNotMatch(html, /<a /);
+  });
+
   it("shows model text as text, never as HTML", () => {
     const html = renderCard(sampleEvent({ description: "<b>forte</b>" }));
     assert.match(html, /&lt;b&gt;forte&lt;\/b&gt;/);

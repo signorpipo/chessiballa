@@ -374,3 +374,15 @@ keep our function light and cheap to host.
 Agreed with the owner: gay male (or strongly gay-friendly) nights where people dance, in
 Milan and the hinterland, from the click to Sunday. Uncertain events are shown with a
 label rather than hidden: the owner would rather check a doubtful night than miss it.
+
+## 2026-12-07: One run shape for the page, the cache and the sample
+
+`src/shared/run.ts` defines `RunResult` (events, progress log with timings, cost, days
+searched, `PIPELINE_VERSION`) and `RunResponse` (a ready run with its `source`: live, cache,
+previous or sample; or a "running" marker). The Blob cache, the previous-cycle fallback and
+the sample run all use it, so the page never cares where a run came from. `toRunResult`
+copies only the public fields, so transcripts and raw pages cannot reach the cache.
+
+`sourceUrl` became `string | null`: the pipeline already used `""` for "no source", and the
+sample run has no source links. The progress event types moved to `src/shared/progress.ts`
+because the page reads them too.

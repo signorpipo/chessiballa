@@ -36,7 +36,8 @@ export function formatStart(startsAt: string): string {
 }
 
 // Only well-formed https links are shown.
-export function isSafeLink(value: string): boolean {
+export function isSafeLink(value: string | null): value is string {
+  if (!value) return false;
   try {
     return new URL(value).protocol === "https:";
   } catch {
