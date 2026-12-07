@@ -1,0 +1,129 @@
+[
+  {
+    "type": "stage",
+    "role": "researcher",
+    "ms": 0
+  },
+  {
+    "type": "fetch",
+    "role": "researcher",
+    "url": "https://example.org/chessiballa-fixture/site/la-fossa",
+    "ms": 265
+  },
+  {
+    "type": "fetch_done",
+    "role": "researcher",
+    "url": "https://example.org/chessiballa-fixture/site/la-fossa",
+    "title": "La Fossa",
+    "ms": 530
+  },
+  {
+    "type": "fetch",
+    "role": "researcher",
+    "url": "https://example.org/chessiballa-fixture/site/officina-nove",
+    "ms": 675
+  },
+  {
+    "type": "fetch_done",
+    "role": "researcher",
+    "url": "https://example.org/chessiballa-fixture/site/officina-nove",
+    "title": "Officina Nove",
+    "ms": 940
+  },
+  {
+    "type": "search",
+    "role": "researcher",
+    "query": "serata gay sabato Milano",
+    "ms": 1205
+  },
+  {
+    "type": "search_done",
+    "role": "researcher",
+    "query": "serata gay sabato Milano",
+    "results": 11,
+    "ms": 1350
+  },
+  {
+    "type": "fetch",
+    "role": "researcher",
+    "url": "https://example.org/chessiballa-fixture/site/ferro-club",
+    "ms": 1615
+  },
+  {
+    "type": "tool_error",
+    "role": "researcher",
+    "tool": "web_fetch",
+    "target": "https://example.org/chessiballa-fixture/site/bar-sottovoce",
+    "errorCode": "unavailable",
+    "ms": 1880
+  },
+  {
+    "type": "search",
+    "role": "researcher",
+    "query": "capodanno queer Milano",
+    "ms": 2025
+  },
+  {
+    "type": "search_done",
+    "role": "researcher",
+    "query": "capodanno queer Milano",
+    "results": 0,
+    "ms": 2290
+  },
+  {
+    "type": "fetch",
+    "role": "researcher",
+    "url": "https://example.org/chessiballa-fixture/site/capannone-7",
+    "ms": 2555
+  },
+  {
+    "type": "fetch_done",
+    "role": "researcher",
+    "url": "https://example.org/chessiballa-fixture/site/capannone-7",
+    "title": "Capannone 7",
+    "ms": 2700
+  },
+  {
+    "type": "stage",
+    "role": "reviewer",
+    "ms": 2965
+  },
+  {
+    "type": "discard",
+    "role": "reviewer",
+    "text": "Bingo in Tacchi",
+    "reason": "showOnly",
+    "ms": 3230
+  },
+  {
+    "type": "discard",
+    "role": "reviewer",
+    "text": "Notte Bianca Bergamo",
+    "reason": "outOfArea",
+    "ms": 3375
+  },
+  {
+    "type": "discard",
+    "role": "reviewer",
+    "text": "LACCA (doppione)",
+    "reason": "duplicate",
+    "ms": 3640
+  },
+  {
+    "type": "discard",
+    "role": "reviewer",
+    "text": "Techno Club Lambrate",
+    "reason": "notGay",
+    "ms": 3905
+  },
+  {
+    "type": "stage",
+    "role": "formatter",
+    "ms": 4050
+  },
+  {
+    "type": "done",
+    "events": 96,
+    "ms": 4315
+  }
+]

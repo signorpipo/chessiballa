@@ -1,0 +1,4877 @@
+{
+  "invented": true,
+  "window": {
+    "start": "2026-12-03",
+    "end": "2027-02-03"
+  },
+  "events": [
+    {
+      "id": "bagni-nord-place",
+      "kind": "sauna",
+      "isPlace": true,
+      "openingHours": "Mer-dom 14-02",
+      "name": "Bagni Nord",
+      "venue": "Bagni Nord",
+      "address": "Via delle Piscine 190, Cinisello Balsamo",
+      "town": "Cinisello Balsamo",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": "22 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Grande sauna appena fuori Milano, con piscina e giardino d'inverno. Comoda in macchina.",
+      "imageUrl": "/sample/sauna-bagni-nord.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Orari presi da una guida vecchia, da ricontrollare.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "misto d'età"
+        ],
+        "music": [
+          "lounge"
+        ],
+        "dressCode": null,
+        "notes": "Parcheggio interno gratuito. Piscina chiusa il lunedì per pulizia.",
+        "images": [
+          "/sample/sauna-bagni-nord-interno.svg",
+          "/sample/sauna-bagni-nord-sala.svg"
+        ]
+      },
+      "_origin": "place",
+      "_image": "sauna-bagni-nord"
+    },
+    {
+      "id": "bar-pettegolo-place",
+      "kind": "bar",
+      "isPlace": true,
+      "openingHours": "Tutti i giorni 18-01",
+      "name": "Bar Pettegolo",
+      "venue": "Bar Pettegolo",
+      "address": "Via dei Pettegolezzi 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Cocktail bar queer con drag queen al bancone il venerdì.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [],
+        "performers": [
+          "Lola Polenta"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": "Drag al bancone il venerdì dalle 22.",
+        "images": []
+      },
+      "_origin": "place",
+      "_image": null
+    },
+    {
+      "id": "bar-sottovoce-place",
+      "kind": "bar",
+      "isPlace": true,
+      "openingHours": null,
+      "name": "Bar Sottovoce",
+      "venue": "Bar Sottovoce",
+      "address": "Via del Sottovoce 40, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Bar storico della zona, segnalato su una guida ma senza sito: orari non noti.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Nessuna fonte recente: potrebbe essere chiuso.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [],
+        "music": [],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "place",
+      "_image": null
+    },
+    {
+      "id": "ferro-club-place",
+      "kind": "cruising",
+      "isPlace": true,
+      "openingHours": "Mar-dom 21-04",
+      "name": "Ferro Club",
+      "venue": "Ferro Club",
+      "address": "Via delle Catene 12, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Cruising club leather e fetish: labirinto, cabine e una sala bar. Il martedì è naked.",
+      "imageUrl": "/sample/cruising-ferro.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "fetish",
+          "leather",
+          "over 30"
+        ],
+        "music": [
+          "dark electro"
+        ],
+        "dressCode": "leather gradito",
+        "notes": "Guardaroba obbligatorio, 2 €. Il martedì è naked.",
+        "images": [
+          "/sample/cruising-ferro-interno.svg"
+        ]
+      },
+      "_origin": "place",
+      "_image": "cruising-ferro"
+    },
+    {
+      "id": "la-tana-place",
+      "kind": "cruising",
+      "isPlace": true,
+      "openingHours": "Tutti i giorni 21-03, dom 15-22",
+      "name": "La Tana",
+      "venue": "La Tana",
+      "address": "Via della Tana 4, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": "10-15 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Cruising club con serate a tema quasi ogni sera: naked, underwear, mask. La domenica pomeriggio è solo nudo.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "misto",
+          "habitué"
+        ],
+        "music": [],
+        "dressCode": "dipende dalla serata",
+        "notes": "Lun naked, mer underwear, ven mask. La domenica pomeriggio solo nudo.",
+        "images": [
+          "/sample/la-tana-interno.svg"
+        ]
+      },
+      "_origin": "place",
+      "_image": null
+    },
+    {
+      "id": "lanterna-place",
+      "kind": "bar",
+      "isPlace": true,
+      "openingHours": "Mar-dom 18-02",
+      "name": "Lanterna",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Bar gay di Porta Venezia, piccolo e sempre pieno. D'estate si beve in strada.",
+      "imageUrl": "/sample/bar-lanterna.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "giovani",
+          "queer"
+        ],
+        "music": [
+          "pop",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Niente posti a sedere dentro, si sta in strada anche d'inverno.",
+        "images": [
+          "/sample/bar-lanterna-interno.svg",
+          "/sample/bar-lanterna-sala.svg"
+        ]
+      },
+      "_origin": "place",
+      "_image": "bar-lanterna"
+    },
+    {
+      "id": "mammut-place",
+      "kind": "bar",
+      "isPlace": true,
+      "openingHours": "Gio-sab 21-03",
+      "name": "Mammut",
+      "venue": "Mammut",
+      "address": "Viale dei Mammut 240, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": null,
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Bar bear con musica dal vivo il giovedì e una piccola pista il sabato.",
+      "imageUrl": "/sample/bar-mammut.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/mammutbar"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/mammutbar"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "bear",
+          "chaser",
+          "over 35"
+        ],
+        "music": [
+          "live",
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": "Il giovedì concerto acustico alle 22.",
+        "images": [
+          "/sample/bar-mammut-interno.svg"
+        ]
+      },
+      "_origin": "place",
+      "_image": "bar-mammut"
+    },
+    {
+      "id": "sauna-nebbia-place",
+      "kind": "sauna",
+      "isPlace": true,
+      "openingHours": "Lun-dom 12-24",
+      "name": "Sauna Nebbia",
+      "venue": "Sauna Nebbia",
+      "address": "Via della Nebbia 21, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": "18 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sauna piccola e tranquilla vicino alla Centrale, frequentata soprattutto nel pomeriggio.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "over 40",
+          "habitué"
+        ],
+        "music": [],
+        "dressCode": "asciugamano",
+        "notes": "Piccola: nel weekend dopo le 18 può esserci da aspettare.",
+        "images": [
+          "/sample/sauna-nebbia-interno.svg"
+        ]
+      },
+      "_origin": "place",
+      "_image": null
+    },
+    {
+      "id": "vapore-sauna-place",
+      "kind": "sauna",
+      "isPlace": true,
+      "openingHours": "Tutti i giorni 13-01, ven-sab fino alle 06",
+      "name": "Vapore Sauna",
+      "venue": "Vapore Sauna",
+      "address": "Via dei Vapori 70, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03",
+      "endsAt": null,
+      "price": "20 €, 14 € under 26",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sauna gay su due piani: finlandese, bagno turco, idromassaggio e una piccola area relax con bar.",
+      "imageUrl": "/sample/sauna-vapore.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/vapore-sauna"
+        }
+      ],
+      "lastEntry": "00:00",
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "misto d'età",
+          "turisti"
+        ],
+        "music": [
+          "lounge"
+        ],
+        "dressCode": "asciugamano",
+        "notes": "Asciugamano e ciabatte inclusi. Il mercoledì ingresso ridotto under 30.",
+        "images": [
+          "/sample/sauna-vapore-interno.svg",
+          "/sample/sauna-vapore-sala.svg"
+        ]
+      },
+      "_origin": "place",
+      "_image": "sauna-vapore"
+    },
+    {
+      "id": "giovedi-al-velluto-2026-12-03",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Giovedì al Velluto",
+      "venue": "Velluto",
+      "address": "Via delle Tende Rosse 51, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-03T23:30",
+      "endsAt": "2026-12-04T03:00",
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "no",
+      "signupUrl": null,
+      "signupNote": "Niente lista: si entra con la selezione alla porta.",
+      "description": "Club elegante e misto: il giovedì, per tradizione, è la sera dei gay.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "over 30"
+        ],
+        "music": [
+          "house",
+          "deep house"
+        ],
+        "dressCode": "elegante",
+        "notes": "Selezione all'ingresso. Tavoli solo su prenotazione.",
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "scivolone-2026-12-04",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Scivolone",
+      "venue": "Ghiacciaia Isola",
+      "address": "Via del Ghiaccio 18, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-04T20:00",
+      "endsAt": "2026-12-04T23:30",
+      "price": "8 € con pattini",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Pattini a noleggio e DJ set pop sul ghiaccio: il venerdì sera la pista diventa queer. Cadere fa parte del gioco.",
+      "imageUrl": "/sample/flyer-ghiaccio.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/scivolone-2026-12-04",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Teo Vinile"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "anni 2000"
+        ],
+        "dressCode": null,
+        "notes": "All'aperto, si annulla con la pioggia. Pattini dal 36 al 47.",
+        "images": [
+          "/sample/flyer-ghiaccio-sala.svg",
+          "/sample/flyer-ghiaccio-retro.svg"
+        ]
+      },
+      "_origin": "seasonal",
+      "_image": "flyer-ghiaccio"
+    },
+    {
+      "id": "notte-finlandese-2026-12-04",
+      "kind": "sauna",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Notte Finlandese",
+      "venue": "Vapore Sauna",
+      "address": "Via dei Vapori 70, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-04T21:00",
+      "endsAt": "2026-12-05T04:00",
+      "price": "25 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Il primo venerdì del mese la sauna resta aperta tutta la notte, solo naked, con DJ in area relax.",
+      "imageUrl": "/sample/flyer-notte-finlandese.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": "02:00",
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Kappa Nove"
+        ],
+        "performers": [],
+        "crowd": [
+          "misto d'età"
+        ],
+        "music": [
+          "ambient",
+          "deep house"
+        ],
+        "dressCode": "naked",
+        "notes": "Tisane gratis in area relax.",
+        "images": [
+          "/sample/flyer-notte-finlandese-interno.svg"
+        ]
+      },
+      "_origin": "monthly",
+      "_image": "flyer-notte-finlandese"
+    },
+    {
+      "id": "venerdi-sbagliato-angeli-caduti-2026-12-04",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Venerdì Sbagliato: Angeli Caduti",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-04T23:30",
+      "endsAt": "2026-12-05T05:00",
+      "price": "15-20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/venerdi-sbagliato",
+      "signupNote": "In lista Telegram entro le 18: ingresso ridotto.",
+      "description": "Tema della serata: Angeli Caduti. Pop, trash ed electro su due piste, parrucche gradite. Ogni venerdì un tema diverso.",
+      "imageUrl": "/sample/flyer-venerdi-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/venerdi-sbagliato-angeli-caduti-2026-12-04",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/venerdisbagliato"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/venerdisbagliato"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Sbagliato",
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash",
+          "electro"
+        ],
+        "dressCode": "parrucca gradita",
+        "notes": "Due sale: pop nella grande, electro nella piccola. Ridotto con lista Telegram entro le 18.",
+        "images": [
+          "/sample/flyer-venerdi-sbagliato-retro.svg",
+          "/sample/flyer-venerdi-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-venerdi-sbagliato"
+    },
+    {
+      "id": "miele-2026-12-05",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Miele",
+      "venue": "Mammut",
+      "address": "Viale dei Mammut 240, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-05T22:30",
+      "endsAt": "2026-12-06T04:00",
+      "price": "10 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Il primo sabato del mese il Mammut toglie i tavoli e diventa una pista per bear e chaser.",
+      "imageUrl": "/sample/flyer-miele.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Orso Polare"
+        ],
+        "performers": [],
+        "crowd": [
+          "bear",
+          "chaser"
+        ],
+        "music": [
+          "pop",
+          "disco"
+        ],
+        "dressCode": null,
+        "notes": "Chi arriva in camicia a quadri entra a 8 €.",
+        "images": [
+          "/sample/flyer-miele-retro.svg"
+        ]
+      },
+      "_origin": "monthly",
+      "_image": "flyer-miele"
+    },
+    {
+      "id": "binario-zero-2026-12-05",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2026-12-05T23:00",
+      "endsAt": "2026-12-06T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "pelo-2026-12-05",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "PELO",
+      "venue": "Capannone 7",
+      "address": "Via dei Capannoni 7, Corsico",
+      "town": "Corsico",
+      "startsAt": "2026-12-05T23:00",
+      "endsAt": "2026-12-06T05:00",
+      "price": "25 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Il party itinerante per bear e daddy fa tappa a Corsico: pop, dance e dark room.",
+      "imageUrl": "/sample/flyer-pelo.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/pelo-2026-12-05",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Lady Brioche"
+        ],
+        "performers": [
+          "Vera Pelle"
+        ],
+        "crowd": [
+          "bear",
+          "daddy"
+        ],
+        "music": [
+          "pop",
+          "dance"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Dark room. Prevendita 20 € fino a venerdì.",
+        "images": [
+          "/sample/flyer-pelo-retro.svg",
+          "/sample/flyer-pelo-sala.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-pelo"
+    },
+    {
+      "id": "lacca-2026-12-05",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-05T23:45",
+      "endsAt": "2026-12-06T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2026-12-05",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2026-12-05",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-05T23:55",
+      "endsAt": "2026-12-06T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2026-12-06",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-06T19:30",
+      "endsAt": "2026-12-07T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "notte-di-sant-ambrogio-2026-12-07",
+      "kind": "cruising",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Notte di Sant'Ambrogio",
+      "venue": "La Tana",
+      "address": "Via della Tana 4, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-07T21:00",
+      "endsAt": "2026-12-08T02:00",
+      "price": "10 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Apertura straordinaria per il patrono: cruising senza dress code.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/notte-di-sant-ambrogio-2026-12-07",
+      "links": [],
+      "lastEntry": "01:00",
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "misto"
+        ],
+        "music": [],
+        "dressCode": "nessuno",
+        "notes": "Apertura straordinaria.",
+        "images": []
+      },
+      "_origin": "special",
+      "_image": null
+    },
+    {
+      "id": "festivo-naked-2026-12-08",
+      "kind": "cruising",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Festivo Naked",
+      "venue": "Ferro Club",
+      "address": "Via delle Catene 12, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-08T15:00",
+      "endsAt": "2026-12-08T21:00",
+      "price": "12 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Per l'Immacolata il Ferro apre di pomeriggio, solo naked. Armadietti inclusi.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/festivo-naked-2026-12-08",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "misto d'età"
+        ],
+        "music": [],
+        "dressCode": "naked",
+        "notes": "Armadietti inclusi.",
+        "images": []
+      },
+      "_origin": "special",
+      "_image": null
+    },
+    {
+      "id": "ombretto-2026-12-09",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-09T19:00",
+      "endsAt": "2026-12-10T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "giovedi-al-velluto-2026-12-10",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Giovedì al Velluto",
+      "venue": "Velluto",
+      "address": "Via delle Tende Rosse 51, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-10T23:30",
+      "endsAt": "2026-12-11T03:00",
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "no",
+      "signupUrl": null,
+      "signupNote": "Niente lista: si entra con la selezione alla porta.",
+      "description": "Club elegante e misto: il giovedì, per tradizione, è la sera dei gay.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "over 30"
+        ],
+        "music": [
+          "house",
+          "deep house"
+        ],
+        "dressCode": "elegante",
+        "notes": "Selezione all'ingresso. Tavoli solo su prenotazione.",
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "scivolone-2026-12-11",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Scivolone",
+      "venue": "Ghiacciaia Isola",
+      "address": "Via del Ghiaccio 18, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-11T20:00",
+      "endsAt": "2026-12-11T23:30",
+      "price": "8 € con pattini",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Pattini a noleggio e DJ set pop sul ghiaccio: il venerdì sera la pista diventa queer. Cadere fa parte del gioco.",
+      "imageUrl": "/sample/flyer-ghiaccio.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/scivolone-2026-12-11",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Teo Vinile"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "anni 2000"
+        ],
+        "dressCode": null,
+        "notes": "All'aperto, si annulla con la pioggia. Pattini dal 36 al 47.",
+        "images": [
+          "/sample/flyer-ghiaccio-sala.svg",
+          "/sample/flyer-ghiaccio-retro.svg"
+        ]
+      },
+      "_origin": "seasonal",
+      "_image": "flyer-ghiaccio"
+    },
+    {
+      "id": "venerdi-sbagliato-vent-anni-di-trash-2026-12-11",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Venerdì Sbagliato: Vent'anni di Trash",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-11T23:30",
+      "endsAt": "2026-12-12T05:00",
+      "price": "15-20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/venerdi-sbagliato",
+      "signupNote": "In lista Telegram entro le 18: ingresso ridotto.",
+      "description": "Tema della serata: Vent'anni di Trash. Pop, trash ed electro su due piste, parrucche gradite. Ogni venerdì un tema diverso.",
+      "imageUrl": "/sample/flyer-venerdi-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/venerdi-sbagliato-vent-anni-di-trash-2026-12-11",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/venerdisbagliato"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/venerdisbagliato"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Sbagliato",
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash",
+          "electro"
+        ],
+        "dressCode": "parrucca gradita",
+        "notes": "Due sale: pop nella grande, electro nella piccola. Ridotto con lista Telegram entro le 18.",
+        "images": [
+          "/sample/flyer-venerdi-sbagliato-retro.svg",
+          "/sample/flyer-venerdi-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-venerdi-sbagliato"
+    },
+    {
+      "id": "binario-zero-2026-12-12",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2026-12-12T23:00",
+      "endsAt": "2026-12-13T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "lacca-2026-12-12",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-12T23:45",
+      "endsAt": "2026-12-13T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2026-12-12",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2026-12-12",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-12T23:55",
+      "endsAt": "2026-12-13T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "merenda-disco-2026-12-13",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Merenda Disco",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-13T16:00",
+      "endsAt": "2026-12-13T22:00",
+      "price": "10 € con merenda",
+      "cardNeeded": true,
+      "cardName": "AICS",
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Festa diurna della domenica: torte, spritz e disco anni 70 e 80 dalle quattro del pomeriggio.",
+      "imageUrl": "/sample/flyer-merenda.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/merenda-disco-2026-12-13",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Fede Sirena",
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "misto",
+          "over 30"
+        ],
+        "music": [
+          "disco",
+          "anni 80"
+        ],
+        "dressCode": null,
+        "notes": "Torta fatta in casa fino a esaurimento. Bambini e cani ammessi fino alle 19.",
+        "images": [
+          "/sample/flyer-merenda-retro.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-merenda"
+    },
+    {
+      "id": "domenica-disperata-2026-12-13",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-13T19:30",
+      "endsAt": "2026-12-14T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2026-12-16",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-16T19:00",
+      "endsAt": "2026-12-17T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "giovedi-al-velluto-2026-12-17",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Giovedì al Velluto",
+      "venue": "Velluto",
+      "address": "Via delle Tende Rosse 51, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-17T23:30",
+      "endsAt": "2026-12-18T03:00",
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "no",
+      "signupUrl": null,
+      "signupNote": "Niente lista: si entra con la selezione alla porta.",
+      "description": "Club elegante e misto: il giovedì, per tradizione, è la sera dei gay.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "over 30"
+        ],
+        "music": [
+          "house",
+          "deep house"
+        ],
+        "dressCode": "elegante",
+        "notes": "Selezione all'ingresso. Tavoli solo su prenotazione.",
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "scivolone-2026-12-18",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Scivolone",
+      "venue": "Ghiacciaia Isola",
+      "address": "Via del Ghiaccio 18, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-18T20:00",
+      "endsAt": "2026-12-18T23:30",
+      "price": "8 € con pattini",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Pattini a noleggio e DJ set pop sul ghiaccio: il venerdì sera la pista diventa queer. Cadere fa parte del gioco.",
+      "imageUrl": "/sample/flyer-ghiaccio.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/scivolone-2026-12-18",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Teo Vinile"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "anni 2000"
+        ],
+        "dressCode": null,
+        "notes": "All'aperto, si annulla con la pioggia. Pattini dal 36 al 47.",
+        "images": [
+          "/sample/flyer-ghiaccio-sala.svg",
+          "/sample/flyer-ghiaccio-retro.svg"
+        ]
+      },
+      "_origin": "seasonal",
+      "_image": "flyer-ghiaccio"
+    },
+    {
+      "id": "suola-2026-12-18",
+      "kind": "cruising",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Suola",
+      "venue": "Ferro Club",
+      "address": "Via delle Catene 12, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-18T22:30",
+      "endsAt": "2026-12-19T04:00",
+      "price": "12 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Serata fetish mensile per sneakers, tute e calzettoni.",
+      "imageUrl": "/sample/flyer-suola.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/suola-2026-12-18",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Ruggine"
+        ],
+        "performers": [],
+        "crowd": [
+          "fetish",
+          "sportswear"
+        ],
+        "music": [
+          "dark electro",
+          "techno"
+        ],
+        "dressCode": "sneakers e sportswear",
+        "notes": "Chi arriva senza dress code entra, ma paga 5 € in più.",
+        "images": [
+          "/sample/flyer-suola-retro.svg"
+        ]
+      },
+      "_origin": "monthly",
+      "_image": "flyer-suola"
+    },
+    {
+      "id": "venerdi-sbagliato-natale-in-ritardo-2026-12-18",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Venerdì Sbagliato: Natale in Ritardo",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-18T23:30",
+      "endsAt": "2026-12-19T05:00",
+      "price": "15-20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/venerdi-sbagliato",
+      "signupNote": "In lista Telegram entro le 18: ingresso ridotto.",
+      "description": "Tema della serata: Natale in Ritardo. Pop, trash ed electro su due piste, parrucche gradite. Ogni venerdì un tema diverso.",
+      "imageUrl": "/sample/flyer-venerdi-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/venerdi-sbagliato-natale-in-ritardo-2026-12-18",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/venerdisbagliato"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/venerdisbagliato"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Sbagliato",
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash",
+          "electro"
+        ],
+        "dressCode": "parrucca gradita",
+        "notes": "Due sale: pop nella grande, electro nella piccola. Ridotto con lista Telegram entro le 18.",
+        "images": [
+          "/sample/flyer-venerdi-sbagliato-retro.svg",
+          "/sample/flyer-venerdi-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-venerdi-sbagliato"
+    },
+    {
+      "id": "binario-zero-2026-12-19",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2026-12-19T23:00",
+      "endsAt": "2026-12-20T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "frastuono-2026-12-19",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Frastuono",
+      "venue": "Capannone 7",
+      "address": "Via dei Capannoni 7, Corsico",
+      "town": "Corsico",
+      "startsAt": "2026-12-19T23:00",
+      "endsAt": "2026-12-20T06:00",
+      "price": "18 €",
+      "cardNeeded": true,
+      "cardName": "ARCO o ARCI",
+      "cardNote": null,
+      "signup": "required",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/frastuono",
+      "signupNote": "Iscrizione online entro il giorno prima, posti limitati.",
+      "description": "Techno queer e inclusiva in un capannone di Corsico. Niente foto in pista.",
+      "imageUrl": "/sample/flyer-frastuono.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/frastuono-2026-12-19",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/frastuono.techno"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Frastuono",
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Nico Fumo",
+          "Ruggine",
+          "Sirena Nera"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "techno"
+        ],
+        "music": [
+          "techno",
+          "hard techno"
+        ],
+        "dressCode": "nero",
+        "notes": "Niente telefoni in pista, adesivo sulla fotocamera all'ingresso.",
+        "images": [
+          "/sample/flyer-frastuono-sala.svg",
+          "/sample/flyer-frastuono-retro.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-frastuono"
+    },
+    {
+      "id": "lacca-2026-12-19",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-19T23:45",
+      "endsAt": "2026-12-20T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2026-12-19",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2026-12-19",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-19T23:55",
+      "endsAt": "2026-12-20T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2026-12-20",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-20T19:30",
+      "endsAt": "2026-12-21T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2026-12-23",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-23T19:00",
+      "endsAt": "2026-12-24T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "christmas-party-2026-12-23",
+      "kind": "cruising",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Christmas Party",
+      "venue": "La Tana",
+      "address": "Via della Tana 4, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-23T21:00",
+      "endsAt": "2026-12-24T02:00",
+      "price": "12 € con buffet",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Buffet e brindisi prima di tornare in famiglia. Solo uomini.",
+      "imageUrl": "/sample/flyer-xmas-tana.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/christmas-party-2026-12-23",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "misto"
+        ],
+        "music": [],
+        "dressCode": "cappello da Babbo Natale gradito",
+        "notes": "Solo uomini. Buffet fino a mezzanotte.",
+        "images": []
+      },
+      "_origin": "special",
+      "_image": "flyer-xmas-tana"
+    },
+    {
+      "id": "maglioni-brutti-2026-12-24",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Maglioni Brutti",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-24T22:00",
+      "endsAt": null,
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Chi non torna a casa per Natale si ritrova da Lanterna: maglioni brutti obbligatori.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Annunciata a voce, nessuna locandina.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [],
+        "music": [],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "special",
+      "_image": null
+    },
+    {
+      "id": "santo-stefano-in-sauna-2026-12-26",
+      "kind": "sauna",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Santo Stefano in Sauna",
+      "venue": "Sauna Nebbia",
+      "address": "Via della Nebbia 21, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-26T14:00",
+      "endsAt": "2026-12-26T24:00",
+      "price": "18 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Apertura festiva con tisane e panettone in area relax.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/santo-stefano-in-sauna-2026-12-26",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [
+          "misto d'età"
+        ],
+        "music": [],
+        "dressCode": "asciugamano",
+        "notes": "Panettone e tisane in area relax.",
+        "images": []
+      },
+      "_origin": "special",
+      "_image": null
+    },
+    {
+      "id": "binario-zero-2026-12-26",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2026-12-26T23:00",
+      "endsAt": "2026-12-27T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "lacca-2026-12-26",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-26T23:45",
+      "endsAt": "2026-12-27T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2026-12-26",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2026-12-26",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-26T23:55",
+      "endsAt": "2026-12-27T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2026-12-27",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-27T19:30",
+      "endsAt": "2026-12-28T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2026-12-30",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-30T19:00",
+      "endsAt": "2026-12-31T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "capodanno-alla-serra-2026-12-31",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Capodanno alla Serra",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-31",
+      "endsAt": null,
+      "price": null,
+      "cardNeeded": null,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "La Serra annuncia una festa di Capodanno, ma non ha ancora detto a che ora né quanto costa.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Data annunciata, nessun dettaglio.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [],
+        "music": [],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "special",
+      "_image": null
+    },
+    {
+      "id": "capodanno-lacca-open-bar-2026-12-31",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Capodanno LACCA Open Bar",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-31T21:00",
+      "endsAt": "2027-01-01T05:00",
+      "price": "60 € open bar",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Cena a buffet, open bar fino alle tre e pista pop fino all'alba.",
+      "imageUrl": "/sample/flyer-capodanno-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/capodanno-lacca-open-bar-2026-12-31",
+      "links": [],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance"
+        ],
+        "dressCode": "elegante",
+        "notes": "Buffet dalle 21 alle 23, open bar fino alle 3. Solo prevendita.",
+        "images": [
+          "/sample/flyer-capodanno-lacca-retro.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-capodanno-lacca"
+    },
+    {
+      "id": "capodanno-sbagliato-2026-12-31",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Capodanno Sbagliato",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2026-12-31T23:30",
+      "endsAt": "2027-01-01T06:00",
+      "price": "20-30 € + prevendita",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Il Capodanno del Venerdì Sbagliato: due piste, performance e countdown in parrucca.",
+      "imageUrl": "/sample/flyer-capodanno-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/capodanno-sbagliato-2026-12-31",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo",
+          "Mina Vagante"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash"
+        ],
+        "dressCode": "glitter",
+        "notes": "Prezzo sale avvicinandosi alla data. Countdown con coriandoli alle 24.",
+        "images": [
+          "/sample/flyer-capodanno-sbagliato-retro.svg",
+          "/sample/flyer-capodanno-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-capodanno-sbagliato"
+    },
+    {
+      "id": "brunch-dei-sopravvissuti-2027-01-01",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Brunch dei Sopravvissuti",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-01T13:00",
+      "endsAt": "2027-01-01T20:00",
+      "price": "25 € con brunch",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Il primo dell'anno dalle 13: uova, mimose e un DJ set che non fa male alla testa.",
+      "imageUrl": "/sample/flyer-brunch.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/brunch-dei-sopravvissuti-2027-01-01",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "misto"
+        ],
+        "music": [
+          "soul",
+          "disco"
+        ],
+        "dressCode": null,
+        "notes": "Brunch fino alle 16, poi solo DJ set.",
+        "images": []
+      },
+      "_origin": "special",
+      "_image": "flyer-brunch"
+    },
+    {
+      "id": "miele-2027-01-02",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Miele",
+      "venue": "Mammut",
+      "address": "Viale dei Mammut 240, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-02T22:30",
+      "endsAt": "2027-01-03T04:00",
+      "price": "10 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Il primo sabato del mese il Mammut toglie i tavoli e diventa una pista per bear e chaser.",
+      "imageUrl": "/sample/flyer-miele.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Orso Polare"
+        ],
+        "performers": [],
+        "crowd": [
+          "bear",
+          "chaser"
+        ],
+        "music": [
+          "pop",
+          "disco"
+        ],
+        "dressCode": null,
+        "notes": "Chi arriva in camicia a quadri entra a 8 €.",
+        "images": [
+          "/sample/flyer-miele-retro.svg"
+        ]
+      },
+      "_origin": "monthly",
+      "_image": "flyer-miele"
+    },
+    {
+      "id": "binario-zero-2027-01-02",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2027-01-02T23:00",
+      "endsAt": "2027-01-03T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "lacca-2027-01-02",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-02T23:45",
+      "endsAt": "2027-01-03T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2027-01-02",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2027-01-02",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-02T23:55",
+      "endsAt": "2027-01-03T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2027-01-03",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-03T19:30",
+      "endsAt": "2027-01-04T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2027-01-06",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-06T19:00",
+      "endsAt": "2027-01-07T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "la-befana-vien-di-notte-2027-01-06",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "La Befana Vien di Notte",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-06T22:00",
+      "endsAt": "2027-01-07T03:00",
+      "price": "15 €",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Show drag alle 23 e poi si balla fino alle tre: il festivo dell'Epifania all'Officina Nove.",
+      "imageUrl": "/sample/flyer-befana.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/la-befana-vien-di-notte-2027-01-06",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Gaia Tempesta"
+        ],
+        "performers": [
+          "Carla Strass",
+          "Mina Vagante"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": "Show alle 23. Calza in regalo ai primi cento.",
+        "images": [
+          "/sample/flyer-befana-retro.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-befana"
+    },
+    {
+      "id": "giovedi-al-velluto-2027-01-07",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Giovedì al Velluto",
+      "venue": "Velluto",
+      "address": "Via delle Tende Rosse 51, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-07T23:30",
+      "endsAt": "2027-01-08T03:00",
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "no",
+      "signupUrl": null,
+      "signupNote": "Niente lista: si entra con la selezione alla porta.",
+      "description": "Club elegante e misto: il giovedì, per tradizione, è la sera dei gay.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "over 30"
+        ],
+        "music": [
+          "house",
+          "deep house"
+        ],
+        "dressCode": "elegante",
+        "notes": "Selezione all'ingresso. Tavoli solo su prenotazione.",
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "scivolone-2027-01-08",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Scivolone",
+      "venue": "Ghiacciaia Isola",
+      "address": "Via del Ghiaccio 18, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-08T20:00",
+      "endsAt": "2027-01-08T23:30",
+      "price": "8 € con pattini",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Pattini a noleggio e DJ set pop sul ghiaccio: il venerdì sera la pista diventa queer. Cadere fa parte del gioco.",
+      "imageUrl": "/sample/flyer-ghiaccio.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/scivolone-2027-01-08",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Teo Vinile"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "anni 2000"
+        ],
+        "dressCode": null,
+        "notes": "All'aperto, si annulla con la pioggia. Pattini dal 36 al 47.",
+        "images": [
+          "/sample/flyer-ghiaccio-sala.svg",
+          "/sample/flyer-ghiaccio-retro.svg"
+        ]
+      },
+      "_origin": "seasonal",
+      "_image": "flyer-ghiaccio"
+    },
+    {
+      "id": "venerdi-sbagliato-2027-01-08",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Venerdì Sbagliato",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-08T23:30",
+      "endsAt": "2027-01-09T05:00",
+      "price": "15-20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/venerdi-sbagliato",
+      "signupNote": "In lista Telegram entro le 18: ingresso ridotto.",
+      "description": "Pop, trash ed electro su due piste, parrucche gradite. Ogni venerdì un tema diverso.",
+      "imageUrl": "/sample/flyer-venerdi-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/venerdi-sbagliato-2027-01-08",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/venerdisbagliato"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/venerdisbagliato"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Sbagliato",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash",
+          "electro"
+        ],
+        "dressCode": "parrucca gradita",
+        "notes": "Due sale: pop nella grande, electro nella piccola. Ridotto con lista Telegram entro le 18.",
+        "images": [
+          "/sample/flyer-venerdi-sbagliato-retro.svg",
+          "/sample/flyer-venerdi-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-venerdi-sbagliato"
+    },
+    {
+      "id": "binario-zero-2027-01-09",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2027-01-09T23:00",
+      "endsAt": "2027-01-10T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "lacca-2027-01-09",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-09T23:45",
+      "endsAt": "2027-01-10T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2027-01-09",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2027-01-09",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-09T23:55",
+      "endsAt": "2027-01-10T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2027-01-10",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-10T19:30",
+      "endsAt": "2027-01-11T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2027-01-13",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-13T19:00",
+      "endsAt": "2027-01-14T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "giovedi-al-velluto-2027-01-14",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Giovedì al Velluto",
+      "venue": "Velluto",
+      "address": "Via delle Tende Rosse 51, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-14T23:30",
+      "endsAt": "2027-01-15T03:00",
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "no",
+      "signupUrl": null,
+      "signupNote": "Niente lista: si entra con la selezione alla porta.",
+      "description": "Club elegante e misto: il giovedì, per tradizione, è la sera dei gay.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "over 30"
+        ],
+        "music": [
+          "house",
+          "deep house"
+        ],
+        "dressCode": "elegante",
+        "notes": "Selezione all'ingresso. Tavoli solo su prenotazione.",
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "scivolone-2027-01-15",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Scivolone",
+      "venue": "Ghiacciaia Isola",
+      "address": "Via del Ghiaccio 18, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-15T20:00",
+      "endsAt": "2027-01-15T23:30",
+      "price": "8 € con pattini",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Pattini a noleggio e DJ set pop sul ghiaccio: il venerdì sera la pista diventa queer. Cadere fa parte del gioco.",
+      "imageUrl": "/sample/flyer-ghiaccio.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/scivolone-2027-01-15",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Teo Vinile"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "anni 2000"
+        ],
+        "dressCode": null,
+        "notes": "All'aperto, si annulla con la pioggia. Pattini dal 36 al 47.",
+        "images": [
+          "/sample/flyer-ghiaccio-sala.svg",
+          "/sample/flyer-ghiaccio-retro.svg"
+        ]
+      },
+      "_origin": "seasonal",
+      "_image": "flyer-ghiaccio"
+    },
+    {
+      "id": "suola-2027-01-15",
+      "kind": "cruising",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Suola",
+      "venue": "Ferro Club",
+      "address": "Via delle Catene 12, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-15T22:30",
+      "endsAt": "2027-01-16T04:00",
+      "price": "12 €",
+      "cardNeeded": true,
+      "cardName": "ARCO",
+      "cardNote": "Si fa all'ingresso di un club ARCO con un documento e viene rilasciata subito; il prezzo lo decide il club. La AllClubs vale un anno in tutti i club ARCO.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Serata fetish mensile per sneakers, tute e calzettoni.",
+      "imageUrl": "/sample/flyer-suola.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/suola-2027-01-15",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Ruggine"
+        ],
+        "performers": [],
+        "crowd": [
+          "fetish",
+          "sportswear"
+        ],
+        "music": [
+          "dark electro",
+          "techno"
+        ],
+        "dressCode": "sneakers e sportswear",
+        "notes": "Chi arriva senza dress code entra, ma paga 5 € in più.",
+        "images": [
+          "/sample/flyer-suola-retro.svg"
+        ]
+      },
+      "_origin": "monthly",
+      "_image": "flyer-suola"
+    },
+    {
+      "id": "notte-lunghissima-del-coro-di-citta-studi-con-ospiti-a-sorpr-2027-01-15",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Notte lunghissima del coro di Città Studi con ospiti a sorpresa e DJ fino a tardi",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-15T23:30",
+      "endsAt": null,
+      "price": null,
+      "cardNeeded": null,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Il coro festeggia la fine dei concerti di Natale: prima canta, poi balla. Ospiti a sorpresa.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [],
+        "performers": [],
+        "crowd": [],
+        "music": [],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "special",
+      "_image": null
+    },
+    {
+      "id": "venerdi-sbagliato-2027-01-15",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Venerdì Sbagliato",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-15T23:30",
+      "endsAt": "2027-01-16T05:00",
+      "price": "15-20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/venerdi-sbagliato",
+      "signupNote": "In lista Telegram entro le 18: ingresso ridotto.",
+      "description": "Pop, trash ed electro su due piste, parrucche gradite. Ogni venerdì un tema diverso.",
+      "imageUrl": "/sample/flyer-venerdi-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/venerdi-sbagliato-2027-01-15",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/venerdisbagliato"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/venerdisbagliato"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Sbagliato",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash",
+          "electro"
+        ],
+        "dressCode": "parrucca gradita",
+        "notes": "Due sale: pop nella grande, electro nella piccola. Ridotto con lista Telegram entro le 18.",
+        "images": [
+          "/sample/flyer-venerdi-sbagliato-retro.svg",
+          "/sample/flyer-venerdi-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-venerdi-sbagliato"
+    },
+    {
+      "id": "binario-zero-2027-01-16",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2027-01-16T23:00",
+      "endsAt": "2027-01-17T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "lacca-2027-01-16",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-16T23:45",
+      "endsAt": "2027-01-17T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2027-01-16",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2027-01-16",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-16T23:55",
+      "endsAt": "2027-01-17T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2027-01-17",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-17T19:30",
+      "endsAt": "2027-01-18T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2027-01-20",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-20T19:00",
+      "endsAt": "2027-01-21T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "giovedi-al-velluto-2027-01-21",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Giovedì al Velluto",
+      "venue": "Velluto",
+      "address": "Via delle Tende Rosse 51, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-21T23:30",
+      "endsAt": "2027-01-22T03:00",
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "no",
+      "signupUrl": null,
+      "signupNote": "Niente lista: si entra con la selezione alla porta.",
+      "description": "Club elegante e misto: il giovedì, per tradizione, è la sera dei gay.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "over 30"
+        ],
+        "music": [
+          "house",
+          "deep house"
+        ],
+        "dressCode": "elegante",
+        "notes": "Selezione all'ingresso. Tavoli solo su prenotazione.",
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "scivolone-2027-01-22",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Scivolone",
+      "venue": "Ghiacciaia Isola",
+      "address": "Via del Ghiaccio 18, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-22T20:00",
+      "endsAt": "2027-01-22T23:30",
+      "price": "8 € con pattini",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Pattini a noleggio e DJ set pop sul ghiaccio: il venerdì sera la pista diventa queer. Cadere fa parte del gioco.",
+      "imageUrl": "/sample/flyer-ghiaccio.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/scivolone-2027-01-22",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Teo Vinile"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "anni 2000"
+        ],
+        "dressCode": null,
+        "notes": "All'aperto, si annulla con la pioggia. Pattini dal 36 al 47.",
+        "images": [
+          "/sample/flyer-ghiaccio-sala.svg",
+          "/sample/flyer-ghiaccio-retro.svg"
+        ]
+      },
+      "_origin": "seasonal",
+      "_image": "flyer-ghiaccio"
+    },
+    {
+      "id": "venerdi-sbagliato-2027-01-22",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Venerdì Sbagliato",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-22T23:30",
+      "endsAt": "2027-01-23T05:00",
+      "price": "15-20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/venerdi-sbagliato",
+      "signupNote": "In lista Telegram entro le 18: ingresso ridotto.",
+      "description": "Pop, trash ed electro su due piste, parrucche gradite. Ogni venerdì un tema diverso.",
+      "imageUrl": "/sample/flyer-venerdi-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/venerdi-sbagliato-2027-01-22",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/venerdisbagliato"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/venerdisbagliato"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Sbagliato",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash",
+          "electro"
+        ],
+        "dressCode": "parrucca gradita",
+        "notes": "Due sale: pop nella grande, electro nella piccola. Ridotto con lista Telegram entro le 18.",
+        "images": [
+          "/sample/flyer-venerdi-sbagliato-retro.svg",
+          "/sample/flyer-venerdi-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-venerdi-sbagliato"
+    },
+    {
+      "id": "binario-zero-2027-01-23",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2027-01-23T23:00",
+      "endsAt": "2027-01-24T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "frastuono-2027-01-23",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Frastuono",
+      "venue": "Capannone 7",
+      "address": "Via dei Capannoni 7, Corsico",
+      "town": "Corsico",
+      "startsAt": "2027-01-23T23:00",
+      "endsAt": "2027-01-24T06:00",
+      "price": "18 €",
+      "cardNeeded": true,
+      "cardName": "ARCO o ARCI",
+      "cardNote": null,
+      "signup": "required",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/frastuono",
+      "signupNote": "Iscrizione online entro il giorno prima, posti limitati.",
+      "description": "Seconda data invernale della techno queer di Corsico.",
+      "imageUrl": "/sample/flyer-frastuono.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/frastuono.techno"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Frastuono",
+      "certainty": "unverified",
+      "certaintyNote": "Di solito ogni cinque settimane, data non annunciata.",
+      "details": {
+        "djs": [
+          "Nico Fumo",
+          "Ruggine",
+          "Sirena Nera"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "techno"
+        ],
+        "music": [
+          "techno",
+          "hard techno"
+        ],
+        "dressCode": "nero",
+        "notes": "Niente telefoni in pista, adesivo sulla fotocamera all'ingresso.",
+        "images": [
+          "/sample/flyer-frastuono-sala.svg",
+          "/sample/flyer-frastuono-retro.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-frastuono"
+    },
+    {
+      "id": "lacca-2027-01-23",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-23T23:45",
+      "endsAt": "2027-01-24T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2027-01-23",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2027-01-23",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-23T23:55",
+      "endsAt": "2027-01-24T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2027-01-24",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-24T19:30",
+      "endsAt": "2027-01-25T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2027-01-27",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-27T19:00",
+      "endsAt": "2027-01-28T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "giovedi-al-velluto-2027-01-28",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Giovedì al Velluto",
+      "venue": "Velluto",
+      "address": "Via delle Tende Rosse 51, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-28T23:30",
+      "endsAt": "2027-01-29T03:00",
+      "price": null,
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "no",
+      "signupUrl": null,
+      "signupNote": "Niente lista: si entra con la selezione alla porta.",
+      "description": "Club elegante e misto: il giovedì, per tradizione, è la sera dei gay.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Davide Lume"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "over 30"
+        ],
+        "music": [
+          "house",
+          "deep house"
+        ],
+        "dressCode": "elegante",
+        "notes": "Selezione all'ingresso. Tavoli solo su prenotazione.",
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "scivolone-2027-01-29",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Scivolone",
+      "venue": "Ghiacciaia Isola",
+      "address": "Via del Ghiaccio 18, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-29T20:00",
+      "endsAt": "2027-01-29T23:30",
+      "price": "8 € con pattini",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Pattini a noleggio e DJ set pop sul ghiaccio: il venerdì sera la pista diventa queer. Cadere fa parte del gioco.",
+      "imageUrl": "/sample/flyer-ghiaccio.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/scivolone-2027-01-29",
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "confirmed",
+      "certaintyNote": "Annunciata per questa data.",
+      "details": {
+        "djs": [
+          "Teo Vinile"
+        ],
+        "performers": [],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "anni 2000"
+        ],
+        "dressCode": null,
+        "notes": "All'aperto, si annulla con la pioggia. Pattini dal 36 al 47.",
+        "images": [
+          "/sample/flyer-ghiaccio-sala.svg",
+          "/sample/flyer-ghiaccio-retro.svg"
+        ]
+      },
+      "_origin": "seasonal",
+      "_image": "flyer-ghiaccio"
+    },
+    {
+      "id": "venerdi-sbagliato-2027-01-29",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Venerdì Sbagliato",
+      "venue": "La Fossa",
+      "address": "Via delle Chiuse 112, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-29T23:30",
+      "endsAt": "2027-01-30T05:00",
+      "price": "15-20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/venerdi-sbagliato",
+      "signupNote": "In lista Telegram entro le 18: ingresso ridotto.",
+      "description": "Pop, trash ed electro su due piste, parrucche gradite. Ogni venerdì un tema diverso.",
+      "imageUrl": "/sample/flyer-venerdi-sbagliato.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/venerdi-sbagliato-2027-01-29",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/venerdisbagliato"
+        },
+        {
+          "kind": "telegram",
+          "url": "https://example.org/chessiballa-fixture/telegram/venerdisbagliato"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "Collettivo Sbagliato",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "DJ Cipria",
+          "Teo Vinile"
+        ],
+        "performers": [
+          "Tina Turbo"
+        ],
+        "crowd": [
+          "queer",
+          "giovani"
+        ],
+        "music": [
+          "pop",
+          "trash",
+          "electro"
+        ],
+        "dressCode": "parrucca gradita",
+        "notes": "Due sale: pop nella grande, electro nella piccola. Ridotto con lista Telegram entro le 18.",
+        "images": [
+          "/sample/flyer-venerdi-sbagliato-retro.svg",
+          "/sample/flyer-venerdi-sbagliato-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-venerdi-sbagliato"
+    },
+    {
+      "id": "binario-zero-2027-01-30",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Binario Zero",
+      "venue": "Binario Zero",
+      "address": "Viale dei Binari Morti 145, Sesto San Giovanni",
+      "town": "Sesto San Giovanni",
+      "startsAt": "2027-01-30T23:00",
+      "endsAt": "2027-01-31T05:00",
+      "price": "12 € con drink",
+      "cardNeeded": true,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Discoteca gay storica di Sesto, pubblico adulto e musica commerciale.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Sergio Cassetta"
+        ],
+        "performers": [],
+        "crowd": [
+          "over 35",
+          "habitué"
+        ],
+        "music": [
+          "commerciale",
+          "anni 90"
+        ],
+        "dressCode": null,
+        "notes": "Navetta gratuita da Sesto FS ogni mezz'ora fino alle 2.",
+        "images": [
+          "/sample/binario-zero-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": null
+    },
+    {
+      "id": "colosso-10-2027-01-30",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "COLOSSO 10",
+      "venue": "da annunciare",
+      "address": null,
+      "town": "Milano",
+      "startsAt": "2027-01-30T23:00",
+      "endsAt": "2027-01-31T07:00",
+      "price": "35-45 €",
+      "cardNeeded": null,
+      "cardName": null,
+      "cardNote": null,
+      "signup": "required",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/colosso-10",
+      "signupNote": "Registrazione online col nome del biglietto: senza, non si entra.",
+      "description": "Il grande circuit party compie dieci anni: go-go, DJ internazionali e quattromila persone.",
+      "imageUrl": "/sample/flyer-colosso.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/colosso-10-2027-01-30",
+      "links": [
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/colosso"
+        }
+      ],
+      "lastEntry": "02:30",
+      "organizer": "Colosso Events",
+      "certainty": "unverified",
+      "certaintyNote": "Data annunciata, locale ancora segreto.",
+      "details": {
+        "djs": [
+          "Andrea Rovo",
+          "DJ Torello",
+          "Kappa Nove"
+        ],
+        "performers": [
+          "go-go del Colosso"
+        ],
+        "crowd": [
+          "gay",
+          "muscle"
+        ],
+        "music": [
+          "circuit",
+          "house"
+        ],
+        "dressCode": "a torso nudo dopo le 2",
+        "notes": "Locale comunicato due giorni prima a chi ha il biglietto.",
+        "images": [
+          "/sample/flyer-colosso-retro.svg",
+          "/sample/flyer-colosso-sala.svg"
+        ]
+      },
+      "_origin": "special",
+      "_image": "flyer-colosso"
+    },
+    {
+      "id": "lacca-2027-01-30",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "LACCA",
+      "venue": "Officina Nove",
+      "address": "Via dei Torni 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-30T23:45",
+      "endsAt": "2027-01-31T05:00",
+      "price": "20 € con drink",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Sabato notte pop e dance per gay, lesbiche e amici. Pista piena dalle una.",
+      "imageUrl": "/sample/flyer-lacca.svg",
+      "sourceUrl": null,
+      "ticketUrl": "https://example.org/chessiballa-fixture/tickets/lacca-2027-01-30",
+      "links": [
+        {
+          "kind": "instagram",
+          "url": "https://example.org/chessiballa-fixture/instagram/lacca.party"
+        },
+        {
+          "kind": "website",
+          "url": "https://example.org/chessiballa-fixture/website/lacca"
+        }
+      ],
+      "lastEntry": null,
+      "organizer": "LACCA Crew",
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Marco Sette",
+          "Gaia Tempesta"
+        ],
+        "performers": [],
+        "crowd": [
+          "gay",
+          "lesbiche",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "dance",
+          "reggaeton"
+        ],
+        "dressCode": "nessuno",
+        "notes": "Gratis per i compleanni con documento. Guardaroba 3 €.",
+        "images": [
+          "/sample/flyer-lacca-retro.svg",
+          "/sample/flyer-lacca-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-lacca"
+    },
+    {
+      "id": "cornetto-2027-01-30",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Cornetto",
+      "venue": "Circolo Luppolo",
+      "address": "Via del Luppolo 9, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-30T23:55",
+      "endsAt": "2027-01-31T09:00",
+      "price": "15 €",
+      "cardNeeded": true,
+      "cardName": "ARCI",
+      "cardNote": "Il circolo accetta la domanda online fino al giovedì prima; la tessera si ritira all'ingresso.",
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "L'after del sabato: si entra a mezzanotte, si esce col sole e si fa colazione al bar sotto. House e tech house.",
+      "imageUrl": "/sample/flyer-cornetto.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Ruggine",
+          "Nico Fumo"
+        ],
+        "performers": [],
+        "crowd": [
+          "after",
+          "misto"
+        ],
+        "music": [
+          "house",
+          "tech house"
+        ],
+        "dressCode": null,
+        "notes": "Cornetto offerto alle 7.",
+        "images": [
+          "/sample/flyer-cornetto-sala.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-cornetto"
+    },
+    {
+      "id": "domenica-disperata-2027-01-31",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Domenica Disperata",
+      "venue": "La Serra",
+      "address": "Via dei Glicini Storti 30, Milano",
+      "town": "Milano",
+      "startsAt": "2027-01-31T19:30",
+      "endsAt": "2027-02-01T02:00",
+      "price": "gratis, primo drink 10 €",
+      "cardNeeded": true,
+      "cardName": "Arcigay",
+      "cardNote": "Si chiede online o in una sede Arcigay: almeno 10 € l'anno, vale 365 giorni. Di solito vale anche nei circoli ARCI.",
+      "signup": "optional",
+      "signupUrl": "https://example.org/chessiballa-fixture/lista/domenica-disperata",
+      "signupNote": "In lista dal form: un drink incluso.",
+      "description": "Aperitivo, karaoke e poi pista: la domenica sera LGBTQ+ alla Serra.",
+      "imageUrl": "/sample/flyer-domenica-disperata.svg",
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "recurring",
+      "certaintyNote": "Di solito c'è ogni settimana, data non verificata.",
+      "details": {
+        "djs": [
+          "Fede Sirena"
+        ],
+        "performers": [
+          "Zia Margherita"
+        ],
+        "crowd": [
+          "queer",
+          "misto"
+        ],
+        "music": [
+          "pop",
+          "karaoke",
+          "italiana"
+        ],
+        "dressCode": null,
+        "notes": "Aperitivo dalle 19:30, karaoke alle 21, party dalle 22.",
+        "images": [
+          "/sample/flyer-domenica-disperata-retro.svg"
+        ]
+      },
+      "_origin": "weekly",
+      "_image": "flyer-domenica-disperata"
+    },
+    {
+      "id": "ombretto-2027-02-03",
+      "kind": "dance",
+      "isPlace": false,
+      "openingHours": null,
+      "name": "Ombretto",
+      "venue": "Lanterna",
+      "address": "Via delle Lanterne 31, Milano",
+      "town": "Milano",
+      "startsAt": "2027-02-03T19:00",
+      "endsAt": "2027-02-04T01:00",
+      "price": "gratis",
+      "cardNeeded": false,
+      "cardName": null,
+      "cardNote": null,
+      "signup": null,
+      "signupUrl": null,
+      "signupNote": null,
+      "description": "Mercoledì da Lanterna: aperitivo lungo e DJ set pop, si balla sul marciapiede.",
+      "imageUrl": null,
+      "sourceUrl": null,
+      "ticketUrl": null,
+      "links": [],
+      "lastEntry": null,
+      "organizer": null,
+      "certainty": "unverified",
+      "certaintyNote": "Visto solo su un vecchio post, non si sa se continua.",
+      "details": {
+        "djs": [
+          "Bassotto"
+        ],
+        "performers": [],
+        "crowd": [
+          "giovani"
+        ],
+        "music": [
+          "pop"
+        ],
+        "dressCode": null,
+        "notes": null,
+        "images": []
+      },
+      "_origin": "weekly",
+      "_image": null
+    }
+  ]
+}
