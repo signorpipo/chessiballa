@@ -86,7 +86,8 @@ otherwise the next session cannot know them.
 - **Sorting:** selectable; default by day, then start time. More sorts (recommended, most
   followed) to be explored later. No filters in v1.
 - **Live progress:** stream the agents' real actions ("searching 'X'", "reading site Y",
-  "discarding Z: drag show only").
+  "discarding Z: drag show only"), with a short playful phrase now and then (phrases in
+  `src/web/phrases.json`, each used once per run).
 - **Shared weekly cache:** one saved run per week, shared by everyone, in Vercel Blob. The
   week (cycle) starts on Thursday at 00:00 Rome time; the first click of a cycle pays for
   the real run, later clicks replay it. The run searches from the click to the end of the

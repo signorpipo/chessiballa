@@ -1,0 +1,81 @@
+{
+  "_note": "Live-log copy (Italian UI). Each group is shuffled with a seed from the run's log (src/web/log-lines.ts) and each phrase is used at most once per run. No exclamation marks, no emoji, never name real venues or sites.",
+  "start": [
+    "Vediamo che c'è in giro.",
+    "Faccio due telefonate.",
+    "Chiedo in giro chi apre stasera."
+  ],
+  "search": [
+    "Leggo i link in bio.",
+    "Chiedo nel gruppo.",
+    "Scrollo i canali Telegram.",
+    "Sento chi organizza.",
+    "Controllo chi ha aggiornato il calendario."
+  ],
+  "trouble": [
+    "Un locale non risponde al telefono.",
+    "Questo numero non esiste più.",
+    "Squilla, squilla... niente.",
+    "Visualizzato e non risponde.",
+    "Un sito è fermo al 2019.",
+    "Niente, avanti."
+  ],
+  "review": [
+    "Ora faccio la selezione all'ingresso.",
+    "Controllo i nomi in lista."
+  ],
+  "discard": {
+    "outOfArea": ["Questa è fuori Milano, la lascio."],
+    "showOnly": ["Questa è solo uno show, niente pista."],
+    "duplicate": ["Questa l'ho già vista."],
+    "outsideWindow": ["Questa è fuori dalle date."],
+    "notGay": ["Bella musica, ma non fa per noi."],
+    "usualNight": ["Questa è la solita serata del locale, c'è già."]
+  },
+  "format": [
+    "Stampo i volantini.",
+    "Scelgo le foto venute meglio.",
+    "Scrivo due righe per ogni serata."
+  ],
+  "error": {
+    "timeout": [
+      "Il telefono squilla a vuoto, riprovo tra poco.",
+      "Qui nessuno risponde, ci riprovo."
+    ],
+    "rate_limited": [
+      "Troppa gente al telefono, aspetto il mio turno.",
+      "Mi hanno detto di richiamare, aspetto un attimo."
+    ],
+    "overloaded": [
+      "La linea è intasata, riprovo tra poco.",
+      "Stasera sono tutti in fila, ci riprovo."
+    ],
+    "unknown": [
+      "Qualcosa si è inceppato, per ora mi fermo.",
+      "Mi è caduta la linea, non so perché."
+    ]
+  },
+  "idle": [
+    "Ancora un attimo.",
+    "Ricontrollo le date.",
+    "Tengo il posto in fila."
+  ],
+  "done": {
+    "many": [
+      "Ok, stasera si esce.",
+      "Allora, c'è parecchia roba.",
+      "Eccole qua.",
+      "Ne ho trovate un bel po'."
+    ],
+    "few": ["Qualcosa c'è.", "Ne ho trovate un paio.", "Poche, però ci sono."],
+    "one": ["Ne ho trovata una.", "Una c'è, dai."],
+    "none": [
+      "Niente, stasera è morta.",
+      "Zero. Ho cercato ovunque.",
+      "Stasera pure Milano resta a casa.",
+      "Non c'è niente, giuro."
+    ],
+    "extrasOnly": ["Da ballare niente, però qualche posto aperto c'è."]
+  },
+  "_doneBuckets": "many: 5 or more dance nights; few: 2-4; one: 1; none: 0 and no places; extrasOnly: 0 dance nights but places or extras open."
+}

@@ -4,6 +4,19 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-07: Live log lines: a technical line and now and then a phrase (ELIA-43)
+
+`src/web/log-lines.ts` turns the progress log into the lines the page shows. Each line
+has the real action in plain Italian; some also get a playful phrase from
+`src/web/phrases.json`. A phrase is used at most once per run: when its group runs out,
+only the technical line is left, so jokes don't repeat. Phrases are picked by a shuffle
+seeded from the group name and the run's start time (`startedAt`), not `Math.random`, so
+another run gets another order, a replay shows the same phrases, and the lines of a
+partial log are the first lines of the full one (a live run recomputes them as the log
+grows). A run reads far more pages than it
+searches, so every fetch gets a technical line but only about one in 15 gets a phrase.
+The final line counts `dance` events only, as the main list does.
+
 ## 2026-12-07: Discard reasons, an error line and fallback reasons (ELIA-42)
 
 A `discard` keeps `text`, the full Italian sentence: the CLI, saved runs and replays read
