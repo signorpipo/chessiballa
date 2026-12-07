@@ -13,8 +13,8 @@ only the technical line is left, so jokes don't repeat. Phrases are picked by a 
 seeded from the group name and the run's start time (`startedAt`), not `Math.random`, so
 another run gets another order, a replay shows the same phrases, and the lines of a
 partial log are the first lines of the full one (a live run recomputes them as the log
-grows). A run reads far more pages than it
-searches, so every fetch gets a technical line but only about one in 15 gets a phrase.
+grows). A run reads far more pages than it searches, so every fetch gets a technical
+line but only about one in 15 gets a phrase.
 The final line counts `dance` events only, as the main list does.
 
 ## 2026-12-07: Discard reasons, an error line and fallback reasons (ELIA-42)

@@ -190,16 +190,16 @@ test("every discard reason and error code has its phrases, and nothing else", ()
   );
   assert.deepEqual(phrases.error, {
     timeout: [
-      "Il telefono squilla a vuoto, riprovo tra poco.",
-      "Qui nessuno risponde, ci riprovo.",
+      "Il telefono squilla a vuoto, qui non risponde nessuno.",
+      "Qui nessuno risponde, ripassa tra poco.",
     ],
     rate_limited: [
       "Troppa gente al telefono, aspetto il mio turno.",
       "Mi hanno detto di richiamare, aspetto un attimo.",
     ],
     overloaded: [
-      "La linea è intasata, riprovo tra poco.",
-      "Stasera sono tutti in fila, ci riprovo.",
+      "La linea è intasata, ripassa tra poco.",
+      "Stasera sono tutti in fila, riprova tra un po'.",
     ],
     unknown: [
       "Niente, oggi non gira. Mi fermo qui.",
@@ -287,6 +287,17 @@ test("phrases: no exclamation marks, no emoji, no real venue or site names", () 
     for (const [, host] of source.matchAll(/https:\/\/(?:www\.)?([^/"]+)/g))
       real.add(host!.toLowerCase());
   }
+  // Names and sites of the seed list too (table cells, and the part before a comma).
+  const seedList = readFileSync(
+    new URL("src/agents/prompts/known-sources.md", root),
+    "utf8",
+  );
+  for (const line of seedList.split("\n"))
+    for (const cell of line.split("|"))
+      for (const text of [cell, cell.split(",")[0]!, cell.split("(")[0]!]) {
+        const name = text.trim().toLowerCase();
+        if (name.length >= 5) real.add(name);
+      }
   for (const phrase of all) {
     assert.doesNotMatch(phrase, /!/, phrase);
     assert.doesNotMatch(phrase, /\p{Extended_Pictographic}/u, phrase);

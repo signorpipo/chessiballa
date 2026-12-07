@@ -1,5 +1,5 @@
 {
-  "_note": "Live-log copy (Italian UI). Each group is shuffled with a seed from the run's log (src/web/log-lines.ts) and each phrase is used at most once per run. No exclamation marks, no emoji, never name real venues or sites.",
+  "_note": "Live-log copy (Italian UI). Each group is shuffled with a seed from the run's start time (src/web/log-lines.ts) and each phrase is used at most once per run. No exclamation marks, no emoji, never name real venues or sites.",
   "start": [
     "Vediamo che c'è in giro.",
     "Faccio due telefonate.",
@@ -39,16 +39,16 @@
   ],
   "error": {
     "timeout": [
-      "Il telefono squilla a vuoto, riprovo tra poco.",
-      "Qui nessuno risponde, ci riprovo."
+      "Il telefono squilla a vuoto, qui non risponde nessuno.",
+      "Qui nessuno risponde, ripassa tra poco."
     ],
     "rate_limited": [
       "Troppa gente al telefono, aspetto il mio turno.",
       "Mi hanno detto di richiamare, aspetto un attimo."
     ],
     "overloaded": [
-      "La linea è intasata, riprovo tra poco.",
-      "Stasera sono tutti in fila, ci riprovo."
+      "La linea è intasata, ripassa tra poco.",
+      "Stasera sono tutti in fila, riprova tra un po'."
     ],
     "unknown": [
       "Niente, oggi non gira. Mi fermo qui.",
