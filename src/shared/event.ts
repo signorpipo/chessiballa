@@ -75,8 +75,8 @@ export type DanceEvent = {
   description: string;
   /** Main image URL (https:// only), or null. */
   imageUrl: string | null;
-  /** Page that supports the certainty label; must start with https://. */
-  sourceUrl: string;
+  /** Page that supports the certainty label (https:// only); null if there is none. */
+  sourceUrl: string | null;
   /** Page that sells tickets, or null. A guest list goes in `signupUrl`. */
   ticketUrl: string | null;
   /** Instagram, Telegram and sites of the night, organiser or venue; empty if none. */

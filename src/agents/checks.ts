@@ -448,12 +448,12 @@ export async function dropBrokenLinks(
     url !== null && (await linkState(url, image)) === "broken";
   const [sourceBroken, ticketBroken, signupBroken, imageBroken] =
     await Promise.all([
-      isBroken(event.sourceUrl || null),
+      isBroken(event.sourceUrl),
       isBroken(event.ticketUrl),
       isBroken(event.signupUrl),
       isBroken(event.imageUrl, true),
     ]);
-  let sourceUrl = sourceBroken ? "" : event.sourceUrl;
+  let sourceUrl = sourceBroken ? null : event.sourceUrl;
   for (const url of sourceBroken ? otherSources : []) {
     if (url !== event.sourceUrl && !(await isBroken(url))) {
       sourceUrl = url;

@@ -264,7 +264,7 @@ export function buildCard(
     sourceUrl:
       (ownUrl(finding, pages) ??
         (proof?.opened && blockUrls.find((url) => url === proof.url))) ||
-      (sources[0] ?? ""),
+      (sources[0] ?? null),
     // Only a link the agents really reported, and not one of the lists of events.
     ticketUrl:
       ticket && blockUrls.includes(ticket) && !EVENT_LIST.test(ticket)

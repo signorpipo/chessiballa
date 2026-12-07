@@ -433,7 +433,7 @@ function keepSafeLinks(event: DanceEvent): DanceEvent {
     imageUrl: safe(event.imageUrl),
     ticketUrl: safe(event.ticketUrl),
     signupUrl: safe(event.signupUrl),
-    sourceUrl: safe(event.sourceUrl) ?? "",
+    sourceUrl: safe(event.sourceUrl),
     links: event.links.filter((link) => safe(link.url)),
     details: {
       ...event.details,

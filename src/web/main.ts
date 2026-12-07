@@ -75,7 +75,7 @@ function renderCard(event: DanceEvent): HTMLLIElement {
       : CERTAINTY_LABELS[event.certainty];
 
   const source = getElement<HTMLAnchorElement>(".source", card);
-  if (isSafeLink(event.sourceUrl)) {
+  if (event.sourceUrl && isSafeLink(event.sourceUrl)) {
     source.href = event.sourceUrl;
   } else {
     source.remove();
