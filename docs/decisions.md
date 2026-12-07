@@ -4,6 +4,24 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-07: Design research, first round (not final)
+
+Done in a side session from 2026-12-02 to 2026-12-07, with mobile mockups. Nothing is
+chosen yet, but some options are out:
+
+- **Club flyer layout: out.** The owner liked its wordmark ("chessi" in a heavy condensed
+  sans, "balla?" in an italic serif), but the rest was confusing: the button did not read
+  as a button and the line-up rows were hard to read.
+- **Metro line / itinerary: out.** The week drawn as a metro line (days as stations,
+  nights as stops) was clearer than the flyer, but hard to follow as a metaphor.
+- **Teletext look: not picked.** Memorable, but pixel type is hard to read for longer text.
+- **What the owner wants:** legible, clear, little clutter. The current round compares
+  three ways to order the same real nights: by day (tabs), by type of night (dance,
+  afterhour, aperitivo then dancing, live shows in cruising clubs, then the fixed places),
+  and by hour (each night as a bar from start to end, so overlaps and "where next" show).
+- **Fixed places matter:** a real run found 19 of them against 9 dated nights, so their
+  section needs real design, not a footnote.
+
 ## 2026-12-05: Shared weekly cache instead of the per-browser replay
 
 Discussed in a side session from 2026-12-02 to 2026-12-05. A run costs real money and the

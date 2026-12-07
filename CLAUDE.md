@@ -112,8 +112,11 @@ otherwise the next session cannot know them.
 ## UI direction
 
 - Mobile first (the link is shared on WhatsApp), then desktop.
-- Starting mood: club flyer (dark, big bold type, one bright accent, never violet).
-  Alternatives will be compared before choosing.
+- Dark, one bright accent, never violet. Legibility comes first: the button must be
+  obvious and the list easy to scan (not decided yet: see `docs/decisions.md`,
+  2026-12-07).
+- The ordering of the nights is still being compared: by day (tabs), by type of night,
+  or by hour (each night drawn as bars from start to end).
 - Highly animated, since there is only one screen: the button expands into the live log,
   then breaks apart into the event cards; cards are born from a particle effect and expand
   in place with the same effect. Respect `prefers-reduced-motion`.
