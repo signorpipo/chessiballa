@@ -202,7 +202,7 @@ test("every discard reason and error code has its phrases, and nothing else", ()
       "Stasera sono tutti in fila, ci riprovo.",
     ],
     unknown: [
-      "Qualcosa si è inceppato, per ora mi fermo.",
+      "Niente, oggi non gira. Mi fermo qui.",
       "Mi è caduta la linea, non so perché.",
     ],
   });
