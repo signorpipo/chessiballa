@@ -4,6 +4,15 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-07: Claude API now, free model APIs evaluated at the end
+
+The owner wants to try Claude first, so every agent keeps calling the Claude API and
+nothing is built for other providers yet. Trying services with a free API tier (so the
+agents' questions cost nothing) is the last roadmap step, to start once the polish step is
+nearly done. Two things to weigh then: our pipeline uses Anthropic's server-side
+`web_search` and `web_fetch`, so another provider needs its own search tool; and free tiers
+often train on the prompts they receive.
+
 ## 2026-12-07: Live log lines: a technical line and now and then a phrase (ELIA-43)
 
 `src/web/log-lines.ts` turns the progress log into the lines the page shows. Each line

@@ -401,11 +401,14 @@ Linear has the detailed status; this is the big picture.
 3. Agent pipeline runnable from the CLI (done: ELIA-8, ELIA-25; now tuning cost and results)
 4. Server + web UI (walking skeleton done: ELIA-20)
 5. Polish: shared weekly cache, cost guards, fallback sample, design (deploy already works)
-6. Free models check (remind the owner when step 5 is nearly done): look up which
-   providers offer free model APIs with daily, weekly or monthly quotas, and whether any
-   is good enough for the Researcher or Reviewer. Weigh what a switch costs: our pipeline
-   relies on Anthropic's server-side `web_search` and `web_fetch`, so another provider
-   needs its own search tool; and free tiers often train on the prompts they receive.
+6. Free models check, last step (remind the owner when step 5 is nearly done): look up
+   which providers offer free model APIs with daily, weekly or monthly quotas, so the
+   agents' questions cost nothing, and whether any is good enough for the Researcher or
+   Reviewer. For now the pipeline stays on the Claude API: the owner wants to try Claude
+   first, and nothing is built for other providers until this step. Weigh what a switch
+   costs: our pipeline relies on Anthropic's server-side `web_search` and `web_fetch`, so
+   another provider needs its own search tool; and free tiers often train on the prompts
+   they receive.
 
 ## Open questions
 
