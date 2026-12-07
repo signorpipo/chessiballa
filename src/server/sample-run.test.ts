@@ -17,6 +17,7 @@ import {
   type RunResult,
 } from "../shared/run.js";
 import { buildSampleRun } from "./sample-run.js";
+import { withinWindow } from "./within-window.js";
 
 const root = new URL("../../", import.meta.url);
 
@@ -44,13 +45,9 @@ const WEEKDAY = (date: string) =>
 
 test("every click still sees at least 5 nights in its window", () => {
   for (const now of CLICKS) {
-    const window = getTimeWindow(now);
     // Nights only: places are always shown, so counting them would hide an empty list.
-    const visible = sampleRun(now).events.filter(
-      (event) =>
-        !event.isPlace &&
-        event.startsAt >= window.nowLocal.slice(0, event.startsAt.length) &&
-        event.startsAt.slice(0, 10) <= window.endDate,
+    const visible = withinWindow(sampleRun(now).events, now).filter(
+      (event) => !event.isPlace,
     );
     assert.ok(visible.length >= 5, `${now.toISOString()}: ${visible.length}`);
   }
@@ -81,6 +78,21 @@ test("nights move by whole weeks into the cycle, places take the click date", ()
       assert.equal(place.startsAt, getTimeWindow(now).startDate);
     }
   }
+});
+
+test("one cycle still covers every kind and every certainty", () => {
+  // Regenerating the data must not silently drop a kind or a label from the sample.
+  const { events } = sampleRun(new Date("2026-12-10T18:00:00Z"));
+  assert.deepEqual([...new Set(events.map((event) => event.kind))].sort(), [
+    "bar",
+    "cruising",
+    "dance",
+    "sauna",
+  ]);
+  assert.deepEqual(
+    [...new Set(events.map((event) => event.certainty))].sort(),
+    ["confirmed", "recurring", "unverified"],
+  );
 });
 
 test("the sample run is clean: unique ids, no sources, no working fields, no cost", () => {

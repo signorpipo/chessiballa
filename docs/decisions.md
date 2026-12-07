@@ -17,6 +17,15 @@ grows). A run reads far more pages than it searches, so every fetch gets a techn
 line but only about one in 15 gets a phrase.
 The final line counts `dance` events only, as the main list does.
 
+## 2026-12-07: `/api/run` serves the sample, cut to the visitor's window (ELIA-42)
+
+The route is `/api/run` because it returns a whole run, not a list of events; the old
+`/api/events` and its fake events are gone. Each visitor gets only their window, with the
+pipeline's own rule (`isInWindow`): a night still going on stays, and a night starting
+before 06:00 counts for the evening before. The answer is `Cache-Control: no-store`
+because it depends on the visitor's moment. `createApp(clock)` takes the clock as a
+parameter so tests never use the real one.
+
 ## 2026-12-07: Discard reasons, an error line and fallback reasons (ELIA-42)
 
 A `discard` keeps `text`, the full Italian sentence: the CLI, saved runs and replays read

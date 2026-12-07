@@ -13,7 +13,7 @@ const WEEKDAYS_IT = [
   "sabato",
 ];
 /** A night that starts before this hour belongs to the evening before. */
-const NIGHT_END_HOUR = 6;
+export const NIGHT_END_HOUR = 6;
 /** Used when the end time is unknown, to tell if a night is still going on. */
 const USUAL_HOURS = 6;
 

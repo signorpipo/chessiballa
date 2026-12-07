@@ -125,9 +125,9 @@ otherwise the next session cannot know them.
 
 ## Architecture
 
-Status: the pipeline runs end to end from the CLI. On the server and page only a walking
-skeleton exists (the API returns placeholder events); streaming, replay, cost guards and
-the real cards are still to build.
+Status: the pipeline runs end to end from the CLI. On the server, `GET /api/run` serves
+the invented sample run, filtered to the visitor's window; streaming, replay, the shared
+cache, cost guards and the real cards are still to build.
 
 ```
 [Web page] --click--> [server] --> agent pipeline (Claude API, server-side tools)

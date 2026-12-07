@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   certaintyLabel,
+  eventsFromResponse,
   formatStart,
   isSafeLink,
   resultMessage,
@@ -74,5 +75,27 @@ describe("results", () => {
     );
     assert.equal(resultMessage([event(), place()]), "Trovata 1 serata.");
     assert.equal(resultMessage([event(), event()]), "Trovate 2 serate.");
+  });
+});
+
+describe("eventsFromResponse", () => {
+  it("returns the events of a ready run", () => {
+    const events = [event()];
+    const json = { status: "ready", source: "sample", run: { events } };
+    assert.deepEqual(eventsFromResponse(json), events);
+  });
+
+  it("throws while a run is still going on", () => {
+    const json = { status: "running", startedAt: "2026-12-11T21:00", log: [] };
+    assert.throws(() => eventsFromResponse(json));
+  });
+
+  it("throws on anything else", () => {
+    for (const json of [null, "oops", 42, {}, { status: "ready" }]) {
+      assert.throws(() => eventsFromResponse(json), JSON.stringify(json));
+    }
+    assert.throws(() =>
+      eventsFromResponse({ status: "ready", run: { events: "none" } }),
+    );
   });
 });
