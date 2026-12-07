@@ -286,8 +286,9 @@ low` how much they think, `-- --resume runs/<file>.json` continues a failed run,
   (GitHub's default setup) also scans every PR, push to `main` and once a week; its alerts
   are in the Security tab and do not block merging. The app's Auto-fix stays off: when
   a PR's CI ends, tell the owner the result and decide together what to fix.
-- Before merging: `npm run check` must pass (locally and in CI); use the `code-review-skill`
-  skill (checks standards and the Linear issue's spec), and
+- Before merging: `npm run check` must pass (locally and in CI); do Claude's own plain
+  review of the change (the default way, no review skill: `code-review-skill` only when the
+  owner asks for it), and
   `security-review` for anything touching the server, secrets or user input. For UI changes
   also run `accessibility-engineering` (WCAG 2.2 AA). If a change adds cookies, storage,
   logging, analytics or any third-party resource (fonts, CDNs, embeds), update the privacy
@@ -365,8 +366,8 @@ only where it makes a difference.
   committed is not Prettier-formatted (checked as it is on disk, so stage the formatted
   version). The hook prints the fix; never skip it with `--no-verify`.
 - **Skills:** `claude-api` (read before writing any Claude API code; do not rely on
-  memory), `ponytail` (keep changes minimal), `code-review-skill` (the review to use; not
-  the other code-review skills), `security-review`, `run`.
+  memory), `ponytail` (keep changes minimal), `code-review-skill` (only when the owner asks
+  for it; by default Claude reviews on its own), `security-review`, `run`.
   UI: `hallmark` (new pages and design directions; named here, so it may also redesign
   existing ones) and `impeccable` (critique, polish, animation, hardening), plus the
   anti-slop principles of `design-taste-frontend` (not its company-site gate). Do not use
