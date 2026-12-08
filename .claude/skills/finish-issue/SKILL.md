@@ -6,18 +6,16 @@ description: Take a Chessiballa Linear issue (ELIA-n) from "code written" to "Do
 # Finish an issue
 
 The rules come from "Workflow" and "Stack and conventions" in `CLAUDE.md`; this is the
-order to apply them in. Ask twice, and only twice: once before step 6 (the yes covers
-commit, push and opening the PR) and once before step 7 (the yes covers merge, branch
-deletion and Linear). Stop and ask anyway when something is off: checks or CI fail,
-unexpected files or possible secrets in the diff, a conflict.
+order to apply them in. Ask twice: before step 6 and before step 7 ("One yes covers the
+whole step" in `CLAUDE.md` says what each yes covers and when to stop anyway).
 
 ## Long session? Hand the mechanical steps to a subagent
 
 Steps 1-5 and both questions to the owner always stay in this session: they need the
 chat's context and judgement. If the session is long (several tasks, or a big feature on
-Opus), steps 6-8 run in a Sonnet subagent instead (see "Model choice" in `CLAUDE.md`), so
-the whole context is not resent on every git, `gh` and Linear call. For a short session
-or a single commit on `main`, do them here: writing the brief would cost more.
+Opus), steps 6-8 run in a Sonnet subagent at default effort, so the whole context is not
+resent on every git, `gh` and Linear call. For a short session or a single commit on
+`main`, do them here: writing the brief would cost more.
 
 - After the owner's yes to commit, start the subagent (`model: sonnet`) with: the issue
   (ELIA-n), the branch, the exact files to commit, the commit message, the points of the
@@ -41,9 +39,7 @@ Find the issue from the branch name (`elia-<n>-...`) or ask. Read it on Linear: 
 
 ## 2. Tests
 
-Every new feature or bug fix has tests in the same change, next to the code as
-`<file>.test.ts`, with no real API, network or clock (`src/agents/test-helpers.ts`). A bug
-fix starts from a test that failed before the fix.
+Check that the change has the tests "Tests" in `CLAUDE.md` asks for.
 
 ## 3. Checks
 
@@ -70,14 +66,12 @@ time if nothing changed since.
 
 - A rule changed: `CLAUDE.md`. A decision not obvious from the code: a dated entry in
   `docs/decisions.md`. Something users see: `README.md`.
-- Public text (README, PR description, Linear) goes through `humanizer` or
-  `avoid-ai-writing` unless it is a line or two.
-- The debug switch from `CLAUDE.local.md` never appears in anything public.
+- Public text follows "Language rules" in `CLAUDE.md`; nothing from `CLAUDE.local.md`
+  goes in it.
 
 ## 6. Commit and PR (after asking)
 
 - Commit only the files this task touched: other sessions may have changed others.
-  Conventional Commits (`feat:`, `fix:`, ...).
 - Push, then open the PR. The description says what changed and why, in plain English, and
   ends with `Fixes ELIA-<n>` so Linear links it.
 - After opening it, the app tracks the PR and its CI: do not poll.

@@ -4,6 +4,25 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-08: A slimmer CLAUDE.md, each rule in one place (ELIA-44)
+
+CLAUDE.md had grown to about 28 KB. It is read on every turn: the cost is mostly cache
+reads, so small, but every extra line weakens the others, and details copied from the code
+drift from it. Rules repeated in CLAUDE.md and in the skills had started to drift too.
+
+- Each rule lives in one place. CLAUDE.md holds rules, skills hold procedures and point to
+  CLAUDE.md sections instead of copying them, as decided on 2026-12-02. The review list
+  before a merge lives only in `finish-issue`; the model usage log only in `wrap-session`.
+- Product rules stay in CLAUDE.md (they come up in chat, see 2026-12-03 on path-scoped
+  rules), but implementation details already in the code are gone from it: which file
+  handles links, cards and sign-ups, the Hot Dog box, the listing caps. `src/shared/event.ts`
+  documents each field.
+- The Sonnet/Opus trial is unchanged, only shorter. It is judged after about five rows of
+  the usage log, not earlier.
+- Not done yet: removing user-level skills and plugins that overlap (two prose rewriters,
+  several design and review skills). They load in every session and compete to be picked;
+  uninstalling them would beat writing rules against them.
+
 ## 2026-12-07: Claude API now, free model APIs evaluated at the end
 
 The owner wants to try Claude first, so every agent keeps calling the Claude API and
