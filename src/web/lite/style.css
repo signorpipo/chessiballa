@@ -77,8 +77,8 @@
   transform: translateY(1px);
 }
 
-.search:disabled {
-  background: var(--color-shade-2);
+.search[aria-disabled="true"] {
+  background: var(--color-muted);
   cursor: progress;
   transform: none;
 }
@@ -111,8 +111,9 @@
   color: var(--color-ink-2);
 }
 
+/* Kept in the page when empty (no display: none), so screen readers announce it later. */
 .status:empty {
-  display: none;
+  margin-top: 0;
 }
 
 .note {

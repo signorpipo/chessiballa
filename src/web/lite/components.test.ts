@@ -28,6 +28,12 @@ describe("LiteApp", () => {
     assert.match(html, /chessi/);
     assert.match(html, /Fammi vedere le serate/);
   });
+
+  it("keeps the status region in the page before anything happens", () => {
+    const html = renderToStaticMarkup(createElement(LiteApp));
+    assert.match(html, /role="status"/);
+    assert.doesNotMatch(html, /disabled=""/);
+  });
 });
 
 describe("EventRow", () => {

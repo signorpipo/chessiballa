@@ -86,8 +86,11 @@ export function LiteApp() {
         <button
           type="button"
           className="search"
-          disabled={busy}
-          onClick={() => void search()}
+          // aria-disabled, not disabled: a disabled button drops the keyboard focus.
+          aria-disabled={busy}
+          onClick={() => {
+            if (!busy) void search();
+          }}
         >
           {busy ? "Sto cercando…" : "Fammi vedere le serate"}
         </button>
