@@ -4,6 +4,16 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-09: How the cache store reads and writes Blob
+
+Checked in the Vercel docs before writing `run-store.ts` (ELIA-37). Blob serves files from a
+CDN with a default max-age of 30 days, and the lock is rewritten while a run goes on, so a
+plain read could return an old copy for a long time. The store therefore reads with
+`get(..., { useCache: false })`, which goes to origin storage, and writes with
+`allowOverwrite: true` and the shortest max-age (60 s). The store is public: it holds only
+data that could be public. The Blob token is Sensitive on Vercel for Production and Preview
+(Vercel does not offer Sensitive for Development; local dev uses `.env`).
+
 ## 2026-12-09: One shared cache for production, previews and local dev
 
 A run costs about $0.20 and the cache means one per week, so about $1 a month. That is
