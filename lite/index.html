@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The light, minimal version of the site. Not linked from the main page for now and
+         kept out of search results. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Chessiballa? lite</title>
+    <meta
+      name="description"
+      content="Le serate gay di Milano, da adesso a domenica, in versione semplice."
+    />
+    <link rel="stylesheet" href="/src/web/lite/style.css" />
+  </head>
+  <body>
+    <!-- Shown until React starts (and if the script fails); React replaces it on mount. -->
+    <div id="root">
+      <main class="page">
+        <header class="masthead">
+          <h1 class="wordmark">
+            <span class="wordmark-chessi">chessi</span
+            ><span class="wordmark-balla">balla</span>?
+          </h1>
+        </header>
+      </main>
+    </div>
+    <script type="module" src="/src/web/lite/main.tsx"></script>
+  </body>
+</html>

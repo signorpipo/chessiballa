@@ -4,6 +4,40 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-09: A second version of the site, /lite, separate from the main page (ELIA-46)
+
+The owner wants two versions of the site for the same users: the main page, which will
+become the animated one, and a light, minimal one that is still pleasant to use and is
+the first place to see the data working. The two must be free to look nothing alike. So
+they are two Vite pages (`index.html` and `lite/index.html`), not one page with a toggle:
+
+- A toggle would put both versions in one bundle and one component tree. Once the main
+  page loads animation libraries, the lite version would download them too, and the two
+  would end up sharing state and components. A link between the pages gives the same
+  switch with the code kept apart.
+- They share only `src/web/data/` (fetching and checking `/api/run`, `isSafeLink`) and
+  `src/shared/`. Components, CSS and display logic (labels, grouping, log lines) belong to
+  each page. A `no-restricted-imports` rule in `eslint.config.js` stops either page from
+  importing the other, and `data/` from importing either, so the split does not wear away
+  one shortcut at a time.
+- `parseRunResponse` now checks the whole answer (source, window, cost, log), not only the
+  events. A test runs the real server and parses its answer, so the two cannot drift.
+- The name was first `check`, a debug view of every field. The owner did not want a debug
+  page but a real, simpler site, so it became `lite`, designed with Hallmark (theme
+  Refract: warm white, pool-blue accent, nights as timetable rows). It uses system fonts
+  until a font is self-hosted, shows no images yet, replays the log in about 4 seconds
+  (at once with reduced motion) and says when the nights are the invented example or last
+  week's.
+- It is deployed with the rest: a few KB of static files, no extra function. It is not
+  linked from the main page and has `noindex` for now. Hobby has no password protection
+  for production, and the data is what the site already shows anyone.
+- Vite runs as `appType: "mpa"`: with the default "spa", a page path without its final
+  slash silently showed the main page in dev. Now it is a 404 there; the address is
+  `/lite/`.
+
+Older entries name `src/web/log-lines.ts` and `src/web/phrases.json`: they now live in
+`src/web/main/`.
+
 ## 2026-12-09: Sample data next to the server, contact sheets out of public/ (ELIA-45)
 
 The invented nights, their log and the edge-case scenarios moved from

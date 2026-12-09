@@ -13,4 +13,18 @@ export default defineConfig({
       exclude: [/^(?!\/api\/).*/],
     }),
   ],
+  // Several pages, not a single-page app: in dev an unknown path is a 404 instead of
+  // silently showing index.html (with "spa", /lite showed the main page).
+  appType: "mpa",
+  build: {
+    // Two separate pages. In dev Vite serves any HTML file it finds, but the build only
+    // compiles the ones listed here: a page missing from this list works locally and is
+    // missing online.
+    rolldownOptions: {
+      input: {
+        main: "index.html",
+        lite: "lite/index.html",
+      },
+    },
+  },
 });
