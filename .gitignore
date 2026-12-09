@@ -29,3 +29,6 @@ runs/
 
 # Claude Code worktrees of parallel sessions
 .claude/worktrees/
+
+# Hallmark design skill: local state (theme rotation salt and log)
+.hallmark/
