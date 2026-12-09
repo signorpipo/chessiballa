@@ -79,7 +79,18 @@ otherwise the next session cannot know them.
   their time window and drops past events. Only completed runs are saved (zero events only
   if enough pages were read). A `PIPELINE_VERSION` in the cache key, bumped by hand when
   prompts or the event shape change, makes old runs unused. While a run is going, a marker
-  in Blob makes later clicks wait and watch its progress instead of paying again.
+  in Blob makes later clicks wait and watch its progress instead of paying again. The
+  cache key is only cycle + `PIPELINE_VERSION`: never a commit, deploy ID, branch or
+  environment, so a deploy never invalidates it.
+- **One cache for production, previews and local dev:** the same Blob store (token in
+  `.env` locally, Preview environment enabled on Vercel), so a week's run is paid once
+  wherever it starts. A branch that changes prompts or the event shape bumps
+  `PIPELINE_VERSION` in that branch, so its test runs never replace what the public sees.
+  Decided 2026-12-09 (`docs/decisions.md`).
+- **Temporary confirmation (until the public release):** before any real run the app
+  itself asks "I'm about to do a real run, go ahead?", in dev and online, so the owner
+  notices when it asks too often. Remove it at the release (Linear issue for the shared
+  cache tracks it).
 - **Replay:** the saved progress log, sped up to 5-10 s in all, then the cards. Only the
   first click of a cycle shows the real pace.
 - **Forcing a real run:** a hidden debug switch forces a real run even when the cache is
@@ -90,7 +101,8 @@ otherwise the next session cannot know them.
   previous cycle's run labelled as past (with past events kept), else a synthetic sample
   run committed in the repo, labelled as an example: invented nights modelled on a real
   run, no real venue, DJ or organiser names, no source links, our own flyer-style images.
-  The same sample is what `npm run dev` shows unless a real run is asked for.
+  `npm run dev` shows the real cached run too (see above); the sample is only the last
+  fallback.
 - **No results:** a playful Italian message (e.g. "mi sa che stasera resti a casa").
 - **Run limits:** keep runs short; a per-run token cap is tuned by testing.
 

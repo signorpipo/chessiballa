@@ -4,6 +4,31 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-09: One shared cache for production, previews and local dev
+
+A run costs about $0.20 and the cache means one per week, so about $1 a month. That is
+cheap enough that local dev and branch previews can use the real run too, instead of the
+invented sample. What matters is that testing never makes a second paid run in the same
+week:
+
+- **Same Blob store everywhere.** Locally the token goes in `.env`; on Vercel the variable
+  must be enabled for the Preview environment (Production, Preview and Development are
+  separate). Whoever clicks first in a cycle pays, from any of the three places.
+- **The key is cycle + `PIPELINE_VERSION` only.** No commit, deploy ID, branch or
+  environment in it, otherwise every push would lose the week's run. A test checks this.
+- **Prompt or shape changes bump the version in their branch.** The branch's runs go under
+  the new key and the public site keeps the old one. After the merge the site finds the run
+  already made while testing.
+- **Risk accepted:** a local run with half-written code lands in the public cache. The
+  "only completed runs" rule and the version bump are the guard. A separate `dev/` prefix
+  would be safer but pays twice a week; revisit if it ever bites.
+- **The spend cap must count local runs too,** or the real budget is higher than the
+  server thinks.
+- **Temporary confirmation before every real run** ("I'm about to do a real run, go
+  ahead?"), in dev and online, so the owner sees if it asks more often than expected.
+  Remove it at the public release.
+- The invented sample stays as the last fallback, not as what `npm run dev` shows.
+
 ## 2026-12-09: A second version of the site, /lite, separate from the main page (ELIA-46)
 
 The owner wants two versions of the site for the same users: the main page, which will
