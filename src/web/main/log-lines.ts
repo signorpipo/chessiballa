@@ -1,12 +1,12 @@
 // Turns the progress log into the lines of the live log and the replay: a technical line
 // (the real action, in plain Italian) and now and then a playful phrase from phrases.json.
 // Pure, so the page can recompute it each time the log grows.
-import type { DanceEvent } from "../shared/event.js";
+import type { DanceEvent } from "../../shared/event.js";
 import type {
   AgentRole,
   LoggedProgress,
   RunErrorCode,
-} from "../shared/progress.js";
+} from "../../shared/progress.js";
 import phrases from "./phrases.json" with { type: "json" };
 
 export type LogLine = { ms: number; text: string; phrase?: string };

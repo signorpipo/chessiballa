@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { sampleEvent as night, samplePlace } from "../web/test-helpers.js";
+import { sampleEvent as night, samplePlace } from "../web/data/test-helpers.js";
 import { withinWindow } from "./within-window.js";
 
 // Rome is UTC+1 in December. The window of a Friday click ends on Sunday 2026-12-13.

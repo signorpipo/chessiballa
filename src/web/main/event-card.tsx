@@ -1,5 +1,6 @@
-import type { DanceEvent } from "../shared/event.js";
-import { certaintyLabel, isSafeLink, whenLabel } from "./format.js";
+import type { DanceEvent } from "../../shared/event.js";
+import { isSafeLink } from "../data/run.js";
+import { certaintyLabel, whenLabel } from "./format.js";
 
 // Values come from the server (later from the model). React escapes them as text; never
 // use dangerouslySetInnerHTML with them.

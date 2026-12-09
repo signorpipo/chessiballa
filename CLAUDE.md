@@ -71,7 +71,7 @@ otherwise the next session cannot know them.
   followed) to be explored later. No filters in v1.
 - **Live progress:** stream the agents' real actions ("searching 'X'", "reading site Y",
   "discarding Z: drag show only"), with a short playful phrase now and then (phrases in
-  `src/web/phrases.json`, each used once per run).
+  `src/web/main/phrases.json`, each used once per run).
 - **Shared weekly cache:** one saved run per week, shared by everyone, in Vercel Blob. The
   week (cycle) starts on Thursday at 00:00 Rome time; the first click of a cycle pays for
   the real run, later clicks replay it. The run searches from the click to the end of the
@@ -106,6 +106,11 @@ otherwise the next session cannot know them.
   then breaks apart into the event cards; cards are born from a particle effect and expand
   in place with the same effect. Respect `prefers-reduced-motion`.
 - Musical touches: visual (equalizer, BPM pulse); optional sound, off by default.
+- **Two versions of the site:** the main page above, and `/lite/`, a light, minimal
+  version for the same users (one button, a short log replay, the nights by day as
+  timetable rows, tap to open). They share only the data, never components, styles or
+  display logic, so each can look completely different. Reasons in `docs/decisions.md`
+  (2026-12-09).
 
 ## Architecture
 
@@ -165,7 +170,7 @@ cache, cost guards and the real cards are still to build.
   component catalogues usable (React Three Fiber, Motion, React Bits); which animation
   libraries to add is decided in the animation experiments; until then, animations use
   CSS, the Web Animations API and canvas. Pure logic stays in `.ts` files with tests
-  (e.g. `src/web/format.ts`). Fonts are self-hosted.
+  (e.g. `src/web/main/format.ts`). Fonts are self-hosted.
 - **Hosting:** Vercel Hobby (free, no card), deployed from GitHub: every push to `main`
   updates https://chessiballa.vercel.app, every branch gets a preview URL. No Docker. Vercel
   builds the Vite page as static files and runs the Hono app as one Vercel Function.
@@ -182,11 +187,14 @@ src/
   agents/   agent definitions, prompts (prompts/) and the pipeline
   server/   Hono app, cost guards; sample-data/ holds the invented sample run
   shared/   types shared by server and web (e.g. the Event shape)
-  web/      page scripts and styles (Italian UI)
+  web/      the two pages (Italian UI): main/ (the animated site), lite/ (the light,
+            minimal version at /lite/, not linked yet, noindex); they share only data/
+            (fetching and checking /api/run), and ESLint stops either importing the other
 docs/       decisions.md (why things are this way), model-usage-log.md
 runs/       saved pipeline runs (git-ignored: may hold scraped data); reference/ holds the
             real nights collected by hand on 2026-12-03, the model for the sample: keep it
-index.html  page entry for Vite
+index.html  entry of the main page; lite/index.html is the lite page's (both listed in
+            vite.config.ts, or the build skips one)
 public/     static files published as-is (icons, fonts; sample/ holds the invented flyers)
 scripts/    sample/: generators of the invented sample data (preview/: contact sheets)
 .claude/    launch.json (the `dev` preview), settings.json (permission rules and hooks),

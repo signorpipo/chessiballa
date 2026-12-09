@@ -1,5 +1,20 @@
-// Stand-in events for the page tests.
-import type { DanceEvent } from "../shared/event.js";
+// Stand-in data for the page tests.
+import type { DanceEvent } from "../../shared/event.js";
+import type { RunResult } from "../../shared/run.js";
+
+export function sampleRun(more: Partial<RunResult> = {}): RunResult {
+  return {
+    version: 1,
+    startedAt: "2026-12-04T19:30",
+    from: "2026-12-04",
+    to: "2026-12-06",
+    events: [sampleEvent()],
+    log: [],
+    seconds: 95,
+    costUsd: 0.42,
+    ...more,
+  };
+}
 
 export function sampleEvent(more: Partial<DanceEvent> = {}): DanceEvent {
   return {
