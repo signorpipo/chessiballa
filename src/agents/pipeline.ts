@@ -6,6 +6,7 @@
 import Anthropic, {
   APIConnectionTimeoutError,
   APIError,
+  APIUserAbortError,
 } from "@anthropic-ai/sdk";
 import type { DanceEvent } from "../shared/event.js";
 import type { RunErrorCode } from "../shared/progress.js";
@@ -92,6 +93,11 @@ const webFetch = (maxUses: number): Anthropic.Beta.BetaToolUnion => ({
 export type PipelineResult = {
   window: TimeWindow;
   events: DanceEvent[];
+  /**
+   * Dated nights the agents found and kept. The cards also hold what our code adds
+   * anyway (usual weekly nights, fixed places), so they cannot tell an empty run.
+   */
+  foundNights: number;
   /** Raw text and usage of each step, kept for tuning and for demo mode later. */
   transcript: TranscriptStep[];
   usage: Usage;
@@ -146,7 +152,22 @@ export type PipelineOptions = {
   efforts?: Partial<Record<AgentRole, Effort>>;
   /** Steps of an earlier failed run: their answers are reused instead of paid again. */
   resume?: TranscriptStep[];
+  /**
+   * Tokens the run may use. Checked before each agent call: a call that starts under the
+   * cap may end over it, so set it with some room.
+   */
+  tokenCap?: number;
+  /** Stops the call in progress, e.g. before the server's time limit. */
+  signal?: AbortSignal;
 };
+
+/** The run passed its token cap: it stops before the next agent call. */
+export class TokenCapError extends Error {
+  constructor(used: number, cap: number) {
+    super(`token cap reached: ${used} of ${cap}`);
+    this.name = "TokenCapError";
+  }
+}
 
 export async function runPipeline(
   client: Anthropic,
@@ -172,6 +193,14 @@ export function runErrorCode(error: unknown): {
 } {
   if (error instanceof APIConnectionTimeoutError)
     return { code: "timeout", retryable: true };
+  // Our own time limit stopped it: trying again would stop the same way.
+  // Stopped between two calls, the signal throws a plain DOMException instead.
+  if (
+    error instanceof APIUserAbortError ||
+    (error instanceof DOMException &&
+      (error.name === "TimeoutError" || error.name === "AbortError"))
+  )
+    return { code: "timeout", retryable: false };
   if (error instanceof APIError) {
     // Errors sent mid-stream have no HTTP status, only the type.
     if (error.status === 429 || error.type === "rate_limit_error")
@@ -218,12 +247,17 @@ async function runSteps(
       transcript.push(saved);
       return { value: read(saved.text), pages: saved.pages };
     }
+    const used = totalTokens(usage);
+    if (options.tokenCap !== undefined && used >= options.tokenCap)
+      throw new TokenCapError(used, options.tokenCap);
+    options.signal?.throwIfAborted();
     const model = models[request.role];
     const effort = efforts[request.role];
     const result = await runAgent(
       client,
       { ...request, model, effort },
       onProgress,
+      options.signal,
     );
     addUsage(usage, result.usage);
     const pages = [...extraPages, ...result.pages];
@@ -405,7 +439,8 @@ async function runSteps(
     ),
   );
   onProgress({ type: "done", events: events.length });
-  return { window, events, transcript, usage };
+  const foundNights = found.filter(({ event }) => !event.isPlace).length;
+  return { window, events, foundNights, transcript, usage };
 }
 
 /** Adds the event's own page to its sources, when the pages read link to it. */

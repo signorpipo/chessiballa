@@ -1,10 +1,15 @@
 // The whole pipeline, with a fake Claude and a fake network.
 
-import { APIConnectionTimeoutError, APIError } from "@anthropic-ai/sdk";
+import {
+  APIConnectionTimeoutError,
+  APIError,
+  APIUserAbortError,
+} from "@anthropic-ai/sdk";
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
 import {
   PipelineError,
+  TokenCapError,
   canResume,
   runErrorCode,
   runPipeline,
@@ -79,11 +84,8 @@ async function run(
 }
 
 test("a run goes from the pages to the cards", async () => {
-  const { find, events, log, prompt, requests, transcript } = await run([
-    event(),
-    review(),
-    cards,
-  ]);
+  const { find, events, foundNights, log, prompt, requests, transcript } =
+    await run([event(), review(), cards]);
   const night = find("Notte Blu")!;
   assert.equal(night.certainty, "confirmed");
   assert.equal(night.description, "Ciao.");
@@ -93,6 +95,7 @@ test("a run goes from the pages to the cards", async () => {
   assert.ok(!find("Contatto"));
   assert.ok(find("One Way"));
   assert.ok(events.some((item) => item.isPlace));
+  assert.equal(foundNights, 1);
   // The agents get the pages and the code's checks.
   assert.match(prompt(0), /# Pages read just now/);
   assert.match(prompt(1), /date near the name on https:\/\/a\.it\/notte/);
@@ -127,10 +130,15 @@ test("a run made on Thursday covers the cycle, up to the Sunday after it", async
 });
 
 test("a run that finds nothing still shows the fixed cards", async () => {
-  const { events, requests } = await run(["Scartata X: chiusa", review("")]);
+  const { events, foundNights, requests } = await run([
+    "Scartata X: chiusa",
+    review(""),
+  ]);
   // No texts to write, so the Formatter isn't called.
   assert.equal(requests.length, 2);
   assert.ok(events.length > 0);
+  // The cards are only what our code adds: the agents found nothing.
+  assert.equal(foundNights, 0);
 });
 
 test("events out of the window never reach the Reviewer", async () => {
@@ -207,9 +215,10 @@ for (const [why, answer] of [
 async function failure(
   answers: Parameters<typeof fakeClient>[0],
   log: ProgressEvent[] = [],
+  options: Partial<PipelineOptions> = {},
 ) {
   try {
-    await run(answers, { onProgress: (item) => log.push(item) });
+    await run(answers, { onProgress: (item) => log.push(item), ...options });
   } catch (error) {
     assert.ok(error instanceof PipelineError);
     return error;
@@ -237,6 +246,11 @@ test("runErrorCode maps a failure to a public code", () => {
     APIError.generate(code, undefined, "x", new Headers());
   const cases: [unknown, ReturnType<typeof runErrorCode>][] = [
     [new APIConnectionTimeoutError(), { code: "timeout", retryable: true }],
+    [new APIUserAbortError(), { code: "timeout", retryable: false }],
+    [
+      new DOMException("timed out", "TimeoutError"),
+      { code: "timeout", retryable: false },
+    ],
     [status(429), { code: "rate_limited", retryable: true }],
     [status(529), { code: "overloaded", retryable: true }],
     [status(500), { code: "unknown", retryable: false }],
@@ -248,6 +262,30 @@ test("runErrorCode maps a failure to a public code", () => {
   ];
   for (const [error, expected] of cases)
     assert.deepEqual(runErrorCode(error), expected);
+});
+
+test("a run past its token cap stops before the next agent call", async () => {
+  // Each fake call uses 15 tokens: the Researcher's call brings the run to the cap.
+  const error = await failure([event()], [], { tokenCap: 15 });
+  assert.ok(error.cause instanceof TokenCapError);
+  assert.deepEqual(
+    error.transcript.map(({ step }) => step),
+    ["researcher"],
+  );
+  assert.equal(error.usage.inputTokens, 10);
+});
+
+test("an aborted run makes no further calls", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const log: ProgressEvent[] = [];
+  const error = await failure([], log, { signal: controller.signal });
+  assert.deepEqual(error.transcript, []);
+  // The public log says the time ran out, not "unknown error".
+  assert.deepEqual(
+    log.filter((item) => item.type === "error"),
+    [{ type: "error", code: "timeout", retryable: false }],
+  );
 });
 
 test("a failed run keeps what it did and spent", async () => {

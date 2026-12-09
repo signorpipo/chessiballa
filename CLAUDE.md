@@ -89,8 +89,9 @@ otherwise the next session cannot know them.
   Decided 2026-12-09 (`docs/decisions.md`).
 - **Temporary confirmation (until the public release):** before any real run the app
   itself asks "I'm about to do a real run, go ahead?", in dev and online, so the owner
-  notices when it asks too often. Remove it at the release (Linear issue for the shared
-  cache tracks it).
+  notices when it asks too often. The server enforces it (a real run needs a POST with
+  the confirmation); remove it at the release with `REQUIRE_CONFIRMATION` in
+  `src/server/app.ts` (ELIA-49).
 - **Replay:** the saved progress log, sped up to 5-10 s in all, then the cards. Only the
   first click of a cycle shows the real pace.
 - **Forcing a real run:** a hidden debug switch forces a real run even when the cache is
@@ -126,9 +127,11 @@ otherwise the next session cannot know them.
 
 ## Architecture
 
-Status: the pipeline runs end to end from the CLI. On the server, `GET /api/run` serves
-the invented sample run, filtered to the visitor's window; streaming, replay, the shared
-cache, cost guards and the real cards are still to build.
+Status: the pipeline runs end to end from the CLI and from the server. `GET /api/run`
+serves this cycle's saved run (or a run going on, or a fallback) cut to the visitor's
+window; `POST /api/run` starts a real run behind the cost guards and the confirmation
+(`src/server/app.ts`, flow in `docs/decisions.md` 2026-12-09). Streaming, replay and the
+real cards are still to build.
 
 ```
 [Web page] --click--> [server] --> agent pipeline (Claude API, server-side tools)
@@ -226,7 +229,8 @@ at it at phone width (375 px) first, then desktop.
   after `--` (`npm run pipeline -- --effort low`): `--model <id>` (Researcher and
   Reviewer), `--reviewer-model <id>`, `--effort low`, `--resume runs/<file>.json`
   (continue a failed run), `--resume <file> --redo reviewer` or `formatter` (cheap rerun
-  from that agent on)
+  from that agent on). Its cost is added to the shared spend total in Blob, which the
+  budget guard reads
 - `npm run runs` – free: one line per saved run (events, cost, time, models);
   `-- latest` or `-- runs/<file>.json [--against <file>]` reports a run against an
   earlier one (new, gone and relabelled nights)

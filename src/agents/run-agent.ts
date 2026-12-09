@@ -71,6 +71,8 @@ export async function runAgent(
   client: Anthropic,
   request: AgentRequest,
   onProgress: ProgressListener,
+  /** Aborts the request in progress; its tokens are then not counted. */
+  signal?: AbortSignal,
 ): Promise<AgentResult> {
   const { role } = request;
   const messages: Anthropic.Beta.BetaMessageParam[] = [
@@ -81,27 +83,30 @@ export async function runAgent(
   const pages: ReadPage[] = [];
 
   for (let attempt = 0; attempt <= MAX_CONTINUATIONS; attempt++) {
-    const stream = client.beta.messages.stream({
-      model: request.model,
-      max_tokens: request.maxTokens,
-      // If the model declines for policy reasons, the API retries on its default
-      // fallback model inside the same call. Haiku has no server-side fallback.
-      ...(request.model !== "claude-haiku-5-5" && {
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-      }),
-      // Caches what was already sent, so tool loops and resends read it cheaply.
-      cache_control: { type: "ephemeral" },
-      system: request.system,
-      messages,
-      tools: request.tools,
-      output_config: {
-        effort: request.effort,
-        ...(request.jsonSchema && {
-          format: { type: "json_schema", schema: request.jsonSchema },
+    const stream = client.beta.messages.stream(
+      {
+        model: request.model,
+        max_tokens: request.maxTokens,
+        // If the model declines for policy reasons, the API retries on its default
+        // fallback model inside the same call. Haiku has no server-side fallback.
+        ...(request.model !== "claude-haiku-5-5" && {
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
         }),
+        // Caches what was already sent, so tool loops and resends read it cheaply.
+        cache_control: { type: "ephemeral" },
+        system: request.system,
+        messages,
+        tools: request.tools,
+        output_config: {
+          effort: request.effort,
+          ...(request.jsonSchema && {
+            format: { type: "json_schema", schema: request.jsonSchema },
+          }),
+        },
       },
-    });
+      { signal },
+    );
 
     // Tool inputs arrive as JSON fragments; collect them per block index. Calls made
     // from code (dynamic filtering) may have the whole input in the start event.

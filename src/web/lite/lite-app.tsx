@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import type { LoggedProgress } from "../../shared/progress.js";
 import type { RunResponse } from "../../shared/run.js";
-import { fetchRun } from "../data/run.js";
+import { loadRun } from "../data/run.js";
 import {
   groupByDay,
   logLine,
@@ -16,8 +16,14 @@ import {
 import { EventRow } from "./event-row.js";
 
 export const ERROR_TEXT = "Qualcosa è andato storto. Riprova tra poco.";
-export const RUNNING_TEXT =
-  "Qualcuno sta già cercando le serate: riprova tra un minuto.";
+export const WAITING_TEXT =
+  "Gli agenti stanno cercando, ci vuole un paio di minuti…";
+export const FAILED_TEXT =
+  "Stavolta la ricerca non è andata in porto. Riprova tra poco.";
+export const DECLINED_TEXT = "Va bene, niente ricerca per ora.";
+// Temporary, until the public release: the owner sees every paid run coming.
+export const CONFIRM_TEXT =
+  "Sto per fare una ricerca vera, che costa qualche centesimo. Procedo?";
 
 /** The whole replay lasts about this long, whatever the length of the log. */
 const REPLAY_MS = 4000;
@@ -27,6 +33,7 @@ const VISIBLE_LINES = 5;
 type State =
   | { phase: "idle" }
   | { phase: "loading" }
+  | { phase: "waiting" }
   | { phase: "error"; text: string }
   | { phase: "replay"; response: Ready; lines: string[]; shown: number }
   | { phase: "done"; response: Ready };
@@ -39,9 +46,16 @@ export function LiteApp() {
   async function search(): Promise<void> {
     setState({ phase: "loading" });
     try {
-      const response = await fetchRun();
-      if (response.status !== "ready") {
-        setState({ phase: "error", text: RUNNING_TEXT });
+      const response = await loadRun({
+        confirm: () => window.confirm(CONFIRM_TEXT),
+        onRunning: () => setState({ phase: "waiting" }),
+      });
+      if (response.status === "declined") {
+        setState({ phase: "error", text: DECLINED_TEXT });
+        return;
+      }
+      if (response.status === "failed") {
+        setState({ phase: "error", text: FAILED_TEXT });
         return;
       }
       const lines = plainLines(response.run.log);
@@ -73,7 +87,10 @@ export function LiteApp() {
     return () => clearInterval(timer);
   }, [replaying, lineCount]);
 
-  const busy = state.phase === "loading" || state.phase === "replay";
+  const busy =
+    state.phase === "loading" ||
+    state.phase === "waiting" ||
+    state.phase === "replay";
 
   return (
     <main className="page">
@@ -109,6 +126,7 @@ export function LiteApp() {
 
       <p className="status" role="status" aria-live="polite">
         {state.phase === "loading" && "Sto cercando…"}
+        {state.phase === "waiting" && WAITING_TEXT}
         {state.phase === "error" && state.text}
         {state.phase === "done" && doneText(state.response)}
       </p>

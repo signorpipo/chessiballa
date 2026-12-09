@@ -4,6 +4,45 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-09: How the server runs, saves and guards a real run (ELIA-10)
+
+- **The run outlives the request.** The Vercel docs say a disconnected browser aborts
+  `request.signal`, and work left after the answer can be cut off. `waitUntil` from
+  `@vercel/functions` keeps the invocation alive until the run's promise settles, within
+  the same `maxDuration` (300 s, set in `vercel.json`). Outside Vercel it does nothing and
+  Node simply keeps running the promise. The run aborts its API call at 270 s, so saving,
+  the spend total and releasing the lock still fit.
+- **GET never spends, POST starts.** GET answers with the saved run, a run going on, a
+  fallback, or "needs confirmation". POST with `{ confirm: true }` writes the lock, starts
+  the run in `waitUntil` and answers "running" at once; the page asks GET every 3 s. The
+  first visitor and the ones who arrive later follow the same path, and streaming
+  (ELIA-38) can replace the polling later. POST accepts only a JSON body, so a form on
+  another site cannot trigger it without a CORS preflight. The confirmation is built here
+  rather than in ELIA-49: without it the first `npm run dev` with a Blob token would pay.
+  `REQUIRE_CONFIRMATION` in `app.ts` removes it at the release.
+- **No Blob, no real run.** Without Blob there is no spend total and no lock, so every
+  click could pay. A store error or a corrupt file shows the sample and starts nothing.
+- **Spend total in Blob (`spend.json`), from every place:** the server adds each run's
+  cost (failed runs too), and so does `npm run pipeline` when the token is set. Read, add,
+  write: two runs ending together can lose one addition, which is accepted.
+- **Token cap checked before each agent call.** The pipeline had no way to stop inside a
+  call, and a check between calls is enough to stop a runaway run before the next step.
+  It counts cache reads too: real runs used 360-480k tokens, almost all in the
+  Researcher, so the suggested cap is 800k. A call cut by the time limit loses its own
+  token count; the Console spend limit covers that gap.
+- **`pagesRead` is the number of `fetch_done` lines in the log:** our code and
+  `web_fetch` both write one.
+- **"Empty run" means no night found by the agents, not no cards.** Our code always adds
+  the fixed places and the usual weekly nights, so a run that found nothing still had
+  about 20 cards and the empty-run rule could never apply. The pipeline now returns
+  `foundNights` (dated nights the agents found and kept) and `isSavable` uses it.
+- **The previous cycle is shown whole,** not cut to the visitor's window: the page labels
+  it as last week's, and cutting would leave almost nothing.
+- **Blob operations:** the lock is rewritten at most every 5 s during a run, and the page
+  polls only while a run is going on.
+- **The prompt files go with the function** (`includeFiles` in `vercel.json`): they are
+  read at runtime with `readFileSync`, which the function bundler does not follow.
+
 ## 2026-12-09: Fresh first run, and the confirmation is enforced by the server
 
 - **The first real run is a new paid run,** not one loaded from a local `runs/` file. No seed

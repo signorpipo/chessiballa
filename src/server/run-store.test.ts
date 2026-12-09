@@ -4,6 +4,7 @@ import type { CachedRun, RunLock } from "../shared/cached-run.js";
 import type { LoggedProgress } from "../shared/progress.js";
 import {
   createBlobStore,
+  addSpend,
   createMemoryStore,
   type BlobSdk,
   type RunStore,
@@ -93,6 +94,17 @@ for (const [name, make] of stores) {
     assert.equal(await store.getLock(1, "2026-12-03"), null);
   });
 
+  test(`${name} store: each run's cost adds up in one total`, async () => {
+    const store = make();
+    assert.equal(await store.getSpend(), null);
+    await addSpend(store, 0.2, new Date("2026-12-04T10:00:00Z"));
+    const spend = await addSpend(store, 0.05, new Date("2026-12-05T10:00:00Z"));
+    assert.ok(Math.abs(spend.totalUsd - 0.25) < 1e-9);
+    assert.equal(spend.runs, 2);
+    assert.equal(spend.updatedAt, "2026-12-05T10:00:00.000Z");
+    assert.deepEqual(await store.getSpend(), spend);
+  });
+
   test(`${name} store: a lock and a run do not mix`, async () => {
     const store = make();
     await store.putLock(1, "2026-12-03", LOCK);
@@ -117,4 +129,10 @@ test("blob store: overwrites are allowed and reads skip the CDN cache", async ()
   });
   const get = calls.find((call) => call.op === "get");
   assert.deepEqual(get?.options, { access: "public", useCache: false });
+});
+
+test("blob store: a corrupt file makes the read fail, so the server treats the store as down", async () => {
+  const { sdk, files } = fakeSdk();
+  files.set("runs/1/2026-12-03.json", "{ not json");
+  await assert.rejects(createBlobStore(sdk).getRun(1, "2026-12-03"));
 });

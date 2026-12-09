@@ -6,8 +6,10 @@ import * as vercelBlob from "@vercel/blob";
 import {
   lockKey,
   runKey,
+  SPEND_KEY,
   type CachedRun,
   type RunLock,
+  type Spend,
 } from "../shared/cached-run.js";
 
 export interface RunStore {
@@ -23,6 +25,25 @@ export interface RunStore {
   /** Writes the lock; called again to update the progress the waiting visitors see. */
   putLock(version: number, cycleId: string, lock: RunLock): Promise<void>;
   clearLock(version: number, cycleId: string): Promise<void>;
+  /** What the real runs have cost so far, or null before the first one. */
+  getSpend(): Promise<Spend | null>;
+  putSpend(spend: Spend): Promise<void>;
+}
+
+/** Adds one run's cost to the total. */
+export async function addSpend(
+  store: RunStore,
+  costUsd: number,
+  now: Date,
+): Promise<Spend> {
+  const before = await store.getSpend();
+  const spend: Spend = {
+    totalUsd: (before?.totalUsd ?? 0) + costUsd,
+    runs: (before?.runs ?? 0) + 1,
+    updatedAt: now.toISOString(),
+  };
+  await store.putSpend(spend);
+  return spend;
 }
 
 /** The three SDK calls the Blob store uses, so tests can pass a fake. */
@@ -60,6 +81,8 @@ export function createBlobStore(sdk: BlobSdk = vercelBlob): RunStore {
     getLock: (version, cycleId) => read(lockKey(version, cycleId)),
     putLock: (version, cycleId, lock) => write(lockKey(version, cycleId), lock),
     clearLock: (version, cycleId) => sdk.del(lockKey(version, cycleId)),
+    getSpend: () => read(SPEND_KEY),
+    putSpend: (spend) => write(SPEND_KEY, spend),
   };
 }
 
@@ -81,6 +104,10 @@ export function createMemoryStore(): RunStore {
     },
     clearLock: async (version, cycleId) => {
       files.delete(lockKey(version, cycleId));
+    },
+    getSpend: async () => read(SPEND_KEY),
+    putSpend: async (spend) => {
+      files.set(SPEND_KEY, JSON.stringify(spend));
     },
   };
 }
