@@ -22,6 +22,7 @@ import {
 } from "./pipeline.js";
 import type { Usage } from "./run-agent.js";
 import { RUNS_DIR } from "./run-report.js";
+import { addSpend, createBlobStore } from "../server/run-store.js";
 
 const startedAt = Date.now();
 const { log, record } = progressRecorder(startedAt);
@@ -120,6 +121,25 @@ function finish(usage: Usage, details: Record<string, unknown>): void {
   console.error(`Saved ${file}\n`);
 }
 
+/**
+ * Adds the run's cost to the total the server's budget guard reads (Blob, spend.json), so
+ * runs from the terminal count too.
+ */
+async function recordSpend(costUsd: number): Promise<void> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    console.error("No BLOB_READ_WRITE_TOKEN: cost not added to the total.");
+    return;
+  }
+  try {
+    const spend = await addSpend(createBlobStore(), costUsd, new Date());
+    console.error(
+      `Total spent so far: $${spend.totalUsd.toFixed(2)} in ${spend.runs} runs`,
+    );
+  } catch (error) {
+    console.error("Could not add the cost to the total:", error);
+  }
+}
+
 try {
   const result = await runPipeline(new Anthropic(), {
     onProgress,
@@ -135,6 +155,7 @@ try {
     efforts: effort && { researcher: effort, reviewer: effort },
   });
   finish(result.usage, result);
+  await recordSpend(result.usage.costUsd);
   console.log(JSON.stringify({ events: result.events }, null, 2));
 } catch (error) {
   console.error(
@@ -143,6 +164,7 @@ try {
   );
   if (error instanceof PipelineError) {
     finish(error.usage, { error: error.message, transcript: error.transcript });
+    await recordSpend(error.usage.costUsd);
   }
   process.exitCode = 1;
 }

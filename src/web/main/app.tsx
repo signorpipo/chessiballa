@@ -1,11 +1,19 @@
 import { useState } from "react";
 import type { DanceEvent } from "../../shared/event.js";
-import { fetchRun } from "../data/run.js";
+import { loadRun } from "../data/run.js";
 import { ErrorBoundary } from "./error-boundary.js";
 import { EventCard } from "./event-card.js";
 import { resultMessage, sortForDisplay } from "./format.js";
 
 export const ERROR_MESSAGE = "Qualcosa è andato storto. Riprova tra poco.";
+export const WAITING_MESSAGE =
+  "Gli agenti stanno cercando, ci vuole un paio di minuti…";
+export const FAILED_MESSAGE =
+  "Stavolta la ricerca non è andata in porto. Riprova tra poco.";
+export const DECLINED_MESSAGE = "Va bene, niente ricerca per ora.";
+// Temporary, until the public release: the owner sees every paid run coming.
+export const CONFIRM_MESSAGE =
+  "Sto per fare una ricerca vera, che costa qualche centesimo. Procedo?";
 
 export function App() {
   const [loading, setLoading] = useState(false);
@@ -20,9 +28,19 @@ export function App() {
     setEvents([]);
 
     try {
-      // A run still going on is shown as an error until streaming exists (ELIA-38).
-      const response = await fetchRun();
-      if (response.status !== "ready") throw new Error("Run still going on");
+      // The live log of a run going on comes with streaming (ELIA-38).
+      const response = await loadRun({
+        confirm: () => window.confirm(CONFIRM_MESSAGE),
+        onRunning: () => setStatus(WAITING_MESSAGE),
+      });
+      if (response.status === "declined") {
+        setStatus(DECLINED_MESSAGE);
+        return;
+      }
+      if (response.status === "failed") {
+        setStatus(FAILED_MESSAGE);
+        return;
+      }
       const events = response.run.events;
       setStatus(resultMessage(events));
       setEvents(sortForDisplay(events));

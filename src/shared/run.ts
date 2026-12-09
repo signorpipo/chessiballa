@@ -45,8 +45,14 @@ export type RunSource = "live" | "cache" | "previous" | "sample";
 export const FALLBACK_REASONS = ["budget", "expired", "error"] as const;
 export type FallbackReason = (typeof FALLBACK_REASONS)[number];
 
-/** Answer to the page: a run, or a marker saying someone else's run is going on. */
+/**
+ * Answer to the page: a run, a marker saying a run is going on (the page asks again in a
+ * few seconds), or "needs confirmation": nothing is saved for this cycle and a real run
+ * could start, but only when the page calls again with the confirmation (temporary, until
+ * the public release; see docs/decisions.md 2026-12-09).
+ */
 export type RunResponse =
+  | { status: "needsConfirmation" }
   | { status: "ready"; source: "live" | "cache"; run: RunResult }
   | {
       status: "ready";

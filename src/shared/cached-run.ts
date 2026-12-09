@@ -41,6 +41,27 @@ export function lockKey(version: number, cycleId: string): string {
   return `locks/${version}/${cycleId}.json`;
 }
 
+/**
+ * What the real runs have cost so far, from every place that runs them (production,
+ * previews, local dev and the CLI): the total budget guard reads it. Read, add, write:
+ * two runs ending at the same moment could lose one addition, which is fine at this scale
+ * (the Console spend limit stays the real safety net).
+ */
+export type Spend = {
+  totalUsd: number;
+  runs: number;
+  /** ISO 8601 UTC. */
+  updatedAt: string;
+};
+
+/** One file for all versions and cycles: the budget is the owner's, not a week's. */
+export const SPEND_KEY = "spend.json";
+
+/** Pages read in a run: by our code or by `web_fetch`, both log a `fetch_done`. */
+export function pagesReadIn(log: LoggedProgress[]): number {
+  return log.filter((entry) => entry.type === "fetch_done").length;
+}
+
 /** Functions stop after 300 s: a lock older than this belongs to a run that died. */
 export const LOCK_STALE_MS = 5 * 60 * 1000;
 
@@ -57,11 +78,16 @@ export const MIN_PAGES_FOR_EMPTY_RUN = 5;
 
 /**
  * Only completed runs are saved: the log must end with `done` and hold no `error`.
- * Zero events counts only if enough pages were read.
+ * A run where the agents found no night counts only if enough pages were read. The
+ * nights the agents found are counted, not the cards: our code always adds the fixed
+ * places and the usual weekly nights, so a run that found nothing still has cards.
  */
-export function isSavable(run: RunResult, pagesRead: number): boolean {
+export function isSavable(
+  run: RunResult,
+  { pagesRead, foundNights }: { pagesRead: number; foundNights: number },
+): boolean {
   const failed = run.log.some((entry) => entry.type === "error");
   const done = run.log.at(-1)?.type === "done";
   if (failed || !done) return false;
-  return run.events.length > 0 || pagesRead >= MIN_PAGES_FOR_EMPTY_RUN;
+  return foundNights > 0 || pagesRead >= MIN_PAGES_FOR_EMPTY_RUN;
 }

@@ -6,6 +6,7 @@ import {
   isLockStale,
   isSavable,
   lockKey,
+  pagesReadIn,
   runKey,
 } from "./cached-run.js";
 import type { LoggedProgress } from "./progress.js";
@@ -65,8 +66,11 @@ test("a lock is stale once the function that held it must have stopped", () => {
   assert.equal(isLockStale(lock, at(LOCK_STALE_MS + 1)), true);
 });
 
-test("a completed run with events is saved", () => {
-  assert.equal(isSavable(run([DONE], 3), 0), true);
+test("a completed run with nights found by the agents is saved", () => {
+  assert.equal(
+    isSavable(run([DONE], 3), { pagesRead: 0, foundNights: 1 }),
+    true,
+  );
 });
 
 test("a run that failed or never finished is not saved", () => {
@@ -76,12 +80,46 @@ test("a run that failed or never finished is not saved", () => {
     retryable: true,
     ms: 1,
   };
-  assert.equal(isSavable(run([error], 3), 20), false);
-  assert.equal(isSavable(run([DONE, error], 3), 20), false);
-  assert.equal(isSavable(run([], 3), 20), false);
+  const counts = { pagesRead: 20, foundNights: 3 };
+  assert.equal(isSavable(run([error], 3), counts), false);
+  assert.equal(isSavable(run([DONE, error], 3), counts), false);
+  assert.equal(isSavable(run([], 3), counts), false);
 });
 
-test("a run with no events is saved only if enough pages were read", () => {
-  assert.equal(isSavable(run([DONE], 0), MIN_PAGES_FOR_EMPTY_RUN - 1), false);
-  assert.equal(isSavable(run([DONE], 0), MIN_PAGES_FOR_EMPTY_RUN), true);
+test("a run where the agents found no night is saved only if enough pages were read", () => {
+  // The cards are there anyway (fixed places, usual weekly nights): they do not count.
+  const few = { pagesRead: MIN_PAGES_FOR_EMPTY_RUN - 1, foundNights: 0 };
+  const enough = { pagesRead: MIN_PAGES_FOR_EMPTY_RUN, foundNights: 0 };
+  assert.equal(isSavable(run([DONE], 20), few), false);
+  assert.equal(isSavable(run([DONE], 20), enough), true);
+});
+
+test("pages read are the fetches that came back, by our code or by web_fetch", () => {
+  const log: LoggedProgress[] = [
+    { type: "fetch", role: "researcher", url: "https://a.it", ms: 1 },
+    {
+      type: "fetch_done",
+      role: "researcher",
+      url: "https://a.it",
+      title: null,
+      ms: 2,
+    },
+    { type: "fetch", role: "researcher", url: "https://b.it", ms: 3 },
+    {
+      type: "tool_error",
+      role: "researcher",
+      tool: "web_fetch",
+      target: "https://b.it",
+      errorCode: "url_not_accessible",
+      ms: 4,
+    },
+    {
+      type: "fetch_done",
+      role: "reviewer",
+      url: "https://c.it",
+      title: "C",
+      ms: 5,
+    },
+  ];
+  assert.equal(pagesReadIn(log), 2);
 });
