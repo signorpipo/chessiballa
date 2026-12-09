@@ -4,6 +4,18 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-09: Fresh first run, and the confirmation is enforced by the server
+
+- **The first real run is a new paid run,** not one loaded from a local `runs/` file. No seed
+  script: what the cache holds then comes only from runs the app made itself.
+- **The temporary "real run?" confirmation lives on the server.** Without a confirmation the
+  server answers "needs confirmation" and starts nothing; the page asks and calls again with
+  the confirmation. A dialog only in the browser would not stop a direct call to the API. It
+  sits behind one flag, so removing it at the release is one line.
+- **Idea parked:** also look at the next two months for big events, as a separate search with
+  its own, slower cache (ELIA-50). Not decided; it would change the run shape and the cost
+  guards, so it waits until the weekly cache works end to end.
+
 ## 2026-12-09: How the cache store reads and writes Blob
 
 Checked in the Vercel docs before writing `run-store.ts` (ELIA-37). Blob serves files from a

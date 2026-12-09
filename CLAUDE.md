@@ -382,4 +382,6 @@ Linear has the detailed status; this is the big picture.
 
 ## Open questions
 
-The tagline and the extra sorts, marked "to be decided" where they belong.
+The tagline and the extra sorts, marked "to be decided" where they belong. Also open: big
+events in the next two months, as a separate search with its own cache (ELIA-50, reasons in
+`docs/decisions.md`).
