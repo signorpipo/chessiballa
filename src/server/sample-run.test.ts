@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import sampleData from "./sample-data/events.json" with { type: "json" };
 import sampleLog from "./sample-data/log.json" with { type: "json" };
-import phrases from "../web/phrases.json" with { type: "json" };
+import phrases from "../web/main/phrases.json" with { type: "json" };
 import sampleScenarios from "./sample-data/scenarios.json" with { type: "json" };
 import { getTimeWindow } from "../agents/time-window.js";
 import {

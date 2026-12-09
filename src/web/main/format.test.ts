@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   certaintyLabel,
-  eventsFromResponse,
   formatStart,
-  isSafeLink,
   resultMessage,
   sortForDisplay,
   whenLabel,
 } from "./format.js";
-import { sampleEvent as event, samplePlace as place } from "./test-helpers.js";
+import {
+  sampleEvent as event,
+  samplePlace as place,
+} from "../data/test-helpers.js";
 
 describe("formatStart", () => {
   it("shows day and time for a full start", () => {
@@ -24,16 +25,6 @@ describe("formatStart", () => {
 
   it("falls back to the raw text for a bad date", () => {
     assert.equal(formatStart("next friday"), "next friday");
-  });
-});
-
-describe("isSafeLink", () => {
-  it("accepts https only", () => {
-    assert.equal(isSafeLink("https://example.com"), true);
-    assert.equal(isSafeLink("http://example.com"), false);
-    assert.equal(isSafeLink("javascript:alert(1)"), false);
-    assert.equal(isSafeLink("not a url"), false);
-    assert.equal(isSafeLink(null), false);
   });
 });
 
@@ -75,27 +66,5 @@ describe("results", () => {
     );
     assert.equal(resultMessage([event(), place()]), "Trovata 1 serata.");
     assert.equal(resultMessage([event(), event()]), "Trovate 2 serate.");
-  });
-});
-
-describe("eventsFromResponse", () => {
-  it("returns the events of a ready run", () => {
-    const events = [event()];
-    const json = { status: "ready", source: "sample", run: { events } };
-    assert.deepEqual(eventsFromResponse(json), events);
-  });
-
-  it("throws while a run is still going on", () => {
-    const json = { status: "running", startedAt: "2026-12-11T21:00", log: [] };
-    assert.throws(() => eventsFromResponse(json));
-  });
-
-  it("throws on anything else", () => {
-    for (const json of [null, "oops", 42, {}, { status: "ready" }]) {
-      assert.throws(() => eventsFromResponse(json), JSON.stringify(json));
-    }
-    assert.throws(() =>
-      eventsFromResponse({ status: "ready", run: { events: "none" } }),
-    );
   });
 });

@@ -1,5 +1,5 @@
 {
-  "_note": "Live-log copy (Italian UI). Each group is shuffled with a seed from the run's start time (src/web/log-lines.ts) and each phrase is used at most once per run. No exclamation marks, no emoji, never name real venues or sites.",
+  "_note": "Live-log copy (Italian UI). Each group is shuffled with a seed from the run's start time (src/web/main/log-lines.ts) and each phrase is used at most once per run. No exclamation marks, no emoji, never name real venues or sites.",
   "start": [
     "Vediamo che c'è in giro.",
     "Faccio due telefonate.",

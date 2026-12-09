@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import sampleLog from "../server/sample-data/log.json" with { type: "json" };
-import type { DanceEvent } from "../shared/event.js";
+import sampleLog from "../../server/sample-data/log.json" with { type: "json" };
+import type { DanceEvent } from "../../shared/event.js";
 import {
   DISCARD_REASONS,
   RUN_ERROR_CODES,
@@ -10,10 +10,10 @@ import {
   type DiscardReason,
   type LoggedProgress,
   type RunErrorCode,
-} from "../shared/progress.js";
+} from "../../shared/progress.js";
 import { logLines, type LogLine } from "./log-lines.js";
 import phrases from "./phrases.json" with { type: "json" };
-import { sampleEvent, samplePlace } from "./test-helpers.js";
+import { sampleEvent, samplePlace } from "../data/test-helpers.js";
 
 const SEED = "2026-12-05T19:32";
 
@@ -276,7 +276,7 @@ test("phrases: no exclamation marks, no emoji, no real venue or site names", () 
     ...Object.values(phrases.error).flat(),
     ...Object.values(phrases.done).flat(),
   ];
-  const root = new URL("../../", import.meta.url);
+  const root = new URL("../../../", import.meta.url);
   const real = new Set<string>();
   for (const file of ["src/agents/places.ts", "src/agents/weekly-nights.ts"]) {
     const source = readFileSync(new URL(file, root), "utf8");

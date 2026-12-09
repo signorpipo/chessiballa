@@ -1,8 +1,9 @@
 import { useState } from "react";
-import type { DanceEvent } from "../shared/event.js";
+import type { DanceEvent } from "../../shared/event.js";
+import { fetchRun } from "../data/run.js";
 import { ErrorBoundary } from "./error-boundary.js";
 import { EventCard } from "./event-card.js";
-import { eventsFromResponse, resultMessage, sortForDisplay } from "./format.js";
+import { resultMessage, sortForDisplay } from "./format.js";
 
 export const ERROR_MESSAGE = "Qualcosa è andato storto. Riprova tra poco.";
 
@@ -19,9 +20,10 @@ export function App() {
     setEvents([]);
 
     try {
-      const response = await fetch("/api/run");
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const events = eventsFromResponse(await response.json());
+      // A run still going on is shown as an error until streaming exists (ELIA-38).
+      const response = await fetchRun();
+      if (response.status !== "ready") throw new Error("Run still going on");
+      const events = response.run.events;
       setStatus(resultMessage(events));
       setEvents(sortForDisplay(events));
     } catch (error) {

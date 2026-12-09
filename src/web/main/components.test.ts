@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { App } from "./app.js";
 import { ErrorBoundary } from "./error-boundary.js";
 import { EventCard } from "./event-card.js";
-import { sampleEvent, samplePlace } from "./test-helpers.js";
+import { sampleEvent, samplePlace } from "../data/test-helpers.js";
 
 const renderCard = (event = sampleEvent()) =>
   renderToStaticMarkup(createElement(EventCard, { event }));
