@@ -4,6 +4,24 @@ Why the project is the way it is. CLAUDE.md holds the rules; this file holds the
 the dates, so they are there when a decision needs revisiting. Newest first. Add an entry
 when a choice is not obvious from the code.
 
+## 2026-12-09: Sample data next to the server, contact sheets out of public/ (ELIA-45)
+
+The invented nights, their log and the edge-case scenarios moved from
+`scripts/sample/data/` to `src/server/sample-data/`: the server serves them, so they
+belong with its code rather than in a scripts folder. This updates the 2026-12-07 entry on
+the sample run; `npm run sample` writes to the new folder, so rebuilding still updates the
+served data with no copy step.
+
+The two contact sheets of the flyers (`flyers.html`, `gallery.html`) moved from
+`public/sample/` to `scripts/sample/preview/`. Vite publishes everything in `public/`, so
+they were online on every deploy. In `npm run dev` they open at
+`/scripts/sample/preview/flyers.html`; the SVGs stay in `public/sample/`, since the sample
+cards use them.
+
+`dates.ts` and `time-window.ts` stay in `src/agents/` even though the server imports
+them: `shared/` is for what the page also reads, and the server will import the pipeline
+anyway once it runs real searches.
+
 ## 2026-12-08: A slimmer CLAUDE.md, each rule in one place (ELIA-44)
 
 CLAUDE.md had grown to about 28 KB. It is read on every turn: the cost is mostly cache
@@ -76,6 +94,18 @@ keeps its weekday: a Friday party stays on Friday. Places get the click date, as
 runs. `costUsd` is 0 because nothing was spent; we do not show a made-up cost. The data
 is imported from `scripts/sample/data/` with `with { type: "json" }`, not copied, so
 running `npm run sample` again is enough to update it.
+
+## 2026-12-07: One run shape for the page, the cache and the sample
+
+`src/shared/run.ts` defines `RunResult` (events, progress log with timings, cost, days
+searched, `PIPELINE_VERSION`) and `RunResponse` (a ready run with its `source`: live, cache,
+previous or sample; or a "running" marker). The Blob cache, the previous-cycle fallback and
+the sample run all use it, so the page never cares where a run came from. `toRunResult`
+copies only the public fields, so transcripts and raw pages cannot reach the cache.
+
+`sourceUrl` became `string | null`: the pipeline already used `""` for "no source", and the
+sample run has no source links. The progress event types moved to `src/shared/progress.ts`
+because the page reads them too.
 
 ## 2026-12-07: Design research, first round (not final)
 
@@ -447,15 +477,3 @@ keep our function light and cheap to host.
 Agreed with the owner: gay male (or strongly gay-friendly) nights where people dance, in
 Milan and the hinterland, from the click to Sunday. Uncertain events are shown with a
 label rather than hidden: the owner would rather check a doubtful night than miss it.
-
-## 2026-12-07: One run shape for the page, the cache and the sample
-
-`src/shared/run.ts` defines `RunResult` (events, progress log with timings, cost, days
-searched, `PIPELINE_VERSION`) and `RunResponse` (a ready run with its `source`: live, cache,
-previous or sample; or a "running" marker). The Blob cache, the previous-cycle fallback and
-the sample run all use it, so the page never cares where a run came from. `toRunResult`
-copies only the public fields, so transcripts and raw pages cannot reach the cache.
-
-`sourceUrl` became `string | null`: the pipeline already used `""` for "no source", and the
-sample run has no source links. The progress event types moved to `src/shared/progress.ts`
-because the page reads them too.

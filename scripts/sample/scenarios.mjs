@@ -2,7 +2,9 @@
 // Each scenario is what one click would get: the click time, the window, a progress log and
 // the events. Logs are shared by name. Shapes follow src/shared/progress.ts and run.ts.
 // Usage: node scenarios.mjs <invented-events.json> <out.json>
+// Reads log.json from the folder of the events file.
 import fs from "node:fs";
+import path from "node:path";
 
 const [, , inFile, outFile] = process.argv;
 const all = JSON.parse(fs.readFileSync(inFile, "utf8")).events.map(
@@ -76,7 +78,7 @@ const discard = (name, why, reason) =>
   L("discard", V({ text: `Scartata ${name}: ${why}`, name, reason }));
 
 const testLog = JSON.parse(
-  fs.readFileSync(new URL("./data/log.json", import.meta.url), "utf8"),
+  fs.readFileSync(path.join(path.dirname(inFile), "log.json"), "utf8"),
 );
 
 const researchLong = [

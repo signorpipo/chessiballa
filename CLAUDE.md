@@ -180,14 +180,15 @@ cache, cost guards and the real cards are still to build.
 api/        Vercel Function entry; re-exports the Hono app
 src/
   agents/   agent definitions, prompts (prompts/) and the pipeline
-  server/   Hono app, cost guards
+  server/   Hono app, cost guards; sample-data/ holds the invented sample run
   shared/   types shared by server and web (e.g. the Event shape)
   web/      page scripts and styles (Italian UI)
 docs/       decisions.md (why things are this way), model-usage-log.md
-runs/       saved pipeline runs (git-ignored: may hold scraped data)
+runs/       saved pipeline runs (git-ignored: may hold scraped data); reference/ holds the
+            real nights collected by hand on 2026-12-03, the model for the sample: keep it
 index.html  page entry for Vite
-public/     static files copied as-is (icons, fonts; sample/ holds the invented flyers)
-scripts/    sample/: generators of the invented sample data (output in sample/data/)
+public/     static files published as-is (icons, fonts; sample/ holds the invented flyers)
+scripts/    sample/: generators of the invented sample data (preview/: contact sheets)
 .claude/    launch.json (the `dev` preview), settings.json (permission rules and hooks),
             hooks/ (hook scripts, see Tools), skills/ (project skills, see Tools)
 .githooks/  git hooks (pre-commit: Prettier check on staged files)
