@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import sampleLog from "../../scripts/sample/data/log.json" with { type: "json" };
+import sampleLog from "../server/sample-data/log.json" with { type: "json" };
 import type { DanceEvent } from "../shared/event.js";
 import {
   DISCARD_REASONS,

@@ -1,13 +1,15 @@
 // Draws the extra gallery images listed in details.images of the expanded events, as SVG.
 // Three variants: "sala" (the room with lights and crowd, 1600x1000), "interno" (inside a sauna,
 // bar or cruising club, 1600x1000), "retro" (back of the flyer with the line-up, 1080x1350).
-// Usage: node gallery.mjs <events.json> <outDir>
+// Usage: node gallery.mjs <events.json> <outDir> [<sheetDir>]
+// The SVGs go to outDir (served at /sample/), the sheet gallery.html to sheetDir.
 import fs from "node:fs";
 import path from "node:path";
 
-const [, , inFile, out = "flyers"] = process.argv;
+const [, , inFile, out = "flyers", sheetDir = out] = process.argv;
 const { events } = JSON.parse(fs.readFileSync(inFile, "utf8"));
 fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(sheetDir, { recursive: true });
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -299,8 +301,8 @@ const sheet =
   files
     .map(
       (f) =>
-        `<figure><img src="${f}.svg"><figcaption>${f}</figcaption></figure>`,
+        `<figure><img src="/sample/${f}.svg"><figcaption>${f}</figcaption></figure>`,
     )
     .join("");
-fs.writeFileSync(path.join(out, "gallery.html"), sheet);
+fs.writeFileSync(path.join(sheetDir, "gallery.html"), sheet);
 console.log(files.length, "gallery images");

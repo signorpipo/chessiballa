@@ -3,8 +3,8 @@
 // The data is made up (scripts/sample/build.mjs writes it); here we only take one cycle of
 // it, move it by whole weeks so every night keeps its weekday, and wrap it as a RunResult.
 
-import sampleData from "../../scripts/sample/data/events.json" with { type: "json" };
-import sampleLog from "../../scripts/sample/data/log.json" with { type: "json" };
+import sampleData from "./sample-data/events.json" with { type: "json" };
+import sampleLog from "./sample-data/log.json" with { type: "json" };
 import { getCycle, getTimeWindow } from "../agents/time-window.js";
 import type { DanceEvent } from "../shared/event.js";
 import type { LoggedProgress } from "../shared/progress.js";

@@ -28,7 +28,7 @@ const addDays = (iso, n) => {
 const dow = (iso) => new Date(iso + "T12:00Z").getUTCDay();
 const SITE = "https://example.org/chessiballa-fixture"; // fake ticket, sign-up and profile links: never real sites
 // Our own flyers, served by Vite from public/sample/. A relative path, unlike real cards
-// (https:// only): how the page loads sample images is decided in ELIA-42.
+// (https:// only). The page does not show images yet; how it loads these is still open.
 const IMG = "/sample";
 
 // Card notes copied from src/agents/membership-cards.ts (rules checked 2026-12-04).

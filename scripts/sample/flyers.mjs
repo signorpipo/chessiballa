@@ -1,11 +1,13 @@
 // Generates the 22 invented flyers as SVG (1080x1350, the 4:5 Instagram flyer size) plus a
 // contact sheet. Pure code, no image model: every flyer is type + shapes in one of 8 styles.
-// Usage: node flyers.mjs <outDir>
+// Usage: node flyers.mjs <outDir> [<sheetDir>]
+// The SVGs go to outDir (served at /sample/), the sheet flyers.html to sheetDir.
 import fs from "node:fs";
 import path from "node:path";
 
-const out = process.argv[2] ?? "flyers";
+const [, , out = "flyers", sheetDir = out] = process.argv;
 fs.mkdirSync(out, { recursive: true });
+fs.mkdirSync(sheetDir, { recursive: true });
 const W = 1080,
   H = 1350;
 
@@ -1159,8 +1161,8 @@ const sheet =
   flyers
     .map(
       (f) =>
-        `<figure><img src="${f.key}.svg" alt=""><figcaption>${f.key} · ${f.style}</figcaption></figure>`,
+        `<figure><img src="/sample/${f.key}.svg" alt=""><figcaption>${f.key} · ${f.style}</figcaption></figure>`,
     )
     .join("");
-fs.writeFileSync(path.join(out, "index.html"), sheet);
+fs.writeFileSync(path.join(sheetDir, "flyers.html"), sheet);
 console.log(flyers.length, "flyers in", out);
