@@ -72,7 +72,24 @@ Check their event pages for queer, bear, drag or fetish nights:
 - Main Club, Via Carlo Boncompagni 44: https://www.mainclub.it/
 - Alcatraz: https://www.alcatrazmilano.it/calendario/
 - Santeria: https://santeria.milano.it/eventi/
-- LIME Milano, Base Milano, Gate (no readable page found yet)
+- Base Milano, Via Bergognone 34: SAME SAME Club, a queer party with FLUIDOSTUDIO (one edition
+  found, 30 Jan at 23:00, year not stated). Search `"SAME SAME Club" Base Milano`; the page of
+  an edition is on base.milano.it and is readable
+- Magazzini Generali, Via Pietrasanta 16: guides say La Boum runs Friday pop-ups here, but its
+  own Instagram says "NEXT: 2070" (see Closed or dormant); show only a dated edition
+- LIME Milano, Gate: no readable page found. "Gate Party" is listed by a guide at Via Benadir
+  14A, the same address as Company Club; no current date found
+- Fabrique, Magnolia, Tunnel, Ex Macello, Arci Bellezza, Rocket: no queer night found in a
+  first search (2026-12-09). Names only, without a link on purpose: every link in this file
+  is read before each run (up to 12,000 characters, a few thousand tokens each), so a page
+  goes in only when it is likely to list queer nights. Search "<name> Milano queer" if the
+  budget allows
+
+## Porta Venezia bars with no programme found
+
+Eppol Pie (Via Lecco) and Orange Spritz Bar (Via Tadino 4) come up in gay guides as part of
+the Via Lecco scene, but no search result calls them gay or lists a regular programme. Not
+shown; report only an edition that says it is queer or gay.
 
 ## DJs and performers often named
 
