@@ -184,7 +184,8 @@ src/
   shared/   types shared by server and web (e.g. the Event shape)
   web/      page scripts and styles (Italian UI)
 docs/       decisions.md (why things are this way), model-usage-log.md
-runs/       saved pipeline runs (git-ignored: may hold scraped data)
+runs/       saved pipeline runs (git-ignored: may hold scraped data); reference/ holds the
+            real nights collected by hand on 2026-12-03, the model for the sample: keep it
 index.html  page entry for Vite
 public/     static files published as-is (icons, fonts; sample/ holds the invented flyers)
 scripts/    sample/: generators of the invented sample data (preview/: contact sheets)
