@@ -76,8 +76,8 @@ otherwise the next session cannot know them.
   week (cycle) starts on Thursday at 00:00 Rome time; the first click of a cycle pays for
   the real run, later clicks replay it. The run searches from the click to the end of the
   Sunday after the cycle (about 11 days from a Thursday); the page shows each visitor only
-  their time window and drops past events. Only completed runs are saved (zero events only
-  if enough pages were read). A `PIPELINE_VERSION` in the cache key, bumped by hand when
+  their time window and drops past events. Only completed runs are saved (a run where the
+  agents found no night only if enough pages were read). A `PIPELINE_VERSION` in the cache key, bumped by hand when
   prompts or the event shape change, makes old runs unused. While a run is going, a marker
   in Blob makes later clicks wait and watch its progress instead of paying again. The
   cache key is only cycle + `PIPELINE_VERSION`: never a commit, deploy ID, branch or
@@ -189,8 +189,9 @@ real cards are still to build.
 - **Hosting:** Vercel Hobby (free, no card), deployed from GitHub: every push to `main`
   updates https://chessiballa.vercel.app, every branch gets a preview URL. No Docker. Vercel
   builds the Vite page as static files and runs the Hono app as one Vercel Function.
-  Hobby functions stop after **300 s**, so a pipeline run must finish well
-  before that (target 1-3 minutes).
+  Hobby functions stop after **300 s** (only with Fluid Compute on, as it is; without it
+  the limit is 60 s), so a pipeline run must finish well before that (target 1-3
+  minutes). Server env vars are set on Vercel for Production and Preview, as Sensitive.
 - **Local dev:** `npm run dev` starts Vite, which also runs the Hono app in the same process
   (`@hono/vite-dev-server`), so page and API share one localhost URL.
 

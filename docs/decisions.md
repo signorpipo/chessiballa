@@ -42,6 +42,12 @@ when a choice is not obvious from the code.
   polls only while a run is going on.
 - **The prompt files go with the function** (`includeFiles` in `vercel.json`): they are
   read at runtime with `readFileSync`, which the function bundler does not follow.
+- **Set up on Vercel and checked on the preview (2026-12-10).** Fluid Compute is on: the
+  300 s limit on Hobby needs it, otherwise it is 60 s and a run is killed before it can
+  save or record its spend. `ANTHROPIC_API_KEY` and the three guards are Sensitive, for
+  Production and Preview. A variable set only for Production is invisible to branch
+  previews, and env changes reach only new deployments. The first run from the server cost
+  $0.22 in 160 s, and the next click got it from the cache.
 
 ## 2026-12-09: Fresh first run, and the confirmation is enforced by the server
 
